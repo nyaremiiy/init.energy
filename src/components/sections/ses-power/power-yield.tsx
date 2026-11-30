@@ -22,7 +22,7 @@ const titleId = "power-yield-title";
  * card — 12 bars at the national average, the two largest months in accent,
  * values above the bars and an sr-only table with the same numbers. Under the
  * chart — «За день»: a July and a December day, and what a July day means in
- * hours of the house (business: of the critical load).
+ * hours of the house (business: of the page's default load in «Відключення»).
  */
 export function PowerYield({ segment, facts, locale }: { segment: SesPowerSegment; facts: PowerFacts; locale: Locale }) {
   const messages = getMessages();
@@ -101,7 +101,7 @@ export function PowerYield({ segment, facts, locale }: { segment: SesPowerSegmen
               </dl>
               <p className="text-body text-muted">
                 {segment === "business"
-                  ? format(t.day.business, { hours: n(facts.business.julyHours), load: n(facts.business.loadKw) })
+                  ? format(t.day.business, { hours: n(facts.outage.julyHours), load: n(Math.round(facts.outage.loadW / 10) / 100) })
                   : format(t.day.house, { hours: n(facts.houseHoursJuly), load: n(facts.houseLoad) })}
               </p>
             </div>

@@ -62,11 +62,10 @@ export function powerValues(facts: PowerFacts, locale: Locale) {
     // To the next page (the «9 or 10 kW» question); to the previous one on the largest page.
     panelDiff: diff ? n(Math.abs(diff.panels - facts.panels)) : "",
     monthDiff: diff ? n(Math.abs(diff.month - facts.month)) : "",
-    criticalLoad: n(facts.business.loadKw),
-    bizKwh: n(facts.business.batteries[0].kwh),
-    bizHours: n(facts.business.batteries[0].hours),
-    bizMaxKwh: n(facts.business.batteries[facts.business.batteries.length - 1].kwh),
-    bizMaxHours: n(facts.business.batteries[facts.business.batteries.length - 1].hours),
+    // «Відключення»: the page's default load and battery (above 10 kW — the included one).
+    outageLoad: n(Math.round(facts.outage.loadW / 10) / 100),
+    outageBattery: n(facts.outage.battery.kwh),
+    outageHours: n(facts.outage.hours ?? 0),
   };
 }
 
@@ -101,6 +100,12 @@ export function powerHeroLead(page: Pick<SesPowerPage, "pitch">, facts: PowerFac
 
 export type PowerFaq = { id: string; question: string; answer: string };
 
+/** Which «does it work during an outage» answer: an optional battery (home up to 10 kW) or the included one. */
+function outageAnswer(page: SesPowerPage, facts: PowerFacts): "home" | "includedHome" | "business" {
+  if (page.segment === "business") return "business";
+  return facts.outage.included ? "includedHome" : "home";
+}
+
 export function powerFaq(page: SesPowerPage, facts: PowerFacts, locale: Locale): PowerFaq[] {
   const f = getMessagesFor(locale).sesPower.faq;
   const values = powerValues(facts, locale);
@@ -113,7 +118,7 @@ export function powerFaq(page: SesPowerPage, facts: PowerFacts, locale: Locale):
     item("area", f.areaQ, f.areaA),
     item("year", f.yearQ, f.yearA),
     item("enough", f.enoughQ[page.segment], f.enoughA[page.segment]),
-    item("outage", f.outageQ, f.outageA[page.segment]),
+    item("outage", f.outageQ, f.outageA[outageAnswer(page, facts)]),
     item("no-battery", f.noBatteryQ, f.noBatteryA[page.segment]),
     item("price", f.priceQ, f.priceA),
     item("help", f.helpQ, f.helpA),

@@ -1,4 +1,4 @@
-import { CalendarDays, Check, Gauge, LayoutGrid, Ruler, Sun, Wallet, type LucideIcon } from "lucide-react";
+import { BatteryCharging, CalendarDays, Check, Gauge, LayoutGrid, Ruler, Sun, Wallet, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Container } from "@/components/layout/container";
@@ -38,7 +38,9 @@ export function PowerFigures({ page, facts, locale }: { page: SesPowerPage; fact
     { id: "panels", icon: LayoutGrid, label: t.panels, value: `${values.panels} × ${values.panelMin}–${values.panelMax}`, unit: units.W, note: t.panelsNote },
     { id: "area", icon: Ruler, label: t.area, value: <>≈ <CountUp value={facts.area} /></>, unit: t.m2, note: t.areaNote },
     { id: "year", icon: Sun, label: t.year, value: <>≈ <CountUp value={facts.year} /></>, unit: units.kWh, note: t.yearNote },
-    { id: "month", icon: CalendarDays, label: t.month, value: <>≈ <CountUp value={facts.month} /></>, unit: units.kWh, note: t.monthNote },
+    facts.outage.included
+      ? { id: "battery", icon: BatteryCharging, label: t.battery, value: <>≈ <CountUp value={facts.outage.battery.kwh} /></>, unit: units.kWh, note: t.batteryNote }
+      : { id: "month", icon: CalendarDays, label: t.month, value: <>≈ <CountUp value={facts.month} /></>, unit: units.kWh, note: t.monthNote },
     // Business: no household tariff (owner, 2026-11-30) — the output × the visitor's own tariff.
     page.segment === "business"
       ? { id: "savings", icon: Wallet, label: t.savings, value: <>≈ <CountUp value={facts.year} /></>, unit: t.savingsBusinessUnit, note: t.savingsBusinessNote, accent: true }

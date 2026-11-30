@@ -15,6 +15,7 @@ import { useLocale } from "@/i18n/client";
 import { trackEvent } from "@/lib/analytics";
 import { roundYear, stationMonths } from "@/lib/calc/region-yield";
 import { fixedPlantEstimate, suggestPlantKw } from "@/lib/calc/ses-power";
+import { usePowerRegion } from "./power-region";
 import { goToLeadForm, type CalculatorObjectType } from "@/lib/calculator-bridge";
 import { buildCalculatorLeadData, type CalculatorValue } from "@/lib/calculator-lead";
 import { buildCalculatorSummary } from "@/lib/calculator-summary";
@@ -134,6 +135,8 @@ export function PowerCalculator({ kw, segment, consumption, defaultRegionId, tar
   const [cost, setCost] = useState(0);
   const [changed, setChanged] = useState<Set<Field>>(new Set());
   const [regionFromUrl, setRegionFromUrl] = useState(false);
+  // The chosen region is shared with «Відключення» (its day of sun); the default one is not.
+  const { setRegionId: shareRegion } = usePowerRegion();
 
   // ?region=lvivska preselects the region (the calculator writes nothing to the URL).
   // After hydration: the server renders the default region. Counts as chosen.
@@ -142,11 +145,12 @@ export function PowerCalculator({ kw, segment, consumption, defaultRegionId, tar
     if (!id || !insolationRegions.some((region) => region.id === id)) return;
     const timer = window.setTimeout(() => {
       setRegionId(id);
+      shareRegion(id);
       setRegionFromUrl(true);
       setChanged((current) => new Set(current).add("regionId"));
     });
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [shareRegion]);
 
   function update(field: Field, apply: () => void) {
     apply();
@@ -254,7 +258,12 @@ export function PowerCalculator({ kw, segment, consumption, defaultRegionId, tar
             name="regionId"
             value={regionId}
             options={regionsByLocale(locale).map((item) => ({ value: item.id, label: item.name[locale] }))}
-            onChange={(value) => update("regionId", () => setRegionId(value))}
+            onChange={(value) =>
+              update("regionId", () => {
+                setRegionId(value);
+                shareRegion(value);
+              })
+            }
           />
         </Step>
         <Step index={2} icon={Gauge}>

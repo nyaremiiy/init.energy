@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { average, roundMonth, roundYear, stationMonths, stationYear } from "./region-yield.ts";
-import { dailyKwh, fittingConsumption, fixedPlantEstimate, maxSavings, neighbours, panelAreaM2, panelsForKw, panelsKwRange, roundDaily, seasonRatio, suggestPlantKw } from "./ses-power.ts";
+import { batteryChoices, chargePercent, dailyKwh, fittingConsumption, includedBatteryKwhFor, plantDayKwh, fixedPlantEstimate, maxSavings, neighbours, panelAreaM2, panelsForKw, panelsKwRange, roundDaily, seasonRatio, suggestPlantKw } from "./ses-power.ts";
 
 // Mirrors content/insolation.ts.
 const share = [0.0339, 0.0416, 0.0709, 0.0986, 0.1279, 0.1443, 0.1433, 0.1279, 0.0863, 0.0591, 0.0365, 0.0297];
@@ -110,5 +110,38 @@ test("every power page: the calculator starts at its own «fits» lower bound an
     assert.equal(page.faq.length, 3, `${page.kw} kW: three own questions`);
     assert.equal(page.audience.uk.length, 3);
     assert.equal(page.audience.en.length, 3);
+    // Up to 10 kW an optional battery (≈ 5 for 5–7 kW, ≈ 16 for 8–10), above it one in the kit (≈ 16 per 10 kW).
+    if (page.kw > 10) {
+      assert.equal(page.includedBatteryKwh, includedBatteryKwhFor(page.kw), `${page.kw} kW included`);
+      assert.equal(page.defaultBatteryKwh, undefined);
+    } else {
+      assert.equal(page.defaultBatteryKwh, page.kw <= 7 ? 5 : 16, `${page.kw} kW default battery`);
+      assert.equal(page.includedBatteryKwh, undefined);
+    }
   }
+});
+
+test("battery included above 10 kW: ≈ 16 kWh for every 10 kW (20 → 32, 30 → 48, 40 → 64)", () => {
+  assert.equal(includedBatteryKwhFor(20), 32);
+  assert.equal(includedBatteryKwhFor(30), 48);
+  assert.equal(includedBatteryKwhFor(40), 64);
+});
+
+test("battery choices: optional up to 10 kW, around the included size above it (never none)", () => {
+  assert.deepEqual(batteryChoices(10, 0).map((c) => c.small * 5 + c.big * 16), [0, 5, 16, 32]);
+  assert.deepEqual(batteryChoices(40, 4).map((c) => c.big * 16), [32, 48, 64, 80]);
+  assert.deepEqual(batteryChoices(20, 2).map((c) => c.big * 16), [16, 32, 48, 64]);
+});
+
+test("a day of sun vs the battery: 10 kW July ≈ 54 kWh fills 16 kWh, December ≈ 11 kWh is ≈ 70 %", () => {
+  const national = average(yields);
+  const july = plantDayKwh(10, national, share, 6);
+  const december = plantDayKwh(10, national, share, 11);
+  assert.equal(roundDaily(july), 54.4);
+  assert.equal(roundDaily(december), 11.3);
+  assert.equal(chargePercent(july, 16.07), 100);
+  assert.equal(chargePercent(december, 16.07), 70);
+  assert.equal(chargePercent(10, 0), 0);
+  // 40 kW with ≈ 64 kWh (4 × 16.07): July fills it, December ≈ 70 %.
+  assert.equal(chargePercent(plantDayKwh(40, national, share, 11), 4 * 16.07), 70);
 });
