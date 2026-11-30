@@ -7,6 +7,7 @@ import { Panel } from "@/components/ui/panel";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeader } from "@/components/ui/section-header";
 import { anchors, routes } from "@/content/routes";
+import type { SesPowerSegment } from "@/content/ses-power";
 import { localizePath, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/server";
 import { formatNumber } from "@/lib/format";
@@ -22,9 +23,12 @@ const titleId = "power-types-title";
  * «Мережева, гібридна чи з батареєю»: a light panel with the plant diagram
  * (client island) and the shared ComparisonTable, hybrid + battery recommended.
  */
-export function PowerTypes({ facts, locale }: { facts: PowerFacts; locale: Locale }) {
+export function PowerTypes({ segment, facts, locale }: { segment: SesPowerSegment; facts: PowerFacts; locale: Locale }) {
   const messages = getMessages().sesPower;
   const t = messages.types;
+  // Business: «об'єкт» and its critical load on ≈ 16 kWh instead of the house on ≈ 5 kWh.
+  const business = segment === "business" ? t.business : null;
+  const bizBattery = facts.business.batteries[0];
   const types = messages.calculator.types;
   const values = powerValues(facts, locale);
   const n = (value: number) => formatNumber(value, locale);
@@ -45,12 +49,11 @@ export function PowerTypes({ facts, locale }: { facts: PowerFacts; locale: Local
             eyebrow={t.eyebrow}
             title={t.title}
             titleId={titleId}
-            lead={format(t.lead, {
-              kw: values.kw,
-              capacity: values.small,
-              load: values.load,
-              hours: values.smallHours,
-            })}
+            lead={
+              business
+                ? format(business.lead, { kw: values.kw, capacity: n(bizBattery.kwh), load: n(facts.business.loadKw), hours: n(bizBattery.hours) })
+                : format(t.lead, { kw: values.kw, capacity: values.small, load: values.load, hours: values.smallHours })
+            }
             aside={<ArrowLink href={localizePath(routes.backup.hub, locale)}>{t.link}</ArrowLink>}
           />
         </Reveal>
@@ -59,14 +62,15 @@ export function PowerTypes({ facts, locale }: { facts: PowerFacts; locale: Local
           <PowerDiagram
             labels={{
               title: format(t.diagramTitle, { kw: values.kw }),
-              desc: t.diagramDesc,
+              desc: business ? business.diagramDesc : t.diagramDesc,
               tabsLabel: t.tabsLabel,
               modesLabel: t.modesLabel,
               types,
               modes: t.modes,
-              captions: t.captions,
+              captions: business ? business.captions : t.captions,
               nodes: {
                 ...t.nodes,
+                ...(business ? { house: business.house, houseNote: business.houseNote } : {}),
                 inverterNote: format(t.nodes.inverterNote, { kw: values.kw }),
                 panelsNote: format(t.nodes.panelsNote, values),
                 batteryNote: format(t.nodes.batteryNote, { capacity: n(facts.batteries.small.roundedKwh) }),

@@ -25,6 +25,12 @@ export function formatNumber(value: number, locale: Locale) {
 }
 
 /** A data date (ISO "2026-11-20"): «20.11.2026» in Ukrainian, «20 November 2026» in English. */
+/** The word form for a count («1 панель», «53 панелі», «9 панелей»; «1 panel», «2 panels»). */
+export function pluralWord(count: number, forms: Record<"one" | "few" | "many" | "other", string>, locale: Locale): string {
+  const rule = new Intl.PluralRules(locale === "uk" ? "uk-UA" : "en-US").select(count);
+  return rule in forms ? forms[rule as keyof typeof forms] : forms.other;
+}
+
 export function formatDate(iso: string, locale: Locale) {
   const date = new Date(`${iso}T12:00:00Z`);
   return locale === "en"

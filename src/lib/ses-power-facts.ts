@@ -1,11 +1,24 @@
+import { appliances } from "@/content/appliances";
 import { backupLoadSets, loadSetById, loadSetPowerW } from "@/content/backup";
 import { insolationRegions, monthlyShare, type InsolationRegion } from "@/content/insolation";
-import { referenceBatteries, type SesPowerPage } from "@/content/ses-power";
+import { businessOutage, referenceBatteries, sesPowerPages, type SesPowerPage } from "@/content/ses-power";
 import { capacityKwh, capacityWh, usableShare } from "@/content/storage";
 import { householdTariff } from "@/content/tariffs";
 import { deviationPercent, peakMonths, roundMonth, roundYear, spreadPercent, stationMonths, stationYear } from "@/lib/calc/region-yield";
 import { roundHours, runtimeHours } from "@/lib/calc/backup-runtime";
-import { fittingConsumption, maxSavings, panelAreaM2, panelsForKw, panelsKwRange, PANEL_AREA_M2, PANEL_W } from "@/lib/calc/ses-power";
+import {
+  dailyKwh,
+  fittingConsumption,
+  maxSavings,
+  neighbours,
+  panelAreaM2,
+  panelsForKw,
+  panelsKwRange,
+  PANEL_AREA_M2,
+  PANEL_W,
+  roundDaily,
+  seasonRatio,
+} from "@/lib/calc/ses-power";
 import { nationalYield } from "@/lib/region-stats";
 
 export type PowerRegionRow = {
@@ -24,6 +37,21 @@ export type PowerBattery = {
   roundedKwh: number;
   capacityWh: number;
 };
+
+/** The basic figures of a plant: its own and those of the neighbouring pages (the comparison table). */
+export type PlantBasics = {
+  kw: number;
+  slug?: string;
+  panels: number;
+  area: number;
+  /** kWh a year (to 100) and a month (to 10), national average. */
+  year: number;
+  month: number;
+  fits: { low: number; high: number };
+};
+
+/** Air conditioner of the 7 kW FAQ: its power (content/appliances.ts) and hours of a summer day. */
+const AC_HOURS = 8;
 
 /**
  * Every figure of a power page, computed from the data: content/insolation.ts
@@ -59,7 +87,26 @@ export type PowerFacts = {
   /** The «whole house» load set (boiler, fridge, lights, router, pump), W. */
   houseLoad: number;
   houseHours: { small: number; big: number };
+  /** Output a day in July and December, kWh (one decimal below 100). */
+  julyDay: number;
+  decDay: number;
+  /** A July day of output ÷ the house load: hours the house could run on it. */
+  houseHoursJuly: number;
+  /** June ÷ December, whole. */
+  ratio: number;
+  /** The previous and the next existing power page (content/ses-power.ts). */
+  neighbours: { prev?: PlantBasics; next?: PlantBasics };
+  /** Business pages: a critical load on 1–3 batteries of ≈ 16 kWh. */
+  business: { loadKw: number; batteries: { count: number; kwh: number; hours: number }[]; julyHours: number };
+  ac: { powerW: number; hours: number; dayKwh: number };
 };
+
+/** Panels, area, year, month and «fits» of a plant at the national average. */
+export function plantBasics(kw: number, slug?: string): PlantBasics {
+  const panels = panelsForKw(kw);
+  const exactYear = stationYear(nationalYield, kw);
+  return { kw, slug, panels, area: panelAreaM2(panels), year: roundYear(exactYear), month: roundMonth(exactYear / 12), fits: fittingConsumption(exactYear) };
+}
 
 function battery(id: (typeof referenceBatteries)[number]): PowerBattery {
   return { capacityKwh: capacityKwh(id), roundedKwh: Math.round(capacityKwh(id)), capacityWh: capacityWh(id) };
@@ -86,6 +133,10 @@ export function powerFacts(page: Pick<SesPowerPage, "kw">): PowerFacts {
   const small = battery(referenceBatteries[0]);
   const big = battery(referenceBatteries[1]);
   const houseLoad = loadSetPowerW(loadSetById("house"));
+  const julyDay = dailyKwh(months, 6);
+  const near = neighbours(sesPowerPages, kw);
+  const basics = (item?: SesPowerPage) => (item ? plantBasics(item.kw, item.slug) : undefined);
+  const acPowerW = appliances.find((item) => item.id === "ac")?.powerW ?? 0;
 
   return {
     kw,
@@ -111,6 +162,21 @@ export function powerFacts(page: Pick<SesPowerPage, "kw">): PowerFacts {
     batteries: { small, big },
     houseLoad,
     houseHours: { small: batteryHours(small, houseLoad), big: batteryHours(big, houseLoad) },
+    julyDay: roundDaily(julyDay),
+    decDay: roundDaily(dailyKwh(months, 11)),
+    houseHoursJuly: roundHours(julyDay / (houseLoad / 1000)),
+    ratio: seasonRatio(months[5], months[11]),
+    neighbours: { prev: basics(near.prev), next: basics(near.next) },
+    business: {
+      loadKw: businessOutage.criticalLoadKw,
+      julyHours: roundHours(julyDay / businessOutage.criticalLoadKw),
+      batteries: businessOutage.batteryCounts.map((count) => ({
+        count,
+        kwh: Math.round(big.capacityKwh * count),
+        hours: roundHours(runtimeHours(big.capacityWh * count, businessOutage.criticalLoadKw * 1000, usableShare)),
+      })),
+    },
+    ac: { powerW: acPowerW, hours: AC_HOURS, dayKwh: Math.round((acPowerW * AC_HOURS) / 100) / 10 },
   };
 }
 

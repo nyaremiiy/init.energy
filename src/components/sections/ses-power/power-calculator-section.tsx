@@ -20,6 +20,21 @@ export function PowerCalculatorSection({ page, facts, locale }: { page: SesPower
   const messages = getMessages();
   const t = messages.sesPower.calculator;
   const kw = formatNumber(page.kw, locale);
+  const n = (value: number) => formatNumber(value, locale);
+  const business = page.segment === "business";
+  // Business: the critical load on one ≈ 16 kWh battery; home: the house load set on ≈ 5 kWh.
+  const bizBattery = facts.business.batteries[0];
+  const reserve = business
+    ? {
+        hours: bizBattery.hours,
+        label: format(t.results.reserveBusiness, { load: n(facts.business.loadKw), capacity: n(bizBattery.kwh) }),
+        summary: format(t.summary.reserveBusiness, { hours: n(bizBattery.hours) }),
+      }
+    : {
+        hours: facts.houseHours.small,
+        label: format(t.results.reserve, { load: n(facts.houseLoad), capacity: n(facts.batteries.small.roundedKwh) }),
+        summary: format(t.summary.reserve, { hours: n(facts.houseHours.small) }),
+      };
 
   return (
     <Panel as="section" variant="sky" id={anchors.calculator} aria-labelledby={titleId} className="scroll-mt-28 pt-section-sm lg:pt-section">
@@ -33,15 +48,16 @@ export function PowerCalculatorSection({ page, facts, locale }: { page: SesPower
             segment={page.segment}
             consumption={page.consumption}
             defaultRegionId={page.defaultRegionId}
-            tariff={facts.tariff.value}
+            tariff={business ? 0 : facts.tariff.value}
             solarPlans={solarPlans}
             powerPages={sesPowerPages.map((item) => ({ kw: item.kw, href: localizePath(sesPowerPath(item), locale) }))}
             calculatorHref={localizePath(routes.calculators.sesPayback, locale)}
-            reserve={{ hours: facts.houseHours.small, load: facts.houseLoad, capacity: facts.batteries.small.roundedKwh }}
+            reserve={reserve}
             labels={{
               ...t,
               type: t.type,
-              tariffHint: format(t.tariffHint, { date: formatDate(facts.tariff.validUntil, locale) }),
+              tariffHint: business ? t.tariffHintBusiness : format(t.tariffHint, { date: formatDate(facts.tariff.validUntil, locale) }),
+              tariffPlaceholder: t.tariffPlaceholder,
               currency: messages.sesPower.figures.currency,
               hours: messages.sesPower.outage.hours,
               months: messages.regionPage.monthsShort,

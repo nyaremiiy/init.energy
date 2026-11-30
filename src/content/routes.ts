@@ -80,6 +80,7 @@ export const anchors = {
   regionYield: "region-yield",
   // Solar plant by power (/cec/5-kvt/ …).
   powerFigures: "power-figures",
+  powerCompare: "power-compare",
   powerYield: "power-yield",
   powerRegions: "power-regions",
   powerTurnkey: "power-turnkey",

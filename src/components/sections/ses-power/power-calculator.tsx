@@ -14,8 +14,7 @@ import { anchors } from "@/content/routes";
 import { useLocale } from "@/i18n/client";
 import { trackEvent } from "@/lib/analytics";
 import { roundYear, stationMonths } from "@/lib/calc/region-yield";
-import { fixedPlantEstimate } from "@/lib/calc/ses-power";
-import { pickSolarPlan } from "@/lib/calculator";
+import { fixedPlantEstimate, suggestPlantKw } from "@/lib/calc/ses-power";
 import { goToLeadForm, type CalculatorObjectType } from "@/lib/calculator-bridge";
 import { buildCalculatorLeadData, type CalculatorValue } from "@/lib/calculator-lead";
 import { buildCalculatorSummary } from "@/lib/calculator-summary";
@@ -33,12 +32,14 @@ export type PowerCalculatorLabels = {
   cost: string; costOptional: string; costPlaceholder: string; costHint: string; currency: string;
   resultTitle: string; chartLabel: string;
   legend: { surplus: string; grid: string; consumption: string };
-  results: { year: string; coverage: string; savings: string; surplus: string; reserve: string; reserveOff: string; payback: string; paybackEmpty: string; years: string };
+  results: { year: string; coverage: string; savings: string; savingsEmpty: string; surplus: string; reserveOff: string; payback: string; paybackEmpty: string; paybackEmptyTariff: string; years: string };
+  /** Placeholder of an empty tariff (business pages). */
+  tariffPlaceholder: string;
   advice: { fits: string; other: string; otherPage: string; otherCalculator: string; battery: string };
   cta: string; note: string;
   /** «≈ {hours} год». */
   hours: string;
-  summary: { year: string; savings: string; payback: string; reserve: string };
+  summary: { year: string; savings: string; payback: string };
   leadSummary: { monthly: string; cost: string; tariff: string };
   months: string[];
   units: { kWh: string; kW: string };
@@ -50,14 +51,18 @@ type Props = {
   segment: "home" | "business";
   consumption: { min: number; max: number; step: number; default: number };
   defaultRegionId: string;
+  /** Default tariff; 0 leaves the field empty (business: the visitor's own tariff, owner 2026-11-30). */
   tariff: number;
   /** Standard plant sizes of the calculators (content/calculator.ts) — the size advice. */
   solarPlans: number[];
   /** Existing power pages: the advice links to one when it suggests another size. */
   powerPages: { kw: number; href: string }[];
   calculatorHref: string;
-  /** Backup of the house load set with the ≈ 5 kWh battery (the same runtimeHours as the hub). */
-  reserve: { hours: number; load: number; capacity: number };
+  /**
+   * Backup with a battery (the same runtimeHours as the hub): home — the house load
+   * set on ≈ 5 kWh, business — the critical load on ≈ 16 kWh. Texts come formatted.
+   */
+  reserve: { hours: number; label: string; summary: string };
   labels: PowerCalculatorLabels;
 };
 
@@ -116,8 +121,8 @@ function Result({ index, icon: Icon, value, label, dimmed = false }: { index: nu
  * The calculator of a power page: the plant size is fixed by the page, the
  * visitor picks the region, consumption, tariff, plant type and (optionally)
  * the cost. Generation, savings (energy used on site × tariff) and payback use
- * the same data and rules as the payback calculator; the size advice is the
- * calculators' pickSolarPlan. «Get a quote» attaches the changed fields only.
+ * the same data and rules as the payback calculator; the size advice
+ * (suggestPlantKw) accepts a plant that covers 90 % of the bill. «Get a quote» attaches the changed fields only.
  */
 export function PowerCalculator({ kw, segment, consumption, defaultRegionId, tariff: defaultTariff, solarPlans, powerPages, calculatorHref, reserve, labels }: Props) {
   const locale = useLocale();
@@ -151,10 +156,12 @@ export function PowerCalculator({ kw, segment, consumption, defaultRegionId, tar
   const region = insolationRegions.find((item) => item.id === regionId) ?? insolationRegions[0];
   const months = stationMonths(region.yield, monthlyShare, kw);
   const estimate = fixedPlantEstimate({ months, monthlyKwh, tariff, cost: cost || undefined });
-  const plan = pickSolarPlan(monthlyKwh, region.yield, solarPlans);
+  // The calculators' standard sizes plus every power page, so the advice can name 6, 7 or 9 kW too.
+  const plan = suggestPlantKw(monthlyKwh, region.yield, [...new Set([...solarPlans, ...powerPages.map((page) => page.kw)])]);
   const otherPage = powerPages.find((page) => page.kw === plan.kw);
   const withBattery = plantType === "battery";
   const paybackYears = estimate.paybackYears === null ? null : Math.round(estimate.paybackYears * 10) / 10;
+  const noTariff = tariff <= 0;
 
   const year = useTween(estimate.year);
   const coverage = useTween(estimate.coverage);
@@ -225,7 +232,7 @@ export function PowerCalculator({ kw, segment, consumption, defaultRegionId, tar
     format(labels.summary.year, { kw: n(kw), locative: region.locative[locale], year: n(roundYear(estimate.year)) }),
     estimate.savings > 0 && format(labels.summary.savings, { savings: n(Math.round(estimate.savings / 100) * 100) }),
     paybackYears !== null && format(labels.summary.payback, { years: n(paybackYears) }),
-    withBattery && format(labels.summary.reserve, { hours: n(reserve.hours) }),
+    withBattery && reserve.summary,
   ]);
 
   // Chart: generation bars split at the consumption line, the line dashed.
@@ -273,6 +280,7 @@ export function PowerCalculator({ kw, segment, consumption, defaultRegionId, tar
             min={0}
             step={0.01}
             unit={labels.tariffUnit}
+            placeholder={labels.tariffPlaceholder}
             onChange={(value) => update("tariff", () => setTariff(value))}
           />
         </Step>
@@ -338,20 +346,26 @@ export function PowerCalculator({ kw, segment, consumption, defaultRegionId, tar
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <Result index={1} icon={Sun} value={`≈ ${n(roundYear(year))} ${labels.units.kWh}`} label={format(labels.results.year, { kw: n(kw), locative: region.locative[locale] })} />
           <Result index={2} icon={Percent} value={`≈ ${n(Math.round(coverage))} %`} label={labels.results.coverage} />
-          <Result index={3} icon={Wallet} value={`≈ ${n(Math.round(savings / 100) * 100)} ${labels.currency}`} label={labels.results.savings} />
+          <Result
+            index={3}
+            icon={Wallet}
+            value={noTariff ? "—" : `≈ ${n(Math.round(savings / 100) * 100)} ${labels.currency}`}
+            label={noTariff ? labels.results.savingsEmpty : labels.results.savings}
+            dimmed={noTariff}
+          />
           <Result index={4} icon={PlugZap} value={`≈ ${n(roundYear(surplus))} ${labels.units.kWh}`} label={labels.results.surplus} />
           <Result
             index={5}
             icon={BatteryCharging}
             value={withBattery ? format(labels.hours, { hours: n(reserve.hours) }) : "—"}
-            label={withBattery ? format(labels.results.reserve, { load: n(reserve.load), capacity: n(reserve.capacity) }) : labels.results.reserveOff}
+            label={withBattery ? reserve.label : labels.results.reserveOff}
             dimmed={!withBattery}
           />
           <Result
             index={6}
             icon={CalendarClock}
             value={paybackYears === null ? "—" : `≈ ${n(paybackYears)} ${labels.results.years}`}
-            label={paybackYears === null ? labels.results.paybackEmpty : labels.results.payback}
+            label={paybackYears === null ? (noTariff ? labels.results.paybackEmptyTariff : labels.results.paybackEmpty) : labels.results.payback}
             dimmed={paybackYears === null}
           />
         </div>
