@@ -26,12 +26,15 @@ const titleId = "power-types-title";
 export function PowerTypes({ segment, facts, locale }: { segment: SesPowerSegment; facts: PowerFacts; locale: Locale }) {
   const messages = getMessages().sesPower;
   const t = messages.types;
-  // Business: «об'єкт» and its critical load on ≈ 16 kWh instead of the house on ≈ 5 kWh.
+  // Business: «об'єкт» and its load instead of the house.
   const business = segment === "business" ? t.business : null;
-  const bizBattery = facts.business.batteries[0];
+  // The page's default battery and load of «Відключення»; above 10 kW the battery is part of the kit.
+  const n = (value: number) => formatNumber(value, locale);
+  const { outage } = facts;
+  const capacity = n(outage.battery.kwh);
+  const hours = n(outage.hours ?? 0);
   const types = messages.calculator.types;
   const values = powerValues(facts, locale);
-  const n = (value: number) => formatNumber(value, locale);
   const c = t.cells;
   const cell = (status: ComparisonStatus | undefined, text: string) => ({ status, text });
   const row = (id: keyof typeof t.rows, icon: ComparisonRow["icon"], cells: Record<PlantType, { status?: ComparisonStatus; text: string }>): ComparisonRow => ({
@@ -51,8 +54,8 @@ export function PowerTypes({ segment, facts, locale }: { segment: SesPowerSegmen
             titleId={titleId}
             lead={
               business
-                ? format(business.lead, { kw: values.kw, capacity: n(bizBattery.kwh), load: n(facts.business.loadKw), hours: n(bizBattery.hours) })
-                : format(t.lead, { kw: values.kw, capacity: values.small, load: values.load, hours: values.smallHours })
+                ? format(business.lead, { kw: values.kw, capacity, load: values.outageLoad, hours })
+                : format(t.lead, { kw: values.kw, capacity, load: n(outage.loadW), hours })
             }
             aside={<ArrowLink href={localizePath(routes.backup.hub, locale)}>{t.link}</ArrowLink>}
           />
@@ -73,7 +76,9 @@ export function PowerTypes({ segment, facts, locale }: { segment: SesPowerSegmen
                 ...(business ? { house: business.house, houseNote: business.houseNote } : {}),
                 inverterNote: format(t.nodes.inverterNote, { kw: values.kw }),
                 panelsNote: format(t.nodes.panelsNote, values),
-                batteryNote: format(t.nodes.batteryNote, { capacity: n(facts.batteries.small.roundedKwh) }),
+                batteryNote: outage.included
+                  ? format(t.nodes.batteryIncluded, { kwh: capacity })
+                  : format(t.nodes.batteryNote, { capacity: n(facts.batteries.small.roundedKwh) }),
               },
             }}
           />
@@ -93,7 +98,7 @@ export function PowerTypes({ segment, facts, locale }: { segment: SesPowerSegmen
               row("export", Upload, { grid: cell("good", c.yes), hybrid: cell("good", c.yes), battery: cell("good", c.yes) }),
               row("outage", ZapOff, { grid: cell("bad", c.outageGrid), hybrid: cell("limited", c.outageHybrid), battery: cell("good", c.outageBattery) }),
               row("night", Moon, { grid: cell("bad", c.no), hybrid: cell("bad", c.no), battery: cell("good", c.nightBattery) }),
-              row("battery", BatteryFull, { grid: cell("bad", c.batteryGrid), hybrid: cell("limited", c.batteryHybrid), battery: cell("good", c.batteryBattery) }),
+              row("battery", BatteryFull, { grid: cell("bad", c.batteryGrid), hybrid: cell("limited", c.batteryHybrid), battery: cell("good", outage.included ? format(c.batteryIncluded, { kwh: capacity }) : c.batteryBattery) }),
               row("fits", Users, { grid: cell(undefined, c.fitsGrid), hybrid: cell(undefined, c.fitsHybrid), battery: cell(undefined, c.fitsBattery) }),
             ]}
           />

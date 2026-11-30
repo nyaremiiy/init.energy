@@ -9,6 +9,7 @@ import { PowerCalculatorSection } from "@/components/sections/ses-power/power-ca
 import { PowerFigures } from "@/components/sections/ses-power/power-figures";
 import { PowerOthers } from "@/components/sections/ses-power/power-others";
 import { PowerOutage } from "@/components/sections/ses-power/power-outage";
+import { PowerRegionProvider } from "@/components/sections/ses-power/power-region";
 import { PowerRegions } from "@/components/sections/ses-power/power-regions";
 import { PowerTurnkey } from "@/components/sections/ses-power/power-turnkey";
 import { PowerTypes } from "@/components/sections/ses-power/power-types";
@@ -60,6 +61,8 @@ export function SesPowerPage({ page, locale }: { page: SesPowerPageData; locale:
       />
       <JsonLd data={servicePageSchema(locale, { name: format(t.meta.pageName, { kw }), url, dateModified: page.updatedAt })} />
       <main className="pb-section-sm lg:pb-section">
+        {/* The region chosen in the calculator is shared with «Відключення». */}
+        <PowerRegionProvider>
         <PageHero
           spaciousMobile
           eyebrow={format(t.hero.eyebrow, { kw })}
@@ -79,7 +82,7 @@ export function SesPowerPage({ page, locale }: { page: SesPowerPageData; locale:
         <PowerYield segment={page.segment} facts={facts} locale={locale} />
         <PowerCalculatorSection page={page} facts={facts} locale={locale} />
         <PowerRegions facts={facts} locale={locale} />
-        <PowerTurnkey kw={page.kw} locale={locale} />
+        <PowerTurnkey kw={page.kw} includedBatteryKwh={facts.outage.included ? facts.outage.battery.kwh : undefined} locale={locale} />
         <PowerTypes segment={page.segment} facts={facts} locale={locale} />
         <PowerOutage segment={page.segment} facts={facts} locale={locale} />
         <FaqSection
@@ -99,6 +102,7 @@ export function SesPowerPage({ page, locale }: { page: SesPowerPageData; locale:
         <LeadSection defaultObjectType={page.segment === "business" ? "business" : "house"} commentPlaceholder={format(t.lead.comment, { kw })} />
         <PowerOthers kw={page.kw} locale={locale} />
         <RegionLinks variant="all" kind="solar" />
+        </PowerRegionProvider>
       </main>
     </>
   );

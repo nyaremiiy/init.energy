@@ -285,7 +285,8 @@
       "few": "panels",
       "many": "panels",
       "other": "panels"
-    }
+    },
+    "h": "h"
   },
   "quantity": {
     "from": "from {value}",
@@ -809,7 +810,9 @@
       "updated": "Updated: {date}",
       "audienceTitle": "Who it suits",
       "savingsBusinessUnit": "kWh × your tariff",
-      "savingsBusinessNote": "business tariffs differ — work out the savings in the calculator below"
+      "savingsBusinessNote": "business tariffs differ — work out the savings in the calculator below",
+      "battery": "Battery in the kit",
+      "batteryNote": "≈ 16 kWh for every 10 kW — sized to your schedule"
     },
     "compare": {
       "eyebrow": "02 / Compare",
@@ -985,7 +988,8 @@
       ],
       "creditTitle": "A loan for the plant",
       "creditText": "We help you find a solar loan at the banks we work with. Terms depend on the bank — the engineer suggests options with the quote.",
-      "creditCta": "Get a quote"
+      "creditCta": "Get a quote",
+      "equipmentIncluded": "Panels, an inverter and a ≈ {kwh} kWh battery of any brand — to your budget."
     },
     "types": {
       "eyebrow": "07 / Plant type",
@@ -1017,7 +1021,8 @@
         "batteryNote": "from {capacity} kWh",
         "batteryLater": "can be added later",
         "house": "House",
-        "houseNote": "lights, fridge, boiler"
+        "houseNote": "lights, fridge, boiler",
+        "batteryIncluded": "≈ {kwh} kWh in the kit"
       },
       "captions": {
         "grid": {
@@ -1058,7 +1063,8 @@
         "batteryBattery": "of any brand",
         "fitsGrid": "rare outages, the goal is savings",
         "fitsHybrid": "savings and room to grow",
-        "fitsBattery": "scheduled outages"
+        "fitsBattery": "scheduled outages",
+        "batteryIncluded": "in the kit, ≈ {kwh} kWh"
       },
       "business": {
         "lead": "A grid-tied {kw} kW plant only cuts the bill and switches off with the grid. A hybrid plant works without the grid, and with a battery also in the evening and during power limits: with a ≈ {capacity} kWh battery a {load} kW load runs for about {hours} h.",
@@ -1086,38 +1092,56 @@
     },
     "outage": {
       "eyebrow": "08 / Outages",
-      "title": "A {kw} kW plant during power outages",
-      "lead": "By day a hybrid plant powers the house and charges the battery; in the evening and at night the house runs on the battery. How many hours depends on what is on.",
+      "title": {
+        "home": "A {kw} kW plant during power outages",
+        "business": "A {kw} kW plant during outages and power limits"
+      },
+      "lead": {
+        "optional": "By day a hybrid plant powers the house and charges the battery; at night the house runs on the battery. Choose what must work — and see whether the sun can charge the battery in a day.",
+        "includedHome": "From 10 kW a battery is part of the kit. By day the plant powers the house and charges the battery; during outages the house runs on it.",
+        "business": "From 10 kW a battery is part of the kit. By day the plant powers the site and charges the battery; during outages and power limits the critical load runs on it."
+      },
       "batteryTitle": "Long outages need a battery",
       "batteryText": "Panels give energy only by day, while the sun shines. For the house to work in the evening, at night and on cloudy days, the energy has to be stored in a battery. The longer the outage, the larger the capacity — we choose the battery to your schedule and budget: our own SVIT or Deye, Victron, Huawei.",
+      "batteryTextBusiness": "Panels give energy only by day, while the sun shines. For the site to work in the evening, at night and through long limits, the energy has to be stored in a battery. We choose the capacity to your schedule and load: our own SVIT or Deye, Victron, Huawei.",
       "batteryCta": "Calculate backup time",
-      "pickLead": "Choose what must work without power — we work out how many hours a battery lasts at night:",
+      "loadsTitle": "What must work without power",
       "setsLabel": "Quick choice",
       "sets": {
         "basic": "Minimum",
         "fridge": "+ fridge",
-        "house": "Whole house"
+        "house": "Whole house",
+        "custom": "Custom"
       },
       "appliancesLabel": "Appliances",
-      "total": "Total",
-      "battery": "{capacity} kWh battery",
+      "other": "Other equipment",
+      "otherHint": "pumps, refrigeration, tills, a server",
+      "batteryOptional": "Battery (optional)",
+      "batteryIncluded": "Battery in the kit",
+      "batteryOption": "≈ {kwh} kWh",
+      "batteryNone": "no battery",
+      "optionalNote": "Up to 10 kW the battery is optional — without it the plant works only by day.",
+      "includedNote": "From 10 kW a battery is part of the kit; we size it to your schedule.",
+      "results": {
+        "label": "Result",
+        "load": "Load",
+        "loadNote": "what must work",
+        "night": "Lasts at night",
+        "nightNote": "≈ {kwh} kWh battery, 90% usable",
+        "nightNone": "Long outages need a battery",
+        "nightEmpty": "choose what must work",
+        "july": "July: a day of sun",
+        "december": "December: a day of sun",
+        "full": "charges the battery fully",
+        "partial": "≈ {percent}% of the battery",
+        "noBattery": "without a battery, energy only by day"
+      },
       "hours": "≈ {hours} h",
-      "none": "choose appliances",
-      "summary": "Total {power} W: a {small} kWh battery lasts about {smallHours} h, {big} kWh — about {bigHours} h.",
-      "note": "Appliance power — Minfin (index.minfin.com.ua), the pump — a typical 0.75 kW model; hours — 90% of the battery capacity ÷ appliance power.",
-      "business": {
-        "lead": "Businesses have power limitation schedules — the queues and hours are published by the regional grid operator. By day a hybrid plant powers the site from the sun and charges the battery; in the evening and during limits the critical load runs on the battery.",
-        "batteryText": "Panels give energy only by day, while the sun shines. For the site to work in the evening, at night and through long limits, the energy has to be stored in a battery. We choose the capacity to your schedule and load: our own SVIT or Deye, Victron, Huawei.",
-        "pickLead": "Enter the critical load — what must work without the grid: tills, refrigeration, lighting, a server. We work out how many hours the batteries last:",
-        "load": "Critical load",
-        "loadHint": "The total power of what must work without the grid",
-        "battery": "≈ {kwh} kWh of batteries",
-        "count": "{count} × ≈ {unit} kWh",
-        "none": "enter the load",
-        "summary": "A {load} kW load: {parts}.",
-        "summaryPart": "≈ {kwh} kWh — about {hours} h",
-        "note": "Hours — 90% of the battery capacity ÷ the load; batteries of ≈ 16 kWh (16.07). We size the exact capacity to your schedule."
-      }
+      "chargeNote": "Charge — the output of a {kw} kW plant on an average day of the month ({where}) against the battery capacity; by day the load takes part of the energy itself, so the actual charge is lower.",
+      "whereNational": "national average",
+      "summary": "Load {load} kW. {night} A day of sun: ≈ {july} kWh in July, ≈ {december} in December.",
+      "summaryNight": "A ≈ {kwh} kWh battery lasts about {hours} h.",
+      "note": "Appliance power — Minfin (index.minfin.com.ua), the pump — a typical 0.75 kW model; hours — 90% of the battery capacity ÷ appliance power."
     },
     "faq": {
       "title": "Questions about a {kw} kW plant",
@@ -1145,7 +1169,8 @@
       "outageQ": "Does a {kw} kW plant work during a power outage?",
       "outageA": {
         "home": "A grid-tied one does not: it switches off with the grid. A hybrid plant works without the grid by day while the sun shines, and with a battery at night too: a ≈ {small} kWh battery runs a {load} W house for about {smallHours} h, ≈ {big} kWh — for about {bigHours} h.",
-        "business": "A grid-tied one does not: it switches off with the grid. A hybrid plant works without the grid by day while the sun shines, and with a battery in the evening too: a ≈ {bizKwh} kWh battery runs a {criticalLoad} kW load for about {bizHours} h, ≈ {bizMaxKwh} kWh — for about {bizMaxHours} h."
+        "includedHome": "A grid-tied one does not: it switches off with the grid. A hybrid plant works without the grid by day, and from 10 kW a battery is part of the kit: with ≈ {outageBattery} kWh a {load} W house runs for about {outageHours} h. We size the capacity to your schedule.",
+        "business": "A grid-tied one does not: it switches off with the grid. A hybrid plant works without the grid by day, and from 10 kW a battery is part of the kit: ≈ {outageBattery} kWh runs a {outageLoad} kW load for about {outageHours} h. We size the capacity to your schedule and load."
       },
       "noBatteryQ": "Are solar panels without a battery enough for a long outage?",
       "noBatteryA": {

@@ -22,7 +22,7 @@ const stepIcons: LucideIcon[] = [ClipboardList, FileText, PanelsTopLeft, Wrench,
  * «Що входить у СЕС 5 кВт під ключ»: a dark panel with six cards (number +
  * icon), then what the price depends on and the loan card. No prices (owner).
  */
-export function PowerTurnkey({ kw, locale }: { kw: number; locale: Locale }) {
+export function PowerTurnkey({ kw, includedBatteryKwh, locale }: { kw: number; includedBatteryKwh?: number; locale: Locale }) {
   const t = getMessages().sesPower.turnkey;
   const kwText = formatNumber(kw, locale);
 
@@ -43,7 +43,10 @@ export function PowerTurnkey({ kw, locale }: { kw: number; locale: Locale }) {
                     <Heading as="h3" size="h3" className="mt-2 text-white">
                       {step.title}
                     </Heading>
-                    <p className="text-body leading-relaxed text-muted-dark">{step.text}</p>
+                    <p className="text-body leading-relaxed text-muted-dark">
+                      {/* Step 3 «Обладнання»: above 10 kW it names the battery in the kit. */}
+                      {index === 2 && includedBatteryKwh ? format(t.equipmentIncluded, { kwh: formatNumber(includedBatteryKwh, locale) }) : step.text}
+                    </p>
                   </div>
                 </Reveal>
               </li>

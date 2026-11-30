@@ -22,19 +22,16 @@ export function PowerCalculatorSection({ page, facts, locale }: { page: SesPower
   const kw = formatNumber(page.kw, locale);
   const n = (value: number) => formatNumber(value, locale);
   const business = page.segment === "business";
-  // Business: the critical load on one ≈ 16 kWh battery; home: the house load set on ≈ 5 kWh.
-  const bizBattery = facts.business.batteries[0];
-  const reserve = business
-    ? {
-        hours: bizBattery.hours,
-        label: format(t.results.reserveBusiness, { load: n(facts.business.loadKw), capacity: n(bizBattery.kwh) }),
-        summary: format(t.summary.reserveBusiness, { hours: n(bizBattery.hours) }),
-      }
-    : {
-        hours: facts.houseHours.small,
-        label: format(t.results.reserve, { load: n(facts.houseLoad), capacity: n(facts.batteries.small.roundedKwh) }),
-        summary: format(t.summary.reserve, { hours: n(facts.houseHours.small) }),
-      };
+  // The page's default load and battery of «Відключення» (above 10 kW — the included one).
+  const { outage } = facts;
+  const hours = outage.hours ?? 0;
+  const reserve = {
+    hours,
+    label: business
+      ? format(t.results.reserveBusiness, { load: n(Math.round(outage.loadW / 10) / 100), capacity: n(outage.battery.kwh) })
+      : format(t.results.reserve, { load: n(outage.loadW), capacity: n(outage.battery.kwh) }),
+    summary: format(business ? t.summary.reserveBusiness : t.summary.reserve, { hours: n(hours) }),
+  };
 
   return (
     <Panel as="section" variant="sky" id={anchors.calculator} aria-labelledby={titleId} className="scroll-mt-28 pt-section-sm lg:pt-section">

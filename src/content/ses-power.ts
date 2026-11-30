@@ -67,6 +67,14 @@ export type SesPowerPage = {
   pitch: Localized;
   audience: { uk: string[]; en: string[] };
   faq: SesPowerFaq[];
+  /**
+   * Battery, «≈ N кВт·год» (owner, 2026-11-30): up to 10 kW it is optional —
+   * `defaultBatteryKwh` is the preselected choice (0 none, 5, 16 or 32); above
+   * 10 kW it is part of the kit — `includedBatteryKwh` (≈ 16 kWh for every 10 kW,
+   * `includedBatteryKwhFor`; TODO(content): confirm the rule with the engineers).
+   */
+  defaultBatteryKwh?: 0 | 5 | 16 | 32;
+  includedBatteryKwh?: number;
   /** Region preselected in the calculator (id in content/insolation.ts). */
   defaultRegionId: string;
   /** Revision date of the copy and numbers (sitemap, WebPage `dateModified`, «Оновлено»). */
@@ -82,6 +90,7 @@ export const sesPowerPages: SesPowerPage[] = [
   {
     kw: 5,
     slug: "5-kvt",
+    defaultBatteryKwh: 5,
     segment: "home",
     consumption: { min: 150, max: 1000, step: 10, default: 450 },
     pitch: {
@@ -129,6 +138,7 @@ export const sesPowerPages: SesPowerPage[] = [
   {
     kw: 6,
     slug: "6-kvt",
+    defaultBatteryKwh: 5,
     segment: "home",
     consumption: { min: 200, max: 1200, step: 10, default: 550 },
     pitch: {
@@ -176,6 +186,7 @@ export const sesPowerPages: SesPowerPage[] = [
   {
     kw: 7,
     slug: "7-kvt",
+    defaultBatteryKwh: 5,
     segment: "home",
     consumption: { min: 250, max: 1400, step: 10, default: 650 },
     pitch: {
@@ -223,6 +234,7 @@ export const sesPowerPages: SesPowerPage[] = [
   {
     kw: 8,
     slug: "8-kvt",
+    defaultBatteryKwh: 16,
     segment: "home",
     consumption: { min: 300, max: 1600, step: 10, default: 750 },
     pitch: {
@@ -270,6 +282,7 @@ export const sesPowerPages: SesPowerPage[] = [
   {
     kw: 9,
     slug: "9-kvt",
+    defaultBatteryKwh: 16,
     segment: "home",
     consumption: { min: 300, max: 1800, step: 10, default: 850 },
     pitch: {
@@ -317,6 +330,7 @@ export const sesPowerPages: SesPowerPage[] = [
   {
     kw: 10,
     slug: "10-kvt",
+    defaultBatteryKwh: 16,
     segment: "home",
     consumption: { min: 400, max: 2000, step: 10, default: 950 },
     pitch: {
@@ -364,6 +378,7 @@ export const sesPowerPages: SesPowerPage[] = [
   {
     kw: 20,
     slug: "20-kvt",
+    includedBatteryKwh: 32,
     segment: "home",
     consumption: { min: 800, max: 4000, step: 50, default: 1950 },
     pitch: {
@@ -400,8 +415,8 @@ export const sesPowerPages: SesPowerPage[] = [
       {
         question: { uk: "Як {kw} кВт допоможе під час відключень?", en: "How does {kw} kW help during outages?" },
         answer: {
-          uk: "Гібридна станція з батареєю живить об'єкт удень від сонця, а вночі — від батареї. Ємність підбираємо під графік: з ≈ {big} кВт·год будинок на {load} Вт протримається ≈ {bigHours} год, кілька батарей — довше.",
-          en: "A hybrid plant with a battery powers the site from the sun in the daytime and from the battery at night. We size the capacity to your schedule: with ≈ {big} kWh a {load} W house runs for ≈ {bigHours} h, several batteries — longer.",
+          uk: "Гібридна станція з батареєю живить об'єкт удень від сонця, а вночі — від батареї. Від 10 кВт батарея входить у комплект: з ≈ {outageBattery} кВт·год будинок на {load} Вт протримається ≈ {outageHours} год; ємність підбираємо під ваш графік.",
+          en: "A hybrid plant with a battery powers the site from the sun in the daytime and from the battery at night. From 10 kW a battery is part of the kit: with ≈ {outageBattery} kWh a {load} W house runs for ≈ {outageHours} h; we size the capacity to your schedule.",
         },
       },
     ],
@@ -411,6 +426,7 @@ export const sesPowerPages: SesPowerPage[] = [
   {
     kw: 30,
     slug: "30-kvt",
+    includedBatteryKwh: 48,
     segment: "business",
     consumption: { min: 1000, max: 6000, step: 50, default: 2900 },
     pitch: {
@@ -461,6 +477,7 @@ export const sesPowerPages: SesPowerPage[] = [
   {
     kw: 40,
     slug: "40-kvt",
+    includedBatteryKwh: 64,
     segment: "business",
     consumption: { min: 1500, max: 8000, step: 50, default: 3900 },
     pitch: {
@@ -510,8 +527,21 @@ export const sesPowerPages: SesPowerPage[] = [
   },
 ];
 
-/** Business pages: the outage section counts a critical load (kW, editable) on 1–3 batteries of ≈ 16 kWh. */
-export const businessOutage = { criticalLoadKw: 5, batteryCounts: [1, 2, 3] } as const;
+/**
+ * What must work during an outage, by default (one logic for every power page,
+ * owner 2026-11-30): a quick set of content/backup.ts or a custom choice of
+ * appliances plus «other equipment», kW. `custom` is what «Свій набір» starts from.
+ */
+export type OutageChoice = { set?: "basic" | "fridge" | "house"; appliances: string[]; otherKw: number };
+
+export const outageDefaults: Record<SesPowerSegment, { initial: OutageChoice; custom: OutageChoice }> = {
+  home: { initial: { set: "house", appliances: [], otherKw: 0 }, custom: { appliances: [], otherKw: 0 } },
+  // Business: router, lights and a fridge plus 3 kW of other equipment (pumps, refrigeration, tills, a server).
+  business: {
+    initial: { appliances: ["router", "lights", "fridge"], otherKw: 3 },
+    custom: { appliances: ["router", "lights", "fridge"], otherKw: 3 },
+  },
+};
 
 /** Power pages offered on the solar region pages («СЕС за потужністю»): close to typical household bills. */
 export const regionPagePowerKws = [5, 10, 20] as const;
