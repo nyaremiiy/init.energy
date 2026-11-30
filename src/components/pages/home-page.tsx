@@ -13,6 +13,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { PromoBanner } from "@/components/ui/promo-banner";
 import { Reveal } from "@/components/ui/reveal";
 import { routes } from "@/content/routes";
+import { sesPowerPages, sesPowerPath } from "@/content/ses-power";
 import { localizePath } from "@/i18n/config";
 import { getLocale, getMessages } from "@/i18n/server";
 import { organizationSchema, websiteSchema } from "@/lib/seo/schema";
@@ -20,7 +21,10 @@ import { organizationSchema, websiteSchema } from "@/lib/seo/schema";
 /** Home page in the request locale (/ and /en/ render the same sections). */
 export function HomePage() {
   const locale = getLocale();
-  const hub = getMessages().solutionsBySegment.hub;
+  const messages = getMessages();
+  const hub = messages.solutionsBySegment.hub;
+  const faqLinks = messages.faq.homeLinks;
+  const powerHref = (kw: number) => localizePath(sesPowerPath(sesPowerPages.find((page) => page.kw === kw)!), locale);
 
   return (
     <>
@@ -48,7 +52,18 @@ export function HomePage() {
         <TrustSection />
         <ProjectsShowcase />
         <CalculatorSection />
-        <FaqSection />
+        <FaqSection
+          links={{
+            title: faqLinks.title,
+            items: [
+              { label: faqLinks.solar, href: localizePath(routes.services.turnkeySes, locale) },
+              { label: faqLinks.power5, href: powerHref(5) },
+              { label: faqLinks.power10, href: powerHref(10) },
+              { label: faqLinks.backup, href: localizePath(routes.backup.hub, locale) },
+              { label: faqLinks.calculator, href: localizePath(routes.calculators.sesPayback, locale) },
+            ],
+          }}
+        />
         <LeadSection />
         <RegionLinks variant="home" />
       </main>
