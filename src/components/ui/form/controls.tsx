@@ -55,10 +55,24 @@ export function TextInput({ tone: _t, invalid: _i, className, unit, ...props }: 
   );
 }
 
-/** Number field with an optional unit suffix (muted for the field tone, right). */
-export function NumberInput(props: TextInputProps) {
+/**
+ * Number field with an optional unit suffix (muted for the field tone, right). No spin
+ * buttons (globals.css); the mouse wheel over a focused field would change the number
+ * while the page scrolls, so the field loses focus first and the page scrolls on.
+ */
+export function NumberInput({ onWheel, ...props }: TextInputProps) {
   // Decimal keyboard by default (tariffs like 4,32); callers may pass "numeric".
-  return <TextInput {...props} type="number" inputMode={props.inputMode ?? "decimal"} />;
+  return (
+    <TextInput
+      {...props}
+      type="number"
+      inputMode={props.inputMode ?? "decimal"}
+      onWheel={(event) => {
+        if (document.activeElement === event.currentTarget) event.currentTarget.blur();
+        onWheel?.(event);
+      }}
+    />
+  );
 }
 
 export type TextareaProps = ControlBase & ComponentPropsWithoutRef<"textarea">;

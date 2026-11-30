@@ -15,6 +15,16 @@
 
 ---
 
+## 2026-11-30 — Числові поля без стрілок і без зміни колесом миші
+- **Агент:** Claude Code
+- **Гілка:** fix/number-input-spinner (статус: змерджено в develop)
+- **Що зроблено** (за `design/input-unit-dark`, додаткова частина; колір одиниці зроблено раніше в fix/input-unit-dark):
+  - `globals.css`, `@layer base`: `input[type="number"]` — `appearance: textfield` (Firefox), `::-webkit-inner/outer-spin-button` — `appearance: none; margin: 0` (Chrome, Edge, Safari). Діє на всі числові поля сайту (усі вони — `NumberInput`).
+  - `NumberInput` (`ui/form/controls.tsx`): колесо миші над полем у фокусі знімає з нього фокус — число не змінюється, сторінка прокручується далі. Клавіші ↑ / ↓ працюють, як раніше.
+- **Перевірено** (production, headless Edge): калькулятор окупності (тариф, рахунок, площа, бюджет) і `/cec/40-kvt/` (тариф, вартість, «Інше обладнання») — стрілок немає (знімок поля при наведенні); колесо над полем у фокусі: «Інше обладнання» 3 → 3, тариф 4,32 → 4,32, фокус знято; ↑ — 3 → 3,5. На головній числових полів немає (калькулятор там на повзунках). Lint з `lint:tokens`, build.
+- **Не перевірено:** Firefox і Safari / WebKit — Playwright у проєкті не встановлений (нових залежностей не додавав); правила стандартні для обох.
+- **Файли:** src/app/globals.css, src/components/ui/form/controls.tsx, docs/ai/CHANGELOG.md
+
 ## 2026-11-30 — Одиниця в полі на темному фоні
 - **Агент:** Claude Code
 - **Гілка:** fix/input-unit-dark (статус: змерджено в develop)
