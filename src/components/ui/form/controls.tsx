@@ -50,12 +50,12 @@ export function TextInput({ tone: _t, invalid: _i, className, unit, ...props }: 
         className={inputClasses({ tone: c.tone, invalid: c.invalid, className: `${withIcon ? "pr-12" : ""} ${unit ? "pr-28" : ""} ${className ?? ""}` })}
       />
       {withIcon ? <ErrorIcon /> : null}
-      {unit ? <span aria-hidden className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-small text-muted">{unit}</span> : null}
+      {unit ? <span aria-hidden className={`pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-small ${c.tone === "dark" ? "text-muted-dark" : "text-muted"}`}>{unit}</span> : null}
     </div>
   );
 }
 
-/** Number field with an optional unit suffix (muted, right). */
+/** Number field with an optional unit suffix (muted for the field tone, right). */
 export function NumberInput(props: TextInputProps) {
   // Decimal keyboard by default (tariffs like 4,32); callers may pass "numeric".
   return <TextInput {...props} type="number" inputMode={props.inputMode ?? "decimal"} />;
