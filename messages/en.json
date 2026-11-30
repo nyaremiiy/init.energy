@@ -198,7 +198,15 @@
       "backup": "Backup power",
       "solar": "Solar plants",
       "products": "Products",
-      "warranty": "Warranty and service"
+      "warranty": "Price & terms"
+    },
+    "homeLinks": {
+      "title": "Learn more",
+      "solar": "Solar power plants",
+      "power5": "5 kW solar plant",
+      "power10": "10 kW solar plant",
+      "backup": "Backup power",
+      "calculator": "Payback calculator"
     },
     "help": {
       "title": "Didn't find an answer?",
