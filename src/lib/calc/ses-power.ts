@@ -79,3 +79,42 @@ export function fixedPlantEstimate(input: {
     paybackYears,
   };
 }
+
+/** Days in each month (a non-leap year): monthly output ÷ days = output a day. */
+export const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
+
+/** Output a day, kWh: one decimal below 100 (27.2, 5.6), whole from 100 (109). */
+export function roundDaily(kwh: number): number {
+  return kwh < 100 ? Math.round(kwh * 10) / 10 : Math.round(kwh);
+}
+
+/** Average output a day in a month (index 0–11), kWh, not rounded. */
+export function dailyKwh(months: number[], index: number): number {
+  return months[index] / DAYS_IN_MONTH[index];
+}
+
+/** How many times June gives more than December, whole (≈ 5). */
+export function seasonRatio(june: number, december: number): number {
+  return december > 0 ? Math.round(june / december) : 0;
+}
+
+/** The previous and the next item by power (kW), whatever the order of the list. */
+export function neighbours<T extends { kw: number }>(list: readonly T[], kw: number): { prev?: T; next?: T } {
+  const sorted = list.toSorted((a, b) => a.kw - b.kw);
+  const index = sorted.findIndex((item) => item.kw === kw);
+  if (index === -1) return {};
+  return { prev: sorted[index - 1], next: sorted[index + 1] };
+}
+
+/**
+ * Size advice of a power page: the smallest plant that covers at least
+ * `share` of the yearly consumption (90 %). A plant a few per cent short of
+ * the bill still «fits» — otherwise the 6 kW page in Lviv (yield 1 080) would
+ * send its own default 550 kWh to 7 kW. The largest plan when nothing fits.
+ */
+export function suggestPlantKw(monthlyKwh: number, yieldPerKw: number, plans: readonly number[], share = 0.9): { kw: number; fits: boolean } {
+  const sorted = plans.toSorted((a, b) => a - b);
+  const needed = (Math.max(0, monthlyKwh) * 12 * share) / yieldPerKw;
+  const plan = sorted.find((kw) => kw >= needed);
+  return plan === undefined ? { kw: sorted[sorted.length - 1], fits: false } : { kw: plan, fits: true };
+}

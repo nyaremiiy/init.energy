@@ -10,7 +10,7 @@ import { productPages } from "@/content/product-pages";
 import { anchors, routes, sectionHref, toPath } from "@/content/routes";
 import type { Locale } from "@/i18n/config";
 import { getMessagesFor } from "@/i18n/messages";
-import { formatNumber, formatQuantity } from "@/lib/format";
+import { formatNumber, pluralWord, formatQuantity } from "@/lib/format";
 import { format } from "@/lib/messages";
 import { localizePath } from "@/i18n/config";
 
@@ -188,7 +188,7 @@ function powerGroup(locale: Locale): NavGroup[] {
         items: pages.map((page) => ({
           href: localizePath(sesPowerPath(page), locale),
           label: `${n(page.kw)} ${messages.units.kW}`,
-          description: `${format(m.powerYear, { value: yearText(page.kw) })} · ${format(m.powerPanels, { panels: n(panelsForKw(page.kw)) })}`,
+          description: `${format(m.powerYear, { value: yearText(page.kw) })} · ${format(m.powerPanels, { panels: n(panelsForKw(page.kw)), panelsWord: pluralWord(panelsForKw(page.kw), messages.units.panel, locale) })}`,
         })),
       },
     ];

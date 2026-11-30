@@ -3,6 +3,7 @@ import { ArrowLink } from "@/components/ui/arrow-link";
 import { Button } from "@/components/ui/button";
 import { CardLabel } from "@/components/ui/card-label";
 import { Heading } from "@/components/ui/heading";
+import { PillLink } from "@/components/ui/pill-link";
 import { MediaPlaceholder } from "@/components/ui/media-placeholder";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -14,7 +15,6 @@ import { solutions } from "@/content/solutions";
 import { localizePath } from "@/i18n/config";
 import { getLocale, getMessages } from "@/i18n/server";
 import { formatNumber } from "@/lib/format";
-import { format } from "@/lib/messages";
 import Image from "next/image";
 
 const titleId = "ses-segments-title";
@@ -24,19 +24,20 @@ export function SesSegments() {
   const locale = getLocale();
   const messages = getMessages();
   const t = messages.ses;
-  // Plant size pages of the segment (/cec/5-kvt/ …), smallest first.
+  // Plant size pages of the segment (/cec/5-kvt/ …), smallest first: a row of compact pills «5 кВт · 6 кВт …».
   const powerLinks = (segment: SesPowerSegment) =>
     sesPowerPages
       .filter((page) => page.segment === segment)
       .toSorted((a, b) => a.kw - b.kw)
-      .map((page) => ({ label: format(messages.sesPower.others.item, { kw: formatNumber(page.kw, locale) }), href: sesPowerPath(page) }));
+      .map((page) => ({ label: `${formatNumber(page.kw, locale)} ${messages.units.kW}`, href: sesPowerPath(page) }));
   const cards = [
-    { solution: solutions.find((item) => item.id === "house"), href: routes.services.house, niches: powerLinks("home") },
+    { solution: solutions.find((item) => item.id === "house"), href: routes.services.house, niches: [], powers: powerLinks("home") },
     // Industry and size pages under the business segment (SILO: hub → niche).
     {
       solution: solutions.find((item) => item.id === "business"),
       href: routes.services.business,
-      niches: [{ label: t.segments.hotel, href: routes.solutions.hotel }, ...powerLinks("business")],
+      niches: [{ label: t.segments.hotel, href: routes.solutions.hotel }],
+      powers: powerLinks("business"),
     },
   ];
 
@@ -57,7 +58,7 @@ export function SesSegments() {
         </Reveal>
 
         <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {cards.map(({ solution, href, niches }, index) =>
+          {cards.map(({ solution, href, niches, powers }, index) =>
             solution ? (
               <li key={solution.id}>
                 <Reveal delay={index * 0.08} className="h-full">
@@ -120,6 +121,21 @@ export function SesSegments() {
                           </ArrowLink>
                         ))}
                       </div>
+
+                      {powers.length > 0 ? (
+                        <nav aria-label={t.segments.powersLabel} className="flex flex-col gap-3 border-t border-line-dark pt-5">
+                          <p aria-hidden className="text-small text-muted-dark">
+                            {t.segments.powersLabel}
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {powers.map((power) => (
+                              <PillLink key={power.href} href={localizePath(power.href, locale)} size="compact" tone="dark">
+                                {power.label}
+                              </PillLink>
+                            ))}
+                          </div>
+                        </nav>
+                      ) : null}
                     </div>
                   </article>
                 </Reveal>

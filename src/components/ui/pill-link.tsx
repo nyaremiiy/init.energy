@@ -11,7 +11,7 @@ type PillLinkProps = {
   featured?: boolean;
   /** Right-hand value, e.g. a capacity or a price. */
   meta?: ReactNode;
-  /** `compact`: an inline pill sized to its text (lists of regions); hover fills it with ink. */
+  /** `compact`: an inline pill sized to its text (lists of regions); hover fills it with ink (on dark: with white). */
   size?: "default" | "compact";
   children: ReactNode;
 } & Omit<ComponentPropsWithoutRef<"a">, "href" | "children">;
@@ -44,16 +44,23 @@ const focusClasses: Record<PillLinkTone, string> = {
 export function PillLink({ href, tone = "light", featured = false, meta, size = "default", children, className, ...props }: PillLinkProps) {
   const colours = toneClasses[tone];
   if (size === "compact") {
+    const dark = tone === "dark";
     return (
       <Link
         href={href}
-        className={`group inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-small font-medium text-ink transition-colors duration-200 ease-tech hover:border-ink hover:bg-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${className ?? ""}`}
+        className={`group inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-small font-medium transition-colors duration-200 ease-tech focus-visible:outline-2 focus-visible:outline-offset-2 ${
+          dark
+            ? "border-line-dark text-white hover:border-white hover:bg-white hover:text-ink focus-visible:outline-white"
+            : "border-line text-ink hover:border-ink hover:bg-ink hover:text-white focus-visible:outline-ink"
+        } ${className ?? ""}`}
         {...props}
       >
         {children}
         <ArrowUpRight
           aria-hidden
-          className="size-3.5 shrink-0 text-muted transition duration-200 group-hover:text-white motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+          className={`size-3.5 shrink-0 transition duration-200 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 ${
+            dark ? "text-muted-dark group-hover:text-ink" : "text-muted group-hover:text-white"
+          }`}
         />
       </Link>
     );

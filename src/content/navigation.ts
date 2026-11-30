@@ -42,6 +42,7 @@ type FooterLinkLabels = {
   sesRegions: string;
   regionYield: string;
   powerFigures: string;
+  powerCompare: string;
   powerYield: string;
   powerRegions: string;
   powerTurnkey: string;
@@ -123,6 +124,7 @@ function powerNavigation(path: string, locale: Locale): NavEntry[] {
   const href = (anchor: string) => `${localizePath(path, locale)}#${anchor}`;
   return [
     { href: href(anchors.powerFigures), labelKey: "powerFigures" },
+    { href: href(anchors.powerCompare), labelKey: "powerCompare" },
     { href: href(anchors.powerYield), labelKey: "powerYield" },
     { href: href(anchors.calculator), labelKey: "calculator" },
     { href: href(anchors.powerRegions), labelKey: "powerRegions" },
