@@ -20,6 +20,18 @@ export function PowerCalculatorSection({ page, facts, locale }: { page: SesPower
   const messages = getMessages();
   const t = messages.sesPower.calculator;
   const kw = formatNumber(page.kw, locale);
+  const n = (value: number) => formatNumber(value, locale);
+  const business = page.segment === "business";
+  // The page's default load and battery of «Відключення» (above 10 kW — the included one).
+  const { outage } = facts;
+  const hours = outage.hours ?? 0;
+  const reserve = {
+    hours,
+    label: business
+      ? format(t.results.reserveBusiness, { load: n(Math.round(outage.loadW / 10) / 100), capacity: n(outage.battery.kwh) })
+      : format(t.results.reserve, { load: n(outage.loadW), capacity: n(outage.battery.kwh) }),
+    summary: format(business ? t.summary.reserveBusiness : t.summary.reserve, { hours: n(hours) }),
+  };
 
   return (
     <Panel as="section" variant="sky" id={anchors.calculator} aria-labelledby={titleId} className="scroll-mt-28 pt-section-sm lg:pt-section">
@@ -33,15 +45,16 @@ export function PowerCalculatorSection({ page, facts, locale }: { page: SesPower
             segment={page.segment}
             consumption={page.consumption}
             defaultRegionId={page.defaultRegionId}
-            tariff={facts.tariff.value}
+            tariff={business ? 0 : facts.tariff.value}
             solarPlans={solarPlans}
             powerPages={sesPowerPages.map((item) => ({ kw: item.kw, href: localizePath(sesPowerPath(item), locale) }))}
             calculatorHref={localizePath(routes.calculators.sesPayback, locale)}
-            reserve={{ hours: facts.houseHours.small, load: facts.houseLoad, capacity: facts.batteries.small.roundedKwh }}
+            reserve={reserve}
             labels={{
               ...t,
               type: t.type,
-              tariffHint: format(t.tariffHint, { date: formatDate(facts.tariff.validUntil, locale) }),
+              tariffHint: business ? t.tariffHintBusiness : format(t.tariffHint, { date: formatDate(facts.tariff.validUntil, locale) }),
+              tariffPlaceholder: t.tariffPlaceholder,
               currency: messages.sesPower.figures.currency,
               hours: messages.sesPower.outage.hours,
               months: messages.regionPage.monthsShort,

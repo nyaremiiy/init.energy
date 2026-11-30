@@ -7,6 +7,7 @@ import { Panel } from "@/components/ui/panel";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeader } from "@/components/ui/section-header";
 import { anchors, routes } from "@/content/routes";
+import type { SesPowerSegment } from "@/content/ses-power";
 import { localizePath, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/server";
 import { formatNumber } from "@/lib/format";
@@ -22,12 +23,18 @@ const titleId = "power-types-title";
  * «Мережева, гібридна чи з батареєю»: a light panel with the plant diagram
  * (client island) and the shared ComparisonTable, hybrid + battery recommended.
  */
-export function PowerTypes({ facts, locale }: { facts: PowerFacts; locale: Locale }) {
+export function PowerTypes({ segment, facts, locale }: { segment: SesPowerSegment; facts: PowerFacts; locale: Locale }) {
   const messages = getMessages().sesPower;
   const t = messages.types;
+  // Business: «об'єкт» and its load instead of the house.
+  const business = segment === "business" ? t.business : null;
+  // The page's default battery and load of «Відключення»; above 10 kW the battery is part of the kit.
+  const n = (value: number) => formatNumber(value, locale);
+  const { outage } = facts;
+  const capacity = n(outage.battery.kwh);
+  const hours = n(outage.hours ?? 0);
   const types = messages.calculator.types;
   const values = powerValues(facts, locale);
-  const n = (value: number) => formatNumber(value, locale);
   const c = t.cells;
   const cell = (status: ComparisonStatus | undefined, text: string) => ({ status, text });
   const row = (id: keyof typeof t.rows, icon: ComparisonRow["icon"], cells: Record<PlantType, { status?: ComparisonStatus; text: string }>): ComparisonRow => ({
@@ -45,12 +52,11 @@ export function PowerTypes({ facts, locale }: { facts: PowerFacts; locale: Local
             eyebrow={t.eyebrow}
             title={t.title}
             titleId={titleId}
-            lead={format(t.lead, {
-              kw: values.kw,
-              capacity: values.small,
-              load: values.load,
-              hours: values.smallHours,
-            })}
+            lead={
+              business
+                ? format(business.lead, { kw: values.kw, capacity, load: values.outageLoad, hours })
+                : format(t.lead, { kw: values.kw, capacity, load: n(outage.loadW), hours })
+            }
             aside={<ArrowLink href={localizePath(routes.backup.hub, locale)}>{t.link}</ArrowLink>}
           />
         </Reveal>
@@ -59,17 +65,20 @@ export function PowerTypes({ facts, locale }: { facts: PowerFacts; locale: Local
           <PowerDiagram
             labels={{
               title: format(t.diagramTitle, { kw: values.kw }),
-              desc: t.diagramDesc,
+              desc: business ? business.diagramDesc : t.diagramDesc,
               tabsLabel: t.tabsLabel,
               modesLabel: t.modesLabel,
               types,
               modes: t.modes,
-              captions: t.captions,
+              captions: business ? business.captions : t.captions,
               nodes: {
                 ...t.nodes,
+                ...(business ? { house: business.house, houseNote: business.houseNote } : {}),
                 inverterNote: format(t.nodes.inverterNote, { kw: values.kw }),
                 panelsNote: format(t.nodes.panelsNote, values),
-                batteryNote: format(t.nodes.batteryNote, { capacity: n(facts.batteries.small.roundedKwh) }),
+                batteryNote: outage.included
+                  ? format(t.nodes.batteryIncluded, { kwh: capacity })
+                  : format(t.nodes.batteryNote, { capacity: n(facts.batteries.small.roundedKwh) }),
               },
             }}
           />
@@ -89,7 +98,7 @@ export function PowerTypes({ facts, locale }: { facts: PowerFacts; locale: Local
               row("export", Upload, { grid: cell("good", c.yes), hybrid: cell("good", c.yes), battery: cell("good", c.yes) }),
               row("outage", ZapOff, { grid: cell("bad", c.outageGrid), hybrid: cell("limited", c.outageHybrid), battery: cell("good", c.outageBattery) }),
               row("night", Moon, { grid: cell("bad", c.no), hybrid: cell("bad", c.no), battery: cell("good", c.nightBattery) }),
-              row("battery", BatteryFull, { grid: cell("bad", c.batteryGrid), hybrid: cell("limited", c.batteryHybrid), battery: cell("good", c.batteryBattery) }),
+              row("battery", BatteryFull, { grid: cell("bad", c.batteryGrid), hybrid: cell("limited", c.batteryHybrid), battery: cell("good", outage.included ? format(c.batteryIncluded, { kwh: capacity }) : c.batteryBattery) }),
               row("fits", Users, { grid: cell(undefined, c.fitsGrid), hybrid: cell(undefined, c.fitsHybrid), battery: cell(undefined, c.fitsBattery) }),
             ]}
           />

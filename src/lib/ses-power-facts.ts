@@ -1,11 +1,27 @@
+import { appliances } from "@/content/appliances";
 import { backupLoadSets, loadSetById, loadSetPowerW } from "@/content/backup";
 import { insolationRegions, monthlyShare, type InsolationRegion } from "@/content/insolation";
-import { referenceBatteries, type SesPowerPage } from "@/content/ses-power";
+import { outageDefaults, referenceBatteries, sesPowerPages, type OutageChoice, type SesPowerPage } from "@/content/ses-power";
 import { capacityKwh, capacityWh, usableShare } from "@/content/storage";
 import { householdTariff } from "@/content/tariffs";
 import { deviationPercent, peakMonths, roundMonth, roundYear, spreadPercent, stationMonths, stationYear } from "@/lib/calc/region-yield";
 import { roundHours, runtimeHours } from "@/lib/calc/backup-runtime";
-import { fittingConsumption, maxSavings, panelAreaM2, panelsForKw, panelsKwRange, PANEL_AREA_M2, PANEL_W } from "@/lib/calc/ses-power";
+import {
+  BATTERY_INCLUDED_FROM_KW,
+  batteryChoices,
+  dailyKwh,
+  includedBatteryKwhFor,
+  fittingConsumption,
+  maxSavings,
+  neighbours,
+  panelAreaM2,
+  panelsForKw,
+  panelsKwRange,
+  PANEL_AREA_M2,
+  PANEL_W,
+  roundDaily,
+  seasonRatio,
+} from "@/lib/calc/ses-power";
 import { nationalYield } from "@/lib/region-stats";
 
 export type PowerRegionRow = {
@@ -24,6 +40,21 @@ export type PowerBattery = {
   roundedKwh: number;
   capacityWh: number;
 };
+
+/** The basic figures of a plant: its own and those of the neighbouring pages (the comparison table). */
+export type PlantBasics = {
+  kw: number;
+  slug?: string;
+  panels: number;
+  area: number;
+  /** kWh a year (to 100) and a month (to 10), national average. */
+  year: number;
+  month: number;
+  fits: { low: number; high: number };
+};
+
+/** Air conditioner of the 7 kW FAQ: its power (content/appliances.ts) and hours of a summer day. */
+const AC_HOURS = 8;
 
 /**
  * Every figure of a power page, computed from the data: content/insolation.ts
@@ -59,7 +90,84 @@ export type PowerFacts = {
   /** The «whole house» load set (boiler, fridge, lights, router, pump), W. */
   houseLoad: number;
   houseHours: { small: number; big: number };
+  /** Output a day in July and December, kWh (one decimal below 100). */
+  julyDay: number;
+  decDay: number;
+  /** A July day of output ÷ the house load: hours the house could run on it. */
+  houseHoursJuly: number;
+  /** June ÷ December, whole. */
+  ratio: number;
+  /** The previous and the next existing power page (content/ses-power.ts). */
+  neighbours: { prev?: PlantBasics; next?: PlantBasics };
+  /** Business pages: a critical load on 1–3 batteries of ≈ 16 kWh. */
+  /**
+   * «Відключення» — one logic for every power page (owner, 2026-11-30): what must work
+   * (a quick set or custom appliances + other equipment) and a battery; up to 10 kW it
+   * is optional, above 10 kW it is part of the kit. Defaults of the page.
+   */
+  outage: PowerOutage;
+  ac: { powerW: number; hours: number; dayKwh: number };
 };
+
+/** One battery choice: rounded «≈ N кВт·год» (0 — no battery) and its capacity, Wh. */
+export type OutageBattery = { kwh: number; capacityWh: number };
+
+export type PowerOutage = {
+  /** Above 10 kW the battery is part of the kit (no «без батареї»). */
+  included: boolean;
+  options: OutageBattery[];
+  defaultIndex: number;
+  battery: OutageBattery;
+  initial: OutageChoice;
+  custom: OutageChoice;
+  /** Default load, W, and the hours the default battery runs it (null without a battery). */
+  loadW: number;
+  hours: number | null;
+  /** A July day of output ÷ the default load, hours. */
+  julyHours: number;
+};
+
+/** Load of a choice, W: the quick set (backup.ts) or the appliances, plus other equipment. */
+export function choiceLoadW(choice: OutageChoice): number {
+  const ids = choice.set ? loadSetById(choice.set).appliances : choice.appliances;
+  const appliancesW = appliances.filter((item) => ids.includes(item.id)).reduce((sum, item) => sum + item.powerW, 0);
+  return appliancesW + choice.otherKw * 1000;
+}
+
+function outageFacts(page: Pick<SesPowerPage, "kw" | "segment" | "defaultBatteryKwh" | "includedBatteryKwh">, julyDay: number): PowerOutage {
+  const small = capacityWh(referenceBatteries[0]);
+  const big = capacityWh(referenceBatteries[1]);
+  const included = page.kw > BATTERY_INCLUDED_FROM_KW;
+  const includedKwh = page.includedBatteryKwh ?? includedBatteryKwhFor(page.kw);
+  const includedBig = Math.max(1, Math.round((includedKwh * 1000) / big));
+  const options = batteryChoices(page.kw, includedBig).map((choice) => {
+    const wh = choice.small * small + choice.big * big;
+    return { kwh: Math.round(wh / 1000), capacityWh: wh };
+  });
+  const wanted = included ? Math.round((includedBig * big) / 1000) : (page.defaultBatteryKwh ?? 5);
+  const defaultIndex = Math.max(0, options.findIndex((item) => item.kwh === wanted));
+  const battery = options[defaultIndex];
+  const { initial, custom } = outageDefaults[page.segment ?? "home"];
+  const loadW = choiceLoadW(initial);
+  return {
+    included,
+    options,
+    defaultIndex,
+    battery,
+    initial,
+    custom,
+    loadW,
+    hours: battery.capacityWh > 0 && loadW > 0 ? roundHours(runtimeHours(battery.capacityWh, loadW, usableShare)) : null,
+    julyHours: loadW > 0 ? roundHours(julyDay / (loadW / 1000)) : 0,
+  };
+}
+
+/** Panels, area, year, month and «fits» of a plant at the national average. */
+export function plantBasics(kw: number, slug?: string): PlantBasics {
+  const panels = panelsForKw(kw);
+  const exactYear = stationYear(nationalYield, kw);
+  return { kw, slug, panels, area: panelAreaM2(panels), year: roundYear(exactYear), month: roundMonth(exactYear / 12), fits: fittingConsumption(exactYear) };
+}
 
 function battery(id: (typeof referenceBatteries)[number]): PowerBattery {
   return { capacityKwh: capacityKwh(id), roundedKwh: Math.round(capacityKwh(id)), capacityWh: capacityWh(id) };
@@ -70,7 +178,7 @@ export function batteryHours(item: PowerBattery, loadW: number): number {
   return roundHours(runtimeHours(item.capacityWh, loadW, usableShare));
 }
 
-export function powerFacts(page: Pick<SesPowerPage, "kw">): PowerFacts {
+export function powerFacts(page: Pick<SesPowerPage, "kw" | "segment" | "defaultBatteryKwh" | "includedBatteryKwh">): PowerFacts {
   const { kw } = page;
   const panels = panelsForKw(kw);
   const exactYear = stationYear(nationalYield, kw);
@@ -86,6 +194,10 @@ export function powerFacts(page: Pick<SesPowerPage, "kw">): PowerFacts {
   const small = battery(referenceBatteries[0]);
   const big = battery(referenceBatteries[1]);
   const houseLoad = loadSetPowerW(loadSetById("house"));
+  const julyDay = dailyKwh(months, 6);
+  const near = neighbours(sesPowerPages, kw);
+  const basics = (item?: SesPowerPage) => (item ? plantBasics(item.kw, item.slug) : undefined);
+  const acPowerW = appliances.find((item) => item.id === "ac")?.powerW ?? 0;
 
   return {
     kw,
@@ -111,6 +223,13 @@ export function powerFacts(page: Pick<SesPowerPage, "kw">): PowerFacts {
     batteries: { small, big },
     houseLoad,
     houseHours: { small: batteryHours(small, houseLoad), big: batteryHours(big, houseLoad) },
+    julyDay: roundDaily(julyDay),
+    decDay: roundDaily(dailyKwh(months, 11)),
+    houseHoursJuly: roundHours(julyDay / (houseLoad / 1000)),
+    ratio: seasonRatio(months[5], months[11]),
+    neighbours: { prev: basics(near.prev), next: basics(near.next) },
+    outage: outageFacts(page, julyDay),
+    ac: { powerW: acPowerW, hours: AC_HOURS, dayKwh: Math.round((acPowerW * AC_HOURS) / 100) / 10 },
   };
 }
 

@@ -422,6 +422,23 @@ body[data-menu-open] [data-floating] {
  * through) and the half-transparent band is the rim. Mobile: a curved bottom edge on the
  * 200 px photo. @utility so `lg:` variants work.
  */
+/*
+ * Number fields (NumberInput): no browser spin buttons anywhere on the site —
+ * the value is typed, ↑ / ↓ keys still step it. The mouse wheel is handled in
+ * NumberInput (a focused field loses focus instead of changing the number).
+ */
+@layer base {
+  input[type="number"] {
+    appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+}
+
 @utility mask-promo-curve {
   -webkit-mask-image: radial-gradient(ellipse 30% 82% at 19% 50%, transparent 97%, rgb(0 0 0 / 55%) 97.5%, rgb(0 0 0 / 55%) 109%, black 109.5%);
   mask-image: radial-gradient(ellipse 30% 82% at 19% 50%, transparent 97%, rgb(0 0 0 / 55%) 97.5%, rgb(0 0 0 / 55%) 109%, black 109.5%);

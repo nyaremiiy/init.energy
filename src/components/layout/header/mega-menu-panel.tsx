@@ -66,10 +66,10 @@ export function MegaMenuPanel({ id, group, open, onNavigate }: MegaMenuPanelProp
                 <Eyebrow as="p">{column.title}</Eyebrow>
                 {column.caption ? <p className="text-caption text-muted">{column.caption}</p> : null}
               </div>
-              <ul className="flex flex-col gap-1">
+              <ul className={`flex flex-col ${group.kind === "power" ? "" : "gap-1"}`}>
                 {column.items.map((link) => (
                   <li key={link.href}>
-                    <MenuLink link={link} onNavigate={onNavigate} />
+                    <MenuLink link={link} onNavigate={onNavigate} dense={group.kind === "power"} />
                   </li>
                 ))}
               </ul>

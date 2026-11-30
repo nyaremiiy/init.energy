@@ -4,10 +4,12 @@ import { FaqSection } from "@/components/sections/home/faq-section";
 import { LeadSection } from "@/components/sections/LeadSection";
 import { PageHero } from "@/components/sections/PageHero";
 import { RegionLinks } from "@/components/sections/region-links";
+import { PowerCompare } from "@/components/sections/ses-power/power-compare";
 import { PowerCalculatorSection } from "@/components/sections/ses-power/power-calculator-section";
 import { PowerFigures } from "@/components/sections/ses-power/power-figures";
 import { PowerOthers } from "@/components/sections/ses-power/power-others";
 import { PowerOutage } from "@/components/sections/ses-power/power-outage";
+import { PowerRegionProvider } from "@/components/sections/ses-power/power-region";
 import { PowerRegions } from "@/components/sections/ses-power/power-regions";
 import { PowerTurnkey } from "@/components/sections/ses-power/power-turnkey";
 import { PowerTypes } from "@/components/sections/ses-power/power-types";
@@ -36,7 +38,7 @@ export function sesPowerMetadata(page: SesPowerPageData, locale: Locale): Metada
 /**
  * «Solar plant by power» template (/cec/5-kvt/ …, owner's brief 2026-11-27):
  * one component for every power in content/ses-power.ts. Dark hero → white
- * figures → light chart → sky calculator → white regions → dark turnkey →
+ * figures → white comparison with the neighbouring sizes → light chart → sky calculator → white regions → dark turnkey →
  * light plant types → dark outages (never two dark sections in a row).
  */
 export function SesPowerPage({ page, locale }: { page: SesPowerPageData; locale: Locale }) {
@@ -59,11 +61,13 @@ export function SesPowerPage({ page, locale }: { page: SesPowerPageData; locale:
       />
       <JsonLd data={servicePageSchema(locale, { name: format(t.meta.pageName, { kw }), url, dateModified: page.updatedAt })} />
       <main className="pb-section-sm lg:pb-section">
+        {/* The region chosen in the calculator is shared with «Відключення». */}
+        <PowerRegionProvider>
         <PageHero
           spaciousMobile
           eyebrow={format(t.hero.eyebrow, { kw })}
           title={format(t.hero.title, { kw })}
-          lead={powerHeroLead(facts, locale)}
+          lead={powerHeroLead(page, facts, locale)}
           primaryCta={{ label: t.hero.primary, href: `#${anchors.contacts}` }}
           secondaryCta={{ label: t.hero.secondary, href: `#${anchors.calculator}` }}
           media={{ type: "picture", image: hero.image, alt: hero.alt[locale] }}
@@ -74,12 +78,13 @@ export function SesPowerPage({ page, locale }: { page: SesPowerPageData; locale:
           ]}
         />
         <PowerFigures page={page} facts={facts} locale={locale} />
-        <PowerYield facts={facts} locale={locale} />
+        <PowerCompare facts={facts} locale={locale} />
+        <PowerYield segment={page.segment} facts={facts} locale={locale} />
         <PowerCalculatorSection page={page} facts={facts} locale={locale} />
         <PowerRegions facts={facts} locale={locale} />
-        <PowerTurnkey kw={page.kw} locale={locale} />
-        <PowerTypes facts={facts} locale={locale} />
-        <PowerOutage facts={facts} locale={locale} />
+        <PowerTurnkey kw={page.kw} includedBatteryKwh={facts.outage.included ? facts.outage.battery.kwh : undefined} locale={locale} />
+        <PowerTypes segment={page.segment} facts={facts} locale={locale} />
+        <PowerOutage segment={page.segment} facts={facts} locale={locale} />
         <FaqSection
           questions={powerFaq(page, facts, locale)}
           title={format(t.faq.title, { kw })}
@@ -97,6 +102,7 @@ export function SesPowerPage({ page, locale }: { page: SesPowerPageData; locale:
         <LeadSection defaultObjectType={page.segment === "business" ? "business" : "house"} commentPlaceholder={format(t.lead.comment, { kw })} />
         <PowerOthers kw={page.kw} locale={locale} />
         <RegionLinks variant="all" kind="solar" />
+        </PowerRegionProvider>
       </main>
     </>
   );

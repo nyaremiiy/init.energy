@@ -7,6 +7,7 @@ import { Panel } from "@/components/ui/panel";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeader } from "@/components/ui/section-header";
 import { anchors } from "@/content/routes";
+import type { SesPowerSegment } from "@/content/ses-power";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/server";
 import { roundMonth } from "@/lib/calc/region-yield";
@@ -19,9 +20,11 @@ const titleId = "power-yield-title";
 /**
  * «Скільки виробляє СЕС 5 кВт по місяцях»: a light panel with a white chart
  * card — 12 bars at the national average, the two largest months in accent,
- * values above the bars and an sr-only table with the same numbers.
+ * values above the bars and an sr-only table with the same numbers. Under the
+ * chart — «За день»: a July and a December day, and what a July day means in
+ * hours of the house (business: of the page's default load in «Відключення»).
  */
-export function PowerYield({ facts, locale }: { facts: PowerFacts; locale: Locale }) {
+export function PowerYield({ segment, facts, locale }: { segment: SesPowerSegment; facts: PowerFacts; locale: Locale }) {
   const messages = getMessages();
   const t = messages.sesPower.yield;
   const months = messages.regionPage;
@@ -75,6 +78,32 @@ export function PowerYield({ facts, locale }: { facts: PowerFacts; locale: Local
                   <span className="hidden sm:inline">{name}</span>
                 </span>
               ))}
+            </div>
+
+            <div className="flex flex-col gap-4 border-t border-line pt-6">
+              <Heading as="h3" size="h3" weight="semibold" className="text-ink">
+                {t.day.title}
+              </Heading>
+              <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {[
+                  { id: "july", label: t.day.july, value: facts.julyDay, accent: true },
+                  { id: "december", label: t.day.december, value: facts.decDay, accent: false },
+                ].map((item) => (
+                  <div key={item.id} className="flex flex-col gap-1 rounded-tile bg-surface p-4 sm:p-5">
+                    <dt className="order-2 text-small text-muted">
+                      {item.label}, {t.day.unit}
+                    </dt>
+                    <dd className="order-1 flex items-center gap-3 font-heading text-stat-sm font-medium text-ink tabular-nums sm:text-stat">
+                      <span aria-hidden className={`size-3 shrink-0 rounded-full ${item.accent ? "bg-accent" : "bg-scale-2"}`} />≈ {n(item.value)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="text-body text-muted">
+                {segment === "business"
+                  ? format(t.day.business, { hours: n(facts.outage.julyHours), load: n(Math.round(facts.outage.loadW / 10) / 100) })
+                  : format(t.day.house, { hours: n(facts.houseHoursJuly), load: n(facts.houseLoad) })}
+              </p>
             </div>
 
             <table className="sr-only">

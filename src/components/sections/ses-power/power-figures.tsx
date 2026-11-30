@@ -1,4 +1,4 @@
-import { CalendarDays, Gauge, LayoutGrid, Ruler, Sun, Wallet, type LucideIcon } from "lucide-react";
+import { BatteryCharging, CalendarDays, Check, Gauge, LayoutGrid, Ruler, Sun, Wallet, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Container } from "@/components/layout/container";
@@ -13,16 +13,18 @@ import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/server";
 import { formatDate, formatMonthYear, formatNumber } from "@/lib/format";
 import { format } from "@/lib/messages";
-import { powerValues } from "@/lib/ses-power-copy";
+import { fillPowerText, powerValues } from "@/lib/ses-power-copy";
 import type { PowerFacts } from "@/lib/ses-power-facts";
 
 const titleId = "power-figures-title";
+const audienceId = "power-audience-title";
 
 type Card = { id: string; icon: LucideIcon; label: string; value: ReactNode; unit?: string; note: string; accent?: boolean };
 
 /**
  * «СЕС 5 кВт у цифрах»: a white section right after the dark hero, six cards
  * (number + icon), savings as the dark accent card. Every value is computed.
+ * «Кому підходить» (the page's own three points) sits to the right of the lead.
  */
 export function PowerFigures({ page, facts, locale }: { page: SesPowerPage; facts: PowerFacts; locale: Locale }) {
   const messages = getMessages();
@@ -36,16 +38,21 @@ export function PowerFigures({ page, facts, locale }: { page: SesPowerPage; fact
     { id: "panels", icon: LayoutGrid, label: t.panels, value: `${values.panels} × ${values.panelMin}–${values.panelMax}`, unit: units.W, note: t.panelsNote },
     { id: "area", icon: Ruler, label: t.area, value: <>≈ <CountUp value={facts.area} /></>, unit: t.m2, note: t.areaNote },
     { id: "year", icon: Sun, label: t.year, value: <>≈ <CountUp value={facts.year} /></>, unit: units.kWh, note: t.yearNote },
-    { id: "month", icon: CalendarDays, label: t.month, value: <>≈ <CountUp value={facts.month} /></>, unit: units.kWh, note: t.monthNote },
-    {
-      id: "savings",
-      icon: Wallet,
-      label: t.savings,
-      value: format(t.savingsValue, { value: n(facts.savings) }),
-      unit: t.currency,
-      note: format(t.savingsNote, { tariff: n(facts.tariff.value) }),
-      accent: true,
-    },
+    facts.outage.included
+      ? { id: "battery", icon: BatteryCharging, label: t.battery, value: <>≈ <CountUp value={facts.outage.battery.kwh} /></>, unit: units.kWh, note: t.batteryNote }
+      : { id: "month", icon: CalendarDays, label: t.month, value: <>≈ <CountUp value={facts.month} /></>, unit: units.kWh, note: t.monthNote },
+    // Business: no household tariff (owner, 2026-11-30) — the output × the visitor's own tariff.
+    page.segment === "business"
+      ? { id: "savings", icon: Wallet, label: t.savings, value: <>≈ <CountUp value={facts.year} /></>, unit: t.savingsBusinessUnit, note: t.savingsBusinessNote, accent: true }
+      : {
+          id: "savings",
+          icon: Wallet,
+          label: t.savings,
+          value: format(t.savingsValue, { value: n(facts.savings) }),
+          unit: t.currency,
+          note: format(t.savingsNote, { tariff: n(facts.tariff.value) }),
+          accent: true,
+        },
   ];
 
   return (
@@ -57,6 +64,23 @@ export function PowerFigures({ page, facts, locale }: { page: SesPowerPage; fact
             title={format(t.title, { kw: values.kw })}
             titleId={titleId}
             lead={format(t.lead[page.segment], values)}
+            aside={
+              <div className="flex flex-col gap-4 rounded-card bg-surface p-card-sm lg:w-96">
+                <p id={audienceId} className="font-heading text-body font-semibold text-ink">
+                  {t.audienceTitle}
+                </p>
+                <ul aria-labelledby={audienceId} className="flex flex-col gap-3">
+                  {page.audience[locale].map((template) => fillPowerText(template, facts, locale)).map((point) => (
+                    <li key={point} className="flex items-start gap-3 text-body text-ink">
+                      <span aria-hidden className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-white">
+                        <Check className="size-3" strokeWidth={3} />
+                      </span>
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            }
           />
         </Reveal>
 

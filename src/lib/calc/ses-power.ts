@@ -79,3 +79,81 @@ export function fixedPlantEstimate(input: {
     paybackYears,
   };
 }
+
+/** Days in each month (a non-leap year): monthly output ÷ days = output a day. */
+export const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
+
+/** Output a day, kWh: one decimal below 100 (27.2, 5.6), whole from 100 (109). */
+export function roundDaily(kwh: number): number {
+  return kwh < 100 ? Math.round(kwh * 10) / 10 : Math.round(kwh);
+}
+
+/** Average output a day in a month (index 0–11), kWh, not rounded. */
+export function dailyKwh(months: number[], index: number): number {
+  return months[index] / DAYS_IN_MONTH[index];
+}
+
+/** How many times June gives more than December, whole (≈ 5). */
+export function seasonRatio(june: number, december: number): number {
+  return december > 0 ? Math.round(june / december) : 0;
+}
+
+/** The previous and the next item by power (kW), whatever the order of the list. */
+export function neighbours<T extends { kw: number }>(list: readonly T[], kw: number): { prev?: T; next?: T } {
+  const sorted = list.toSorted((a, b) => a.kw - b.kw);
+  const index = sorted.findIndex((item) => item.kw === kw);
+  if (index === -1) return {};
+  return { prev: sorted[index - 1], next: sorted[index + 1] };
+}
+
+/**
+ * Size advice of a power page: the smallest plant that covers at least
+ * `share` of the yearly consumption (90 %). A plant a few per cent short of
+ * the bill still «fits» — otherwise the 6 kW page in Lviv (yield 1 080) would
+ * send its own default 550 kWh to 7 kW. The largest plan when nothing fits.
+ */
+export function suggestPlantKw(monthlyKwh: number, yieldPerKw: number, plans: readonly number[], share = 0.9): { kw: number; fits: boolean } {
+  const sorted = plans.toSorted((a, b) => a - b);
+  const needed = (Math.max(0, monthlyKwh) * 12 * share) / yieldPerKw;
+  const plan = sorted.find((kw) => kw >= needed);
+  return plan === undefined ? { kw: sorted[sorted.length - 1], fits: false } : { kw: plan, fits: true };
+}
+
+/** From this power on a battery is part of the kit (owner, 2026-11-30); up to it the battery is optional. */
+export const BATTERY_INCLUDED_FROM_KW = 10;
+
+/**
+ * Battery included in a plant above 10 kW by default: ≈ 16 kWh for every 10 kW
+ * (20 → 32, 30 → 48, 40 → 64). TODO(content): confirm the rule with the engineers.
+ */
+export function includedBatteryKwhFor(kw: number, step = 16): number {
+  return Math.max(1, Math.round(kw / 10)) * step;
+}
+
+/** Average output of a plant on a day of a month (index 0–11), kWh, not rounded. */
+export function plantDayKwh(kw: number, yieldPerKw: number, monthlyShare: readonly number[], index: number): number {
+  return (kw * yieldPerKw * monthlyShare[index]) / DAYS_IN_MONTH[index];
+}
+
+/** How much of a battery one day of sun fills, % (whole, at most 100). */
+export function chargePercent(dayKwh: number, capacityKwh: number): number {
+  return capacityKwh > 0 ? Math.min(100, Math.round((dayKwh / capacityKwh) * 100)) : 0;
+}
+
+/**
+ * Battery choices of a power plant page, as counts of battery units:
+ * up to 10 kW — none, one small (≈ 5 kWh), one or two big (≈ 16 / 32 kWh);
+ * above 10 kW — four sizes around the included count of big units, never none.
+ */
+export function batteryChoices(kw: number, includedBig: number): { small: number; big: number }[] {
+  if (kw <= BATTERY_INCLUDED_FROM_KW) {
+    return [
+      { small: 0, big: 0 },
+      { small: 1, big: 0 },
+      { small: 0, big: 1 },
+      { small: 0, big: 2 },
+    ];
+  }
+  const first = Math.max(1, includedBig - 2);
+  return [0, 1, 2, 3].map((offset) => ({ small: 0, big: first + offset }));
+}
