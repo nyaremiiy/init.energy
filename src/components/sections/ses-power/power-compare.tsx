@@ -10,7 +10,9 @@ import { localizePath, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/server";
 import { PANEL_W } from "@/lib/calc/ses-power";
 import { formatNumber } from "@/lib/format";
+import { hectares } from "@/lib/calc/ses-power";
 import { format } from "@/lib/messages";
+import { formatEnergy, formatPower, neighbourPower, powerAreaText } from "@/lib/ses-power-copy";
 import type { PlantBasics, PowerFacts } from "@/lib/ses-power-facts";
 
 const titleId = "power-compare-title";
@@ -40,10 +42,22 @@ export function PowerCompare({ facts, locale }: { facts: PowerFacts; locale: Loc
   const current: PlantBasics = { kw: facts.kw, panels: facts.panels, area: facts.area, year: facts.year, month: facts.month, fits: facts.fits };
   const columns = [prev, current, next].filter((item): item is PlantBasics => item !== undefined);
   const count = columns.length;
-  const kw = n(facts.kw);
+  const power = formatPower(facts.kw, locale);
 
-  const title = prev && next ? format(t.title.both, { kw, prev: n(prev.kw), next: n(next.kw) }) : format(t.title.one, { kw, other: n((prev ?? next)!.kw) });
-  const leadValues = { kw, month: n(facts.month), prev: prev ? n(prev.kw) : "", next: next ? n(next.kw) : "", prevMonth: prev ? n(prev.month) : "", nextMonth: next ? n(next.month) : "" };
+  // «6 кВт, 5 чи 7», «900 кВт, 800 чи 1 МВт», «40 чи 30 кВт»: a bare number when the unit is the same.
+  const other = (prev ?? next)!;
+  const title =
+    prev && next
+      ? format(t.title.both, { power, prev: neighbourPower(facts.kw, prev.kw, locale), next: neighbourPower(facts.kw, next.kw, locale) })
+      : format(t.title.one, { current: neighbourPower(other.kw, facts.kw, locale), other: formatPower(other.kw, locale) });
+  const leadValues = {
+    power,
+    month: n(facts.month),
+    prev: prev ? formatPower(prev.kw, locale) : "",
+    next: next ? formatPower(next.kw, locale) : "",
+    prevMonth: prev ? n(prev.month) : "",
+    nextMonth: next ? n(next.month) : "",
+  };
   const lead = format(prev && next ? t.lead.both : prev ? t.lead.prev : t.lead.next, leadValues);
 
   const value = (row: RowId, plant: PlantBasics): string => {
@@ -51,9 +65,9 @@ export function PowerCompare({ facts, locale }: { facts: PowerFacts; locale: Loc
       case "panels":
         return format(t.values.panels, { panels: n(plant.panels), panelMin: n(PANEL_W.min), panelMax: n(PANEL_W.max) });
       case "area":
-        return format(t.values.area, { area: n(plant.area) });
+        return powerAreaText({ area: plant.area, ha: hectares(plant.area) }, locale);
       case "year":
-        return format(t.values.year, { year: n(plant.year) });
+        return format(t.values.year, { yearText: formatEnergy(plant.year, locale) });
       case "month":
         return format(t.values.month, { month: n(plant.month) });
       case "fits":
@@ -73,7 +87,7 @@ export function PowerCompare({ facts, locale }: { facts: PowerFacts; locale: Loc
 
         <Reveal>
           <div className="flex flex-col gap-6 rounded-card bg-surface p-card-sm lg:p-card">
-            <div role="table" aria-label={format(t.caption, { kw })} className="text-small">
+            <div role="table" aria-label={format(t.caption, { power })} className="text-small">
               <div role="row" className={`grid items-end ${gridCols[count]}`}>
                 {/* Phones: out of the grid (sr-only) but still a column header, so every cell maps to its column. */}
                 <span role="columnheader" className="sr-only md:not-sr-only">
@@ -88,16 +102,16 @@ export function PowerCompare({ facts, locale }: { facts: PowerFacts; locale: Loc
                       className={`flex min-w-0 flex-col gap-2 rounded-t-tile bg-ink-glow py-5 font-heading text-body font-semibold text-white sm:text-h3-sm ${pad(index)}`}
                     >
                       <span className="w-fit rounded-full border border-line-dark px-2.5 py-0.5 font-sans text-caption font-medium text-muted-dark">{t.current}</span>
-                      {format(t.column, { kw: n(plant.kw) })}
+                      {format(t.column, { power: formatPower(plant.kw, locale) })}
                     </span>
                   ) : (
                     <span key={plant.kw} role="columnheader" className={`flex min-w-0 flex-col justify-end py-5 ${pad(index)}`}>
                       <ArrowLink
                         href={localizePath(sesPowerPath({ slug: plant.slug ?? "" }), locale)}
-                        aria-label={format(t.columnLink, { kw: n(plant.kw) })}
+                        aria-label={format(t.columnLink, { power: formatPower(plant.kw, locale) })}
                         wrap
                       >
-                        {format(t.column, { kw: n(plant.kw) })}
+                        {format(t.column, { power: formatPower(plant.kw, locale) })}
                       </ArrowLink>
                     </span>
                   ),

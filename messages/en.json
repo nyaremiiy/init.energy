@@ -294,7 +294,8 @@
       "many": "panels",
       "other": "panels"
     },
-    "h": "h"
+    "h": "h",
+    "MW": "MW"
   },
   "quantity": {
     "from": "from {value}",
@@ -533,12 +534,13 @@
         "powerHomeNote": "{min}–{max} kW · hybrid with a battery",
         "powerHomeNoteOne": "{kw} kW · hybrid with a battery",
         "powerBusiness": "For business",
-        "powerBusinessNote": "from {min} kW · payback and outage limits",
+        "powerBusinessNote": "{min}–{max} · payback and power limits",
         "powerYear": "≈ {value} a year",
-        "powerPanels": "≈ {panels} {panelsWord}",
         "powerFooter": "Not sure which size you need?",
         "powerCta": "Size it in the calculator",
-        "powerMobile": "Solar plant sizes"
+        "powerMobile": "Solar plant sizes",
+        "powerIndustrial": "Industrial",
+        "powerIndustrialNote": "{min} – {max} · roofs, ground, BESS"
       },
       "regions": {
         "button": "Regions",
@@ -750,54 +752,66 @@
   "sesPower": {
     "meta": {
       "title": {
-        "home": "{kw} kW solar power plant, turnkey, for your home",
-        "business": "{kw} kW solar power plant, turnkey, for business"
+        "home": "{power} solar power plant, turnkey, for your home",
+        "business": "{power} solar power plant, turnkey, for business",
+        "industrial": "Industrial {power} solar plant, turnkey",
+        "mw": "{power} solar plant, turnkey: ground or rooftop"
       },
       "description": {
         "home": [
-          "Turnkey {kw} kW solar power plant for your home: {panels} {panelsWord} of {panelMin}–{panelMax} W, about {year} kWh a year. Output in {count} regions, payback and backup calculator.",
-          "Turnkey {kw} kW solar plant for your home: {panels} {panelsWord}, about {year} kWh a year. Output in {count} regions, payback and backup calculator."
+          "Turnkey {power} solar power plant for your home: {panels} {panelsWord} of {panelMin}–{panelMax} W, about {yearText} a year. Output in {count} regions, payback and backup calculator.",
+          "Turnkey {power} solar plant for your home: {panels} {panelsWord}, about {yearText} a year. Output in {count} regions, payback and backup calculator."
         ],
         "business": [
-          "Turnkey {kw} kW solar power plant for business: {panels} {panelsWord} of {panelMin}–{panelMax} W, about {year} kWh a year. Output in {count} regions and a payback calculator.",
-          "Turnkey {kw} kW solar plant for business: {panels} {panelsWord}, about {year} kWh a year. Output in {count} regions and a payback calculator."
+          "Turnkey {power} solar power plant for business: {panels} {panelsWord} of {panelMin}–{panelMax} W, about {yearText} a year. Output in {count} regions and a payback calculator.",
+          "Turnkey {power} solar plant for business: {panels} {panelsWord}, about {yearText} a year. Output in {count} regions and a payback calculator."
+        ],
+        "industrial": [
+          "A turnkey industrial {power} solar plant: {panels} {panelsWord} of {panelMin}–{panelMax} W, ≈ {yearText} a year. Output in {count} regions, BESS and a payback calculator.",
+          "A turnkey industrial {power} solar plant: {panels} {panelsWord}, ≈ {yearText} a year. Output in {count} regions and a payback calculator."
         ]
       },
-      "serviceType": "Turnkey {kw} kW solar power plant",
-      "pageName": "Turnkey {kw} kW solar power plant",
+      "serviceType": "Turnkey {power} solar power plant",
+      "pageName": "Turnkey {power} solar power plant",
       "descriptionPitch": {
         "home": [
-          "Turnkey {kw} kW solar plant for your home. {pitch} {panels} {panelsWord}, ≈ {year} kWh a year, payback calculator.",
-          "Turnkey {kw} kW solar plant for your home. {pitch} ≈ {year} kWh a year, payback calculator.",
-          "Turnkey {kw} kW solar plant for your home. {pitch} {panels} {panelsWord}, ≈ {year} kWh a year.",
-          "Turnkey {kw} kW solar plant. {pitch} ≈ {year} kWh a year."
+          "Turnkey {power} solar plant for your home. {pitch} {panels} {panelsWord}, ≈ {yearText} a year, payback calculator.",
+          "Turnkey {power} solar plant for your home. {pitch} ≈ {yearText} a year, payback calculator.",
+          "Turnkey {power} solar plant for your home. {pitch} {panels} {panelsWord}, ≈ {yearText} a year.",
+          "Turnkey {power} solar plant. {pitch} ≈ {yearText} a year."
         ],
         "business": [
-          "Turnkey {kw} kW solar plant for business. {pitch} {panels} {panelsWord}, ≈ {year} kWh a year.",
-          "Turnkey {kw} kW solar plant for business. {pitch} Payback calculator and output in {count} regions.",
-          "Turnkey {kw} kW solar plant for business. {pitch} {panels} {panelsWord}, payback calculator.",
-          "Turnkey {kw} kW solar power plant for business. {pitch} {panels} {panelsWord} of {panelMin}–{panelMax} W, payback calculator."
+          "Turnkey {power} solar plant for business. {pitch} {panels} {panelsWord}, ≈ {yearText} a year.",
+          "Turnkey {power} solar plant for business. {pitch} Payback calculator and output in {count} regions.",
+          "Turnkey {power} solar plant for business. {pitch} {panels} {panelsWord}, payback calculator.",
+          "Turnkey {power} solar power plant for business. {pitch} {panels} {panelsWord} of {panelMin}–{panelMax} W, payback calculator."
+        ],
+        "industrial": [
+          "Turnkey industrial {power} solar plant. {pitch} {panels} {panelsWord}, ≈ {yearText} a year.",
+          "Turnkey industrial {power} solar plant. {pitch} A payback calculator and output in {count} regions.",
+          "Turnkey industrial {power} solar plant. {pitch} {panels} {panelsWord}, a payback calculator.",
+          "Turnkey {power} solar plant. {pitch} {panels} {panelsWord}, ≈ {yearText} a year, a payback calculator and BESS."
         ]
       }
     },
     "crumbs": {
       "home": "Home",
       "ses": "Solar power plants",
-      "current": "{kw} kW plant"
+      "current": "{power} plant"
     },
     "hero": {
-      "eyebrow": "Solar power plants · {kw} kW",
-      "title": "{kw} kW solar power plant, turnkey",
-      "lead": "A {kw} kW plant is {panels} {panelsWord} of {panelMin}–{panelMax} W and about {year} kWh a year on average across Ukraine. {pitch} We pick panels and an inverter to your budget, install the plant and look after it for its whole service life.",
+      "eyebrow": "Solar power plants · {power}",
+      "title": "{power} solar power plant, turnkey",
+      "lead": "A {power} plant is {panels} {panelsWord} of {panelMin}–{panelMax} W and about {yearText} a year on average across Ukraine. {pitch} We pick panels and an inverter to your budget, install the plant and look after it for its whole service life.",
       "primary": "Get a quote",
       "secondary": "Calculate payback"
     },
     "figures": {
       "eyebrow": "01 / In short",
-      "title": "A {kw} kW plant in figures",
+      "title": "A {power} plant in figures",
       "lead": {
-        "home": "A {kw} kW solar plant suits a house that uses {low}–{high} kWh a month: over a year it produces about {year} kWh — as much as such a house consumes.",
-        "business": "A {kw} kW solar plant suits a site that uses {low}–{high} kWh a month: over a year it produces about {year} kWh — as much as such a site consumes."
+        "home": "A {power} solar plant suits a house that uses {low}–{high} kWh a month: over a year it produces about {yearText} — as much as such a house consumes.",
+        "business": "A {power} solar plant suits a site that uses {low}–{high} kWh a month: over a year it produces about {yearText} — as much as such a site consumes."
       },
       "power": "Power",
       "powerNote": "matched to your connection",
@@ -820,24 +834,30 @@
       "savingsBusinessUnit": "kWh × your tariff",
       "savingsBusinessNote": "business tariffs differ — work out the savings in the calculator below",
       "battery": "Battery in the kit",
-      "batteryNote": "≈ 16 kWh for every 10 kW — sized to your schedule"
+      "batteryNote": "≈ 16 kWh for every 10 kW — sized to your schedule",
+      "powerMw": "MW",
+      "areaHa": "≈ {ha} ha of panels; more with walkways and spacing",
+      "areaNoteLarge": "more with walkways and spacing",
+      "savingsBusinessUnitMwh": "MWh × your tariff",
+      "batteryBess": "Storage (BESS)",
+      "batteryNoteBess": "an industrial energy storage system sized to your schedule"
     },
     "compare": {
       "eyebrow": "02 / Compare",
       "title": {
-        "both": "{kw}, {prev} or {next} kW: which to choose",
-        "one": "{kw} or {other} kW: which to choose"
+        "both": "{power}, {prev} or {next}: which to choose",
+        "one": "{current} or {other}: which to choose"
       },
       "lead": {
-        "both": "Choose by consumption: {kw} kW covers ≈ {month} kWh a month; if your bill is closer to {prevMonth}, look at {prev} kW, closer to {nextMonth} — at {next} kW.",
-        "prev": "Choose by consumption: {kw} kW covers ≈ {month} kWh a month; if your bill is closer to {prevMonth}, look at {prev} kW.",
-        "next": "Choose by consumption: {kw} kW covers ≈ {month} kWh a month; if your bill is closer to {nextMonth}, look at {next} kW."
+        "both": "Choose by consumption: {power} covers ≈ {month} kWh a month; if your bill is closer to {prevMonth}, look at {prev}, closer to {nextMonth} — at {next}.",
+        "prev": "Choose by consumption: {power} covers ≈ {month} kWh a month; if your bill is closer to {prevMonth}, look at {prev}.",
+        "next": "Choose by consumption: {power} covers ≈ {month} kWh a month; if your bill is closer to {nextMonth}, look at {next}."
       },
-      "caption": "A {kw} kW plant and the neighbouring sizes: panels, area, output and consumption (national average)",
+      "caption": "A {power} plant and the neighbouring sizes: panels, area, output and consumption (national average)",
       "feature": "Parameter",
-      "column": "{kw} kW",
+      "column": "{power}",
       "current": "This page",
-      "columnLink": "{kw} kW solar plant page",
+      "columnLink": "{power} solar plant page",
       "rows": {
         "panels": "Panels",
         "area": "Panel area",
@@ -848,19 +868,20 @@
       "values": {
         "panels": "{panels} × {panelMin}–{panelMax} W",
         "area": "≈ {area} m²",
-        "year": "≈ {year} kWh",
+        "year": "≈ {yearText}",
         "month": "≈ {month} kWh",
-        "fits": "{low}–{high} kWh/mo"
+        "fits": "{low}–{high} kWh/mo",
+        "areaHa": "≈ {area} m² (≈ {ha} ha)"
       },
       "note": "National average (PVGIS). Work it out for your region in the calculator below."
     },
     "yield": {
       "eyebrow": "03 / Output",
-      "title": "How much a {kw} kW plant produces each month",
+      "title": "How much a {power} plant produces each month",
       "lead": "The plant produces most {peak1} and {peak2} — about {best} kWh a month — and least {lowest}, about {low}. So in winter part of the energy comes from the grid, and in summer the surplus can be sold.",
       "chartTitle": "Output by month",
       "chartUnit": "kWh a month, average across Ukraine",
-      "tableCaption": "Monthly output of a {kw} kW plant, kWh, average across Ukraine",
+      "tableCaption": "Monthly output of a {power} plant, kWh, average across Ukraine",
       "tableMonth": "Month",
       "tableKwh": "kWh",
       "day": {
@@ -875,8 +896,8 @@
     "calculator": {
       "eyebrow": "04 / Calculator",
       "title": {
-        "home": "Work out a {kw} kW plant for your house",
-        "business": "Work out a {kw} kW plant for your site"
+        "home": "Work out a {power} plant for your house",
+        "business": "Work out a {power} plant for your site"
       },
       "lead": "Pick your region and how much you use — the calculator shows what the plant produces, how much of your bill it covers and how many hours a battery lasts.",
       "region": "Region",
@@ -897,14 +918,14 @@
       "costPlaceholder": "For example, from our quote",
       "costHint": "Enter it to see the payback",
       "resultTitle": "Your estimate",
-      "chartLabel": "Monthly output of a {kw} kW plant and your consumption",
+      "chartLabel": "Monthly output of a {power} plant and your consumption",
       "legend": {
         "surplus": "surplus",
         "grid": "from the grid",
         "consumption": "your consumption"
       },
       "results": {
-        "year": "a {kw} kW plant gives a year {locative}",
+        "year": "a {power} plant gives a year {locative}",
         "coverage": "of your yearly consumption",
         "savings": "saved a year",
         "surplus": "summer surplus — can be sold",
@@ -918,16 +939,16 @@
         "reserveBusiness": "backup of a {load} kW load with a {capacity} kWh battery"
       },
       "advice": {
-        "fits": "For {kwh} kWh a month, {kw} kW is the right size.",
-        "other": "For {kwh} kWh a month, a {kw} kW plant fits —",
-        "otherPage": "see the {kw} kW plant",
+        "fits": "For {kwh} kWh a month, {power} is the right size.",
+        "other": "For {kwh} kWh a month, a {power} plant fits —",
+        "otherPage": "see the {power} plant",
         "otherCalculator": "work it out in the payback calculator",
         "battery": "For long outages, add a battery."
       },
       "cta": "Get a quote with these parameters",
       "note": "Output — PVGIS; savings — the energy you use yourself × tariff. Without a cost there is no payback.",
       "summary": {
-        "year": "A {kw} kW plant {locative} gives about {year} kWh a year",
+        "year": "A {power} plant {locative} gives about {yearText} a year",
         "savings": "saves about {savings} hryvnias a year",
         "payback": "pays back in about {years} years",
         "reserve": "backs up the house for about {hours} h",
@@ -943,21 +964,21 @@
     },
     "regions": {
       "eyebrow": "05 / By region",
-      "title": "How much a {kw} kW plant gives in your region",
-      "lead": "The same {kw} kW plant gives from ≈ {min} kWh a year ({minRegion}) to ≈ {max} kWh ({maxRegion}) — {spread}% more sun in the south. A region name leads to its page with the numbers.",
-      "caption": "{kw} kW plant: output a year by region, kWh (PVGIS), and the difference from the national average",
+      "title": "How much a {power} plant gives in your region",
+      "lead": "The same {power} plant gives from ≈ {minText} a year ({minRegion}) to ≈ {maxText} ({maxRegion}) — {spread}% more sun in the south. A region name leads to its page with the numbers.",
+      "caption": "{power} plant: output a year by region, kWh (PVGIS), and the difference from the national average",
       "region": "Region",
       "scale": "Scale",
       "year": "A year",
       "deviation": "Vs average",
       "estimate": "estimate",
       "cardTitle": "Work it out for your town",
-      "cardText": "The calculator on this page is already set to {kw} kW — pick your region and how much you use.",
+      "cardText": "The calculator on this page is already set to {power} — pick your region and how much you use.",
       "cardLink": "To the calculator"
     },
     "turnkey": {
       "eyebrow": "06 / Turnkey",
-      "title": "What a turnkey {kw} kW plant includes",
+      "title": "What a turnkey {power} plant includes",
       "lead": "From the survey to launch and service — one team. We are not tied to one brand: we choose equipment so the plant fits your budget.",
       "steps": [
         {
@@ -986,7 +1007,7 @@
         }
       ],
       "priceTitle": "What the price depends on",
-      "priceLead": "We price a {kw} kW plant for your site — in a commercial quote.",
+      "priceLead": "We price a {power} plant for your site — in a commercial quote.",
       "priceItems": [
         "Plant type: grid-tied, hybrid, with a battery",
         "Brand and power of the panels and inverter",
@@ -997,12 +1018,17 @@
       "creditTitle": "A loan for the plant",
       "creditText": "We help you find a solar loan at the banks we work with. Terms depend on the bank — the engineer suggests options with the quote.",
       "creditCta": "Get a quote",
-      "equipmentIncluded": "Panels, an inverter and a ≈ {kwh} kWh battery of any brand — to your budget."
+      "equipmentIncluded": "Panels, an inverter and a ≈ {kwh} kWh battery of any brand — to your budget.",
+      "businessExport": {
+        "title": "Surplus sales and grid connection",
+        "text": "We help with grid connection conditions from the distribution operator and the paperwork for selling a business surplus."
+      },
+      "equipmentBess": "Panels, inverters and an industrial battery energy storage system (BESS) of ≈ {kwh} kWh — to your budget."
     },
     "types": {
       "eyebrow": "07 / Plant type",
       "title": "Grid-tied, hybrid or with a battery",
-      "lead": "A grid-tied {kw} kW plant only cuts the bill and switches off with the grid. A hybrid plant works without the grid, and with a battery also at night: with a {capacity} kWh battery a {load} W house runs for about {hours} h.",
+      "lead": "A grid-tied {power} plant only cuts the bill and switches off with the grid. A hybrid plant works without the grid, and with a battery also at night: with a {capacity} kWh battery a {load} W house runs for about {hours} h.",
       "link": "Backup power for a house",
       "tabsLabel": "Plant type",
       "modesLabel": "When",
@@ -1011,7 +1037,7 @@
         "night": "Night",
         "outage": "Outage"
       },
-      "diagramTitle": "{kw} kW plant diagram",
+      "diagramTitle": "{power} plant diagram",
       "diagramDesc": "Solar panels feed the inverter; the inverter powers the house and sends the surplus to the grid through a two-way meter; the battery stores energy for the night and outages.",
       "nodes": {
         "grid": "Grid",
@@ -1021,7 +1047,7 @@
         "meterNote": "two-way",
         "inverterHybrid": "Hybrid inverter",
         "inverterGrid": "Grid-tied inverter",
-        "inverterNote": "{kw} kW",
+        "inverterNote": "{power}",
         "inverterOff": "off",
         "panels": "Panels",
         "panelsNote": "{panels} × {panelMin}–{panelMax} W",
@@ -1030,7 +1056,8 @@
         "batteryLater": "can be added later",
         "house": "House",
         "houseNote": "lights, fridge, boiler",
-        "batteryIncluded": "≈ {kwh} kWh in the kit"
+        "batteryIncluded": "≈ {kwh} kWh in the kit",
+        "bessIncluded": "BESS ≈ {kwh} kWh"
       },
       "captions": {
         "grid": {
@@ -1072,10 +1099,12 @@
         "fitsGrid": "rare outages, the goal is savings",
         "fitsHybrid": "savings and room to grow",
         "fitsBattery": "scheduled outages",
-        "batteryIncluded": "in the kit, ≈ {kwh} kWh"
+        "batteryIncluded": "in the kit, ≈ {kwh} kWh",
+        "exportBusiness": "on business terms",
+        "bessIncluded": "BESS ≈ {kwh} kWh"
       },
       "business": {
-        "lead": "A grid-tied {kw} kW plant only cuts the bill and switches off with the grid. A hybrid plant works without the grid, and with a battery also in the evening and during power limits: with a ≈ {capacity} kWh battery a {load} kW load runs for about {hours} h.",
+        "lead": "A grid-tied {power} plant only cuts the bill and switches off with the grid. A hybrid plant works without the grid, and with a battery also in the evening and during power limits: with a ≈ {capacity} kWh battery a {load} kW load runs for about {hours} h.",
         "diagramDesc": "Solar panels send energy to the inverter; the inverter powers the site, the surplus goes to the grid through a two-way meter; the battery stores energy for the evening, outages and power limits.",
         "house": "Site",
         "houseNote": "critical load",
@@ -1101,13 +1130,15 @@
     "outage": {
       "eyebrow": "08 / Outages",
       "title": {
-        "home": "A {kw} kW plant during power outages",
-        "business": "A {kw} kW plant during outages and power limits"
+        "home": "A {power} plant during power outages",
+        "business": "A {power} plant during outages and power limits"
       },
       "lead": {
         "optional": "By day a hybrid plant powers the house and charges the battery; at night the house runs on the battery. Choose what must work — and see whether the sun can charge the battery in a day.",
         "includedHome": "From 10 kW a battery is part of the kit. By day the plant powers the house and charges the battery; during outages the house runs on it.",
-        "business": "From 10 kW a battery is part of the kit. By day the plant powers the site and charges the battery; during outages and power limits the critical load runs on it."
+        "business": "From 10 kW a battery is part of the kit. By day the plant powers the site and charges the battery; during outages and power limits the critical load runs on it.",
+        "critical": "A battery is part of the kit. In the daytime the plant powers the business and charges the battery; during outages and power limits the critical load runs on it. Enter how many kilowatts must keep running without the grid.",
+        "bess": "From 150 kW the kit includes an industrial battery energy storage system (BESS). In the daytime the plant powers the business and charges it; during outages and power limits the critical load runs on it. Enter how many kilowatts must keep running without the grid."
       },
       "batteryTitle": "Long outages need a battery",
       "batteryText": "Panels give energy only by day, while the sun shines. For the house to work in the evening, at night and on cloudy days, the energy has to be stored in a battery. The longer the outage, the larger the capacity — we choose the battery to your schedule and budget: our own SVIT or Deye, Victron, Huawei.",
@@ -1142,17 +1173,29 @@
         "december": "December: a day of sun",
         "full": "charges the battery fully",
         "partial": "≈ {percent}% of the battery",
-        "noBattery": "without a battery, energy only by day"
+        "noBattery": "without a battery, energy only by day",
+        "loadNoteCritical": "critical load"
       },
       "hours": "≈ {hours} h",
-      "chargeNote": "Charge — the output of a {kw} kW plant on an average day of the month ({where}) against the battery capacity; by day the load takes part of the energy itself, so the actual charge is lower.",
+      "chargeNote": "Charge — the output of a {power} plant on an average day of the month ({where}) against the battery capacity; by day the load takes part of the energy itself, so the actual charge is lower.",
       "whereNational": "national average",
       "summary": "Load {load} kW. {night} A day of sun: ≈ {july} kWh in July, ≈ {december} in December.",
       "summaryNight": "A ≈ {kwh} kWh battery lasts about {hours} h.",
-      "note": "Appliance power — Minfin (index.minfin.com.ua), the pump — a typical 0.75 kW model; hours — 90% of the battery capacity ÷ appliance power."
+      "note": "Appliance power — Minfin (index.minfin.com.ua), the pump — a typical 0.75 kW model; hours — 90% of the battery capacity ÷ appliance power.",
+      "batteryTextBess": "Panels give energy only in the daytime. For the critical load to keep running at night and through long limits, the energy is stored in an industrial battery energy storage system (BESS) — 208 kWh blocks, up to 1,044 kWh in one system; for example LITHIUMVALLEY, a partner brand we officially represent. We size the capacity to your schedule and load.",
+      "bessLink": "Industrial energy storage",
+      "criticalTitle": "Critical load",
+      "criticalLabel": "What must run without the grid, kW",
+      "criticalHint": "refrigeration, pumps, ventilation, servers, lighting",
+      "criticalChips": "Quick choice",
+      "criticalChip": "{percent}% of the plant",
+      "batteryBess": "Industrial energy storage (BESS)",
+      "bessNote": "208 kWh blocks, up to 1,044 kWh in one system; we size the capacity to your schedule.",
+      "moreSystems": "A larger capacity is built from several systems — for your project.",
+      "noteCritical": "Hours — 90 % of the storage capacity ÷ the critical load. Charge — the plant output on an average day of the month."
     },
     "faq": {
-      "title": "Questions about a {kw} kW plant",
+      "title": "Questions about a {power} plant",
       "lead": "How many panels, how much it produces, whether it works without power and how we price it.",
       "linksTitle": "Useful",
       "links": {
@@ -1160,42 +1203,51 @@
         "ses": "Solar power plants",
         "backup": "Backup power"
       },
-      "panelsQ": "How many panels does a {kw} kW plant need?",
+      "panelsQ": "How many panels does a {power} plant need?",
       "panelsA": "{panels} {panelsWord} of {panelMin}–{panelMax} W — {kwMin}–{kwMax} kW in total. The engineer picks the brand and model to your budget.",
-      "areaQ": "How much roof space does a {kw} kW plant take?",
+      "areaQ": "How much roof space does a {power} plant take?",
       "areaA": "The panels alone take about {area} m² ({panels} {panelsWord} of ≈ {panelArea} m²). With gaps between rows and from the roof edge it is a little more; the engineer decides the exact layout on site.",
-      "yearQ": "How much does a {kw} kW plant produce a year?",
-      "yearA": "On average across Ukraine — about {year} kWh a year, ≈ {month} a month. In the south up to ≈ {max} kWh ({maxRegion}), in the west and north from ≈ {min} ({minRegion}). In summer the plant gives ≈ {best} kWh a month, in December ≈ {december}.",
+      "yearQ": "How much does a {power} plant produce a year?",
+      "yearA": "On average across Ukraine — about {yearText} a year, ≈ {month} a month. In the south up to ≈ {maxText} ({maxRegion}), in the west and north from ≈ {minText} ({minRegion}). In summer the plant gives ≈ {best} kWh a month, in December ≈ {december}.",
       "enoughQ": {
-        "home": "Is {kw} kW enough for a house?",
-        "business": "Is {kw} kW enough for my site?"
+        "home": "Is {power} enough for a house?",
+        "business": "Is {power} enough for my site?"
       },
       "enoughA": {
         "home": "Yes, if the house uses about {low}–{high} kWh a month: over a year the plant produces about as much as it consumes. If you use more, the calculator above suggests the size.",
         "business": "Yes, if the site uses about {low}–{high} kWh a month: over a year the plant produces about as much. If you use more, the calculator above suggests the size."
       },
-      "outageQ": "Does a {kw} kW plant work during a power outage?",
+      "outageQ": "Does a {power} plant work during a power outage?",
       "outageA": {
         "home": "A grid-tied one does not: it switches off with the grid. A hybrid plant works without the grid by day while the sun shines, and with a battery at night too: a ≈ {small} kWh battery runs a {load} W house for about {smallHours} h, ≈ {big} kWh — for about {bigHours} h.",
         "includedHome": "A grid-tied one does not: it switches off with the grid. A hybrid plant works without the grid by day, and from 10 kW a battery is part of the kit: with ≈ {outageBattery} kWh a {load} W house runs for about {outageHours} h. We size the capacity to your schedule.",
-        "business": "A grid-tied one does not: it switches off with the grid. A hybrid plant works without the grid by day, and from 10 kW a battery is part of the kit: ≈ {outageBattery} kWh runs a {outageLoad} kW load for about {outageHours} h. We size the capacity to your schedule and load."
+        "business": "A grid-tied one does not: it switches off with the grid. A hybrid plant works without the grid by day, and from 10 kW a battery is part of the kit: ≈ {outageBattery} kWh runs a {outageLoad} kW load for about {outageHours} h. We size the capacity to your schedule and load.",
+        "critical": "A grid-tied one does not: it shuts down with the grid. A hybrid one runs without the grid in the daytime, and with a ≈ {outageBattery} kWh battery a {outageLoad} kW critical load runs for about {outageHours} h. We size the capacity to your schedule and load.",
+        "bess": "A grid-tied one does not: it shuts down with the grid. A hybrid one with an industrial battery energy storage system (BESS) of ≈ {outageBattery} kWh runs a {outageLoad} kW critical load for about {outageHours} h. We size the capacity to your schedule and load."
       },
       "noBatteryQ": "Are solar panels without a battery enough for a long outage?",
       "noBatteryA": {
         "home": "No. Panels give energy only by day, and even a hybrid plant without a battery cannot power the house in the evening, at night or in cloudy weather. Long outages need a battery — we choose the capacity to your schedule and budget: our own SVIT or Deye, Victron, Huawei.",
-        "business": "No. Panels give energy only by day, and even a hybrid plant without a battery cannot power the site in the evening, at night or in cloudy weather. Long outages and power limits need a battery — we choose the capacity to your schedule and load: our own SVIT or Deye, Victron, Huawei."
+        "business": "No. Panels give energy only by day, and even a hybrid plant without a battery cannot power the site in the evening, at night or in cloudy weather. Long outages and power limits need a battery — we choose the capacity to your schedule and load: our own SVIT or Deye, Victron, Huawei.",
+        "bess": "No. Panels give energy only in the daytime, and even a hybrid plant without storage cannot power the business in the evening, at night or in cloudy weather. Long outages and power limitation schedules need an industrial battery energy storage system (BESS), sized to your schedule and critical load."
       },
-      "priceQ": "How much does a turnkey {kw} kW plant cost?",
+      "priceQ": "How much does a turnkey {power} plant cost?",
       "priceA": "We price it for your site and give the price in a commercial quote. It depends on the plant type (grid-tied, hybrid, with a battery), the brand and power of the panels and inverter, the roof, the number of phases and the distance to the site. We choose equipment to your budget.",
       "helpQ": "Do you help with the green tariff and a loan?",
-      "helpA": "Yes. We help with the paperwork to sell the surplus to the grid and find a solar loan at the banks we work with. Terms depend on the bank — the engineer suggests options with the quote."
+      "helpA": "Yes. We help with the paperwork to sell the surplus to the grid and find a solar loan at the banks we work with. Terms depend on the bank — the engineer suggests options with the quote.",
+      "helpQBusiness": "Do you help with the grid connection and a loan?",
+      "helpABusiness": "Yes. We help with grid connection conditions from the distribution operator and the paperwork for selling a business surplus, and find a solar loan with the banks we work with. Terms depend on the bank — the engineer will suggest options with the quote.",
+      "areaQLarge": "How much space does a {power} plant take?",
+      "areaALarge": "≈ {area} m² of panels alone ({panels} {panelsWord} of ≈ {panelArea} m²); more with walkways and spacing. For a ground-mounted plant the engineer works out the plot separately."
     },
     "lead": {
-      "comment": "Roof, town, how much you use a month — {kw} kW plant"
+      "comment": "Roof, town, how much you use a month — {power} plant"
     },
     "others": {
       "title": "Other plant sizes",
-      "item": "{kw} kW plant"
+      "item": "{power} plant",
+      "bessTitle": "Business solar plants with BESS",
+      "hotelTitle": "Hotel solar plants by size"
     }
   },
   "regionLinks": {

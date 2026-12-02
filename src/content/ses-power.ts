@@ -15,6 +15,21 @@ import type { Localized } from "@/i18n/config";
 
 export type SesPowerSegment = "home" | "business";
 
+/**
+ * Menu group of a power page (owner, 2026-12-02), worked out from the data:
+ * «Для дому» — the home pages, «Для бізнесу» — business up to 200 kW,
+ * «Промислові» — from 300 kW. Texts and the lead form follow `segment`.
+ */
+export type SesPowerTier = "home" | "business" | "industrial";
+
+/** From this power a business page is in «Промислові» (menu, title «Промислова СЕС …»). */
+export const INDUSTRIAL_FROM_KW = 300;
+
+export function sesPowerTier(page: Pick<SesPowerPage, "kw" | "segment">): SesPowerTier {
+  if (page.segment === "home") return "home";
+  return page.kw >= INDUSTRIAL_FROM_KW ? "industrial" : "business";
+}
+
 export type SesPowerHero = { image: HeroImage; alt: Localized };
 
 /**
@@ -43,7 +58,28 @@ export const smallPlantHero: SesPowerHero = {
 };
 
 /** The largest plant that uses `smallPlantHero`, kW. */
-const SMALL_PLANT_MAX_KW = 50;
+const SMALL_PLANT_MAX_KW = 40;
+
+/**
+ * Temporary hero of every plant from 50 kW (owner, 2026-12-02) until the owner
+ * sends photos per power: the factory roof of the «Бізнес» card on /cec/
+ * (public/images/cec/factory.avif, 1280 × 725 — not upscaled, so 1280 px serves
+ * every wide screen); phones get the middle of the frame at full height.
+ * A page's own photo goes into its `hero` field (see docs/ai/CONTEXT.md).
+ */
+export const largePlantHero: SesPowerHero = {
+  image: {
+    desktop: "/images/cec/power/large/plant-1280.avif",
+    fallback: "/images/cec/power/large/plant-1280.webp",
+    mobile: "/images/cec/power/large/plant-mobile.avif",
+    mobilePortrait: "/images/cec/power/large/plant-portrait.avif",
+    type: "image/avif",
+  },
+  alt: {
+    uk: "Промисловий об'єкт для сонячної електростанції",
+    en: "An industrial site for a solar power plant",
+  },
+};
 
 /** A question of the page's own FAQ (placeholders as in `pitch`). */
 export type SesPowerFaq = { question: Localized; answer: Localized };
@@ -53,10 +89,13 @@ export type SesPowerPage = {
   /** /cec/{slug}/ and /en/cec/{slug}/; never one of the region slugs. */
   slug: string;
   segment: SesPowerSegment;
-  /** Own hero photo; without it a plant up to 50 kW gets `smallPlantHero` (owner, 2026-11-27). */
+  /** Own hero photo; without it a plant up to 40 kW gets `smallPlantHero`, from 50 kW `largePlantHero`. */
   hero?: SesPowerHero;
-  /** The consumption slider of the calculator, kWh a month. */
-  consumption: { min: number; max: number; step: number; default: number };
+  /**
+   * The consumption slider of the calculator, kWh a month. From 50 kW it is left
+   * out and worked out by `consumptionRangeFor` (lib/calc/ses-power.ts).
+   */
+  consumption?: { min: number; max: number; step: number; default: number };
   /**
    * The page's own copy (owner, 2026-11-30): pages built on one template must
    * not read as copies of each other, so each has its own sentence in the hero,
@@ -72,6 +111,7 @@ export type SesPowerPage = {
    * `defaultBatteryKwh` is the preselected choice (0 none, 5, 16 or 32); above
    * 10 kW it is part of the kit — `includedBatteryKwh` (≈ 16 kWh for every 10 kW,
    * `includedBatteryKwhFor`; TODO(content): confirm the rule with the engineers).
+   * From 150 kW neither is set: an industrial BESS, sized by `bessBlocksFor`.
    */
   defaultBatteryKwh?: 0 | 5 | 16 | 32;
   includedBatteryKwh?: number;
@@ -525,6 +565,540 @@ export const sesPowerPages: SesPowerPage[] = [
     defaultRegionId: "lvivska",
     updatedAt: "2026-11-30",
   },
+  {
+    kw: 50,
+    slug: "50-kvt",
+    includedBatteryKwh: 80,
+    segment: "business",
+    pitch: {
+      uk: "Для магазину, СТО, невеликого готелю чи кафе: ≈ {month} кВт·год на місяць.",
+      en: "For a shop, a car service, a small hotel or a café: ≈ {month} kWh a month.",
+    },
+    audience: {
+      uk: ["Об'єкт на ≈ {low}–{high} кВт·год на місяць", "Магазин, СТО, міні-готель, кафе", "Бізнес, якому потрібен резерв під ГОП"],
+      en: ["A site using ≈ {low}–{high} kWh a month", "A shop, a car service, a mini-hotel, a café", "A business that needs backup for power limitation schedules"],
+    },
+    faq: [
+      {
+        question: { uk: "Скільки місця на даху потрібно під {power}?", en: "How much roof space does {power} need?" },
+        answer: {
+          uk: "≈ {panels} {panelsWord} — ≈ {area} м² самих панелей; з проходами більше. Розкладку інженер робить після огляду.",
+          en: "≈ {panels} {panelsWord} — ≈ {area} m² of panels alone; more with walkways. The engineer lays them out after the site survey.",
+        },
+      },
+      {
+        question: { uk: "Чи потрібні технічні умови від обленерго для {power}?", en: "Are grid connection conditions from the DSO needed for {power}?" },
+        answer: {
+          uk: "Так, для підключення станції такої потужності до мережі потрібні технічні умови; допомагаємо їх отримати й підготувати документи.",
+          en: "Yes: connecting a plant of this size to the grid needs technical conditions from the distribution operator; we help to get them and prepare the documents.",
+        },
+      },
+      {
+        question: { uk: "Скільки годин протримає батарея ≈ {outageBattery} кВт·год?", en: "How many hours does a ≈ {outageBattery} kWh battery last?" },
+        answer: {
+          uk: "Критичне навантаження {outageLoad} кВт — ≈ {outageHours} год (корисно 90 % ємності). Порахуйте своє навантаження в секції «Відключення».",
+          en: "A {outageLoad} kW critical load — ≈ {outageHours} h (90 % of the capacity is usable). Work out your own load in the «Outages» section.",
+        },
+      },
+    ],
+    defaultRegionId: "lvivska",
+    updatedAt: "2026-12-02",
+  },
+  {
+    kw: 100,
+    slug: "100-kvt",
+    includedBatteryKwh: 160,
+    segment: "business",
+    pitch: {
+      uk: "Для готелю, ТЦ, ферми чи виробництва: ≈ {yearText} на рік.",
+      en: "For a hotel, a shopping centre, a farm or a production site: ≈ {yearText} a year.",
+    },
+    audience: {
+      uk: ["Об'єкт на ≈ {low}–{high} кВт·год на місяць", "Готель, торговий центр, ферма, невеликий цех", "Об'єкт з великим денним споживанням: холод, вентиляція"],
+      en: ["A site using ≈ {low}–{high} kWh a month", "A hotel, a shopping centre, a farm, a small workshop", "A site with a large daytime load: refrigeration, ventilation"],
+    },
+    faq: [
+      {
+        question: { uk: "Чи окупиться СЕС {power}, якщо бізнес працює лише вдень?", en: "Does a {power} plant pay back if the business works only in the daytime?" },
+        answer: {
+          uk: "Саме денне споживання робить окупність найкращою: енергія сонця одразу йде на ваше навантаження. Введіть тариф і вартість з пропозиції в калькулятор.",
+          en: "Daytime consumption is exactly what gives the best payback: the solar energy goes straight to your load. Enter your tariff and the cost from the quote in the calculator.",
+        },
+      },
+      {
+        question: { uk: "На якому даху можна поставити {power}?", en: "What kind of roof can take {power}?" },
+        answer: {
+          uk: "Плаский чи скатний дах складу, цеху, ТЦ площею від ≈ {area} м² під панелі; інженер перевіряє несучу здатність і тінь.",
+          en: "A flat or pitched roof of a warehouse, a workshop or a shopping centre with ≈ {area} m² free for panels; the engineer checks the load-bearing capacity and shade.",
+        },
+      },
+      {
+        question: { uk: "Скільки дає {power} у липні за день?", en: "How much does {power} give a day in July?" },
+        answer: {
+          uk: "≈ {julyDay} кВт·год у середній день липня, ≈ {decDay} — у грудні.",
+          en: "≈ {julyDay} kWh on an average July day, ≈ {decDay} in December.",
+        },
+      },
+    ],
+    defaultRegionId: "lvivska",
+    updatedAt: "2026-12-02",
+  },
+  {
+    kw: 150,
+    slug: "150-kvt",
+    segment: "business",
+    pitch: {
+      uk: "Для холодильного складу чи переробки, де холод працює цілодобово.",
+      en: "For a cold store or a processing site where refrigeration runs around the clock.",
+    },
+    audience: {
+      uk: ["Об'єкт на ≈ {low}–{high} кВт·год на місяць", "Холодильний склад, овочесховище, переробка", "Бізнес, якому критичні графіки обмежень"],
+      en: ["A site using ≈ {low}–{high} kWh a month", "A cold store, a vegetable store, a processing site", "A business for which limitation schedules are critical"],
+    },
+    faq: [
+      {
+        question: { uk: "Яка система накопичення потрібна для {power}?", en: "What energy storage does {power} need?" },
+        answer: {
+          uk: "Промислова система накопичення (BESS) — ≈ {outageBattery} кВт·год за замовчуванням; ємність підбираємо під критичне навантаження й графік.",
+          en: "An industrial battery energy storage system (BESS) — ≈ {outageBattery} kWh by default; we size the capacity to the critical load and the schedule.",
+        },
+      },
+      {
+        question: { uk: "Скільки дає {power} у різних областях?", en: "How much does {power} give in different regions?" },
+        answer: {
+          uk: "Від ≈ {minText} ({minRegion}) до ≈ {maxText} на рік ({maxRegion}).",
+          en: "From ≈ {minText} ({minRegion}) to ≈ {maxText} a year ({maxRegion}).",
+        },
+      },
+      {
+        question: { uk: "Як зменшити рахунок, якщо холод працює й уночі?", en: "How can I cut the bill if refrigeration also runs at night?" },
+        answer: {
+          uk: "Удень навантаження бере сонце, а батарея переносить частину денної енергії на ніч; калькулятор покаже частку покриття.",
+          en: "In the daytime the sun takes the load, and the storage shifts part of the daytime energy to the night; the calculator shows the share it covers.",
+        },
+      },
+    ],
+    defaultRegionId: "lvivska",
+    updatedAt: "2026-12-02",
+  },
+  {
+    kw: 200,
+    slug: "200-kvt",
+    segment: "business",
+    pitch: {
+      uk: "Для цеху, агропідприємства чи логістичного центру середнього розміру.",
+      en: "For a mid-sized workshop, agricultural business or logistics centre.",
+    },
+    audience: {
+      uk: ["Об'єкт на ≈ {low}–{high} кВт·год на місяць", "Цех, агропідприємство, логістичний центр", "Дах або ділянка від ≈ {area} м² під панелі"],
+      en: ["A site using ≈ {low}–{high} kWh a month", "A workshop, an agricultural business, a logistics centre", "A roof or a plot with ≈ {area} m² for panels"],
+    },
+    faq: [
+      {
+        question: { uk: "Дах чи земля для {power}?", en: "Roof or ground for {power}?" },
+        answer: {
+          uk: "Обидва варіанти можливі: на даху — без витрат на ділянку, на землі — оптимальний кут і орієнтація. Інженер порівнює варіанти на огляді.",
+          en: "Both are possible: on a roof there is no cost of land, on the ground the tilt and orientation are optimal. The engineer compares the options at the site survey.",
+        },
+      },
+      {
+        question: { uk: "Скільки панелей у станції {power}?", en: "How many panels are in a {power} plant?" },
+        answer: {
+          uk: "≈ {panels} {panelsWord} по {panelMin}–{panelMax} Вт ({kwMin}–{kwMax} кВт).",
+          en: "≈ {panels} {panelsWord} of {panelMin}–{panelMax} W ({kwMin}–{kwMax} kW).",
+        },
+      },
+      {
+        question: { uk: "Що таке ГОП і як СЕС {power} допомагає?", en: "What are power limitation schedules and how does a {power} plant help?" },
+        answer: {
+          uk: "Графіки обмеження потужності обмежують, скільки підприємство може брати з мережі; гібридна станція з BESS покриває частину навантаження від сонця й батареї.",
+          en: "Power limitation schedules cap how much a business may draw from the grid; a hybrid plant with a BESS covers part of the load from the sun and the storage.",
+        },
+      },
+    ],
+    defaultRegionId: "lvivska",
+    updatedAt: "2026-12-02",
+  },
+  {
+    kw: 300,
+    slug: "300-kvt",
+    segment: "business",
+    pitch: {
+      uk: "Промислова станція: ≈ {yearText} на рік для виробництва чи великого складу.",
+      en: "An industrial plant: ≈ {yearText} a year for a production site or a large warehouse.",
+    },
+    audience: {
+      uk: ["Підприємство на ≈ {low}–{high} кВт·год на місяць", "Виробництво, великий склад, елеватор", "Компанія, що хоче менше залежати від мережі"],
+      en: ["A business using ≈ {low}–{high} kWh a month", "A production site, a large warehouse, a grain elevator", "A company that wants to depend less on the grid"],
+    },
+    faq: [
+      {
+        question: { uk: "Що входить у проєкт СЕС {power}?", en: "What does a {power} plant project include?" },
+        answer: {
+          uk: "Огляд об'єкта, проєкт і технічні умови, обладнання під бюджет, монтаж і запуск, супровід до кінця служби.",
+          en: "A site survey, the design and grid connection conditions, equipment to your budget, installation and commissioning, support for the plant's whole life.",
+        },
+      },
+      {
+        question: { uk: "Скільки дає {power} за рік у вашій області?", en: "How much does {power} give a year in your region?" },
+        answer: {
+          uk: "Від ≈ {minText} до ≈ {maxText} — залежно від області.",
+          en: "From ≈ {minText} to ≈ {maxText}, depending on the region.",
+        },
+      },
+      {
+        question: { uk: "Чи можна будувати станцію чергами?", en: "Can the plant be built in phases?" },
+        answer: {
+          uk: "Так: можна почати з частини потужності й додати панелі та накопичення пізніше, якщо закласти це в проєкт.",
+          en: "Yes: you can start with part of the capacity and add panels and storage later, if the design allows for it.",
+        },
+      },
+    ],
+    defaultRegionId: "lvivska",
+    updatedAt: "2026-12-02",
+  },
+  {
+    kw: 400,
+    slug: "400-kvt",
+    segment: "business",
+    pitch: {
+      uk: "Для заводу чи агрохолдингу: дах або земля, ≈ {area} м² панелей.",
+      en: "For a plant or an agricultural holding: a roof or the ground, ≈ {area} m² of panels.",
+    },
+    audience: {
+      uk: ["Підприємство на ≈ {low}–{high} кВт·год на місяць", "Завод, агрохолдинг, переробка", "Майданчик з великим дахом або ділянкою"],
+      en: ["A business using ≈ {low}–{high} kWh a month", "A factory, an agricultural holding, a processing site", "A site with a large roof or a plot of land"],
+    },
+    faq: [
+      {
+        question: { uk: "Скільки землі потрібно під наземну СЕС {power}?", en: "How much land does a ground-mounted {power} plant need?" },
+        answer: {
+          uk: "Самі панелі займають ≈ {area} м²; ділянку з проходами й відстанями між рядами інженер рахує під конкретне місце.",
+          en: "The panels alone take ≈ {area} m²; the engineer works out the plot with walkways and row spacing for the specific site.",
+        },
+      },
+      {
+        question: { uk: "Як підібрати BESS для {power}?", en: "How is a BESS sized for {power}?" },
+        answer: {
+          uk: "Від критичного навантаження й того, скільки годин воно має працювати без мережі; за замовчуванням — ≈ {outageBattery} кВт·год.",
+          en: "From the critical load and how many hours it must run without the grid; by default — ≈ {outageBattery} kWh.",
+        },
+      },
+      {
+        question: { uk: "Скільки дає {power} у грудні?", en: "How much does {power} give in December?" },
+        answer: {
+          uk: "≈ {december} кВт·год за грудень — у {ratio} разів менше, ніж у червні.",
+          en: "≈ {december} kWh in December — {ratio} times less than in June.",
+        },
+      },
+    ],
+    defaultRegionId: "lvivska",
+    updatedAt: "2026-12-02",
+  },
+  {
+    kw: 500,
+    slug: "500-kvt",
+    segment: "business",
+    pitch: {
+      uk: "Пів мегавата: ≈ {yearText} на рік для енергоємного виробництва.",
+      en: "Half a megawatt: ≈ {yearText} a year for energy-intensive production.",
+    },
+    audience: {
+      uk: ["Підприємство на ≈ {low}–{high} кВт·год на місяць", "Енергоємне виробництво, холодильники, переробка", "Компанія з денним графіком роботи"],
+      en: ["A business using ≈ {low}–{high} kWh a month", "Energy-intensive production, cold stores, processing", "A company working day shifts"],
+    },
+    faq: [
+      {
+        question: { uk: "{power} на даху: що перевіряють перед монтажем?", en: "{power} on a roof: what is checked before installation?" },
+        answer: {
+          uk: "Несучу здатність покрівлі, тінь, ввід і дозволену потужність, місце для інверторів і BESS.",
+          en: "The load-bearing capacity of the roof, shade, the grid connection and permitted capacity, room for the inverters and the BESS.",
+        },
+      },
+      {
+        question: { uk: "Скільки економить СЕС {power}?", en: "How much does a {power} plant save?" },
+        answer: {
+          uk: "Енергія, яку підприємство споживає одразу, × ваш тариф; введіть тариф і вартість з пропозиції в калькулятор.",
+          en: "The energy the business uses straight away × your tariff; enter the tariff and the cost from the quote in the calculator.",
+        },
+      },
+      {
+        question: { uk: "Скільки панелей потрібно на {power}?", en: "How many panels does {power} need?" },
+        answer: {
+          uk: "≈ {panels} {panelsWord} по {panelMin}–{panelMax} Вт.",
+          en: "≈ {panels} {panelsWord} of {panelMin}–{panelMax} W.",
+        },
+      },
+    ],
+    defaultRegionId: "lvivska",
+    updatedAt: "2026-12-02",
+  },
+  {
+    kw: 600,
+    slug: "600-kvt",
+    segment: "business",
+    pitch: {
+      uk: "Для теплиць, ферм і переробки з великою площею дахів.",
+      en: "For greenhouses, farms and processing sites with large roof areas.",
+    },
+    audience: {
+      uk: ["Підприємство на ≈ {low}–{high} кВт·год на місяць", "Тепличне чи тваринницьке господарство", "Переробка з кількома будівлями"],
+      en: ["A business using ≈ {low}–{high} kWh a month", "A greenhouse or livestock farm", "A processing site with several buildings"],
+    },
+    faq: [
+      {
+        question: { uk: "Чи можна розмістити {power} на кількох дахах?", en: "Can {power} be split across several roofs?" },
+        answer: {
+          uk: "Так, станцію можна розділити між будівлями одного майданчика — інженер розрахує схему підключення.",
+          en: "Yes, the plant can be split between the buildings of one site — the engineer works out the connection scheme.",
+        },
+      },
+      {
+        question: { uk: "Скільки дає {power} за день улітку?", en: "How much does {power} give a day in summer?" },
+        answer: {
+          uk: "≈ {julyDay} кВт·год у середній день липня.",
+          en: "≈ {julyDay} kWh on an average July day.",
+        },
+      },
+      {
+        question: { uk: "Яка ємність накопичення для {power}?", en: "What storage capacity does {power} need?" },
+        answer: {
+          uk: "За замовчуванням — ≈ {outageBattery} кВт·год (5 блоків BESS); більшу ємність збираємо з кількох систем.",
+          en: "By default — ≈ {outageBattery} kWh (5 BESS blocks); a larger capacity is built from several systems.",
+        },
+      },
+    ],
+    defaultRegionId: "lvivska",
+    updatedAt: "2026-12-02",
+  },
+  {
+    kw: 700,
+    slug: "700-kvt",
+    segment: "business",
+    pitch: {
+      uk: "Для великого підприємства, яке хоче покрити денне споживання сонцем.",
+      en: "For a large business that wants to cover its daytime consumption with solar.",
+    },
+    audience: {
+      uk: ["Підприємство на ≈ {low}–{high} кВт·год на місяць", "Виробництво з денною зміною", "Логістичний комплекс"],
+      en: ["A business using ≈ {low}–{high} kWh a month", "Production with a day shift", "A logistics complex"],
+    },
+    faq: [
+      {
+        question: { uk: "{power} чи {prevPower}: як обрати?", en: "{power} or {prevPower}: how to choose?" },
+        answer: {
+          uk: "За денним споживанням: {prevPower} — ≈ {prevMonth}, {power} — ≈ {month} кВт·год на місяць.",
+          en: "By your daytime consumption: {prevPower} — ≈ {prevMonth}, {power} — ≈ {month} kWh a month.",
+        },
+      },
+      {
+        question: { uk: "Чи можна продавати надлишок {power}?", en: "Can the surplus of {power} be sold?" },
+        answer: {
+          uk: "Умови продажу для бізнесу залежать від договору й чинних правил — консультуємо й допомагаємо з документами.",
+          en: "Terms of sale for a business depend on the contract and the current rules — we advise and help with the documents.",
+        },
+      },
+      {
+        question: { uk: "Скільки дає {power} у вашій області?", en: "How much does {power} give in your region?" },
+        answer: {
+          uk: "Від ≈ {minText} до ≈ {maxText} на рік.",
+          en: "From ≈ {minText} to ≈ {maxText} a year.",
+        },
+      },
+    ],
+    defaultRegionId: "lvivska",
+    updatedAt: "2026-12-02",
+  },
+  {
+    kw: 800,
+    slug: "800-kvt",
+    segment: "business",
+    pitch: {
+      uk: "≈ {yearText} на рік — для заводу з кількома цехами.",
+      en: "≈ {yearText} a year — for a factory with several workshops.",
+    },
+    audience: {
+      uk: ["Підприємство на ≈ {low}–{high} кВт·год на місяць", "Завод з кількома цехами", "Агропідприємство з переробкою"],
+      en: ["A business using ≈ {low}–{high} kWh a month", "A factory with several workshops", "An agricultural business with processing"],
+    },
+    faq: [
+      {
+        question: { uk: "Скільки площі під {power}?", en: "How much area does {power} need?" },
+        answer: {
+          uk: "≈ {area} м² самих панелей; з проходами більше.",
+          en: "≈ {area} m² of panels alone; more with walkways.",
+        },
+      },
+      {
+        question: { uk: "Як СЕС {power} працює з мережею?", en: "How does a {power} plant work with the grid?" },
+        answer: {
+          uk: "Удень станція покриває навантаження підприємства, недостачу бере з мережі, надлишок — у мережу або в накопичувач за проєктом.",
+          en: "In the daytime the plant covers the business's load, the shortfall comes from the grid, and the surplus goes to the grid or to storage, as designed.",
+        },
+      },
+      {
+        question: { uk: "Скільки дає {power} у грудні?", en: "How much does {power} give in December?" },
+        answer: {
+          uk: "≈ {december} кВт·год за грудень, у червні — ≈ {june}.",
+          en: "≈ {december} kWh in December, ≈ {june} in June.",
+        },
+      },
+    ],
+    defaultRegionId: "lvivska",
+    updatedAt: "2026-12-02",
+  },
+  {
+    kw: 900,
+    slug: "900-kvt",
+    segment: "business",
+    pitch: {
+      uk: "Майже мегават: для підприємств із великим денним навантаженням.",
+      en: "Almost a megawatt: for businesses with a large daytime load.",
+    },
+    audience: {
+      uk: ["Підприємство на ≈ {low}–{high} кВт·год на місяць", "Виробництво з холодом і вентиляцією", "Майданчик з дахами й ділянкою"],
+      en: ["A business using ≈ {low}–{high} kWh a month", "Production with refrigeration and ventilation", "A site with roofs and a plot of land"],
+    },
+    faq: [
+      {
+        question: { uk: "{power} чи {nextPower}?", en: "{power} or {nextPower}?" },
+        answer: {
+          uk: "Різниця — ≈ {panelDiff} панелей і ≈ {monthDiff} кВт·год на місяць; обирайте за споживанням.",
+          en: "The difference is ≈ {panelDiff} panels and ≈ {monthDiff} kWh a month; choose by your consumption.",
+        },
+      },
+      {
+        question: { uk: "Скільки панелей у {power}?", en: "How many panels are in {power}?" },
+        answer: {
+          uk: "≈ {panels} {panelsWord} по {panelMin}–{panelMax} Вт.",
+          en: "≈ {panels} {panelsWord} of {panelMin}–{panelMax} W.",
+        },
+      },
+      {
+        question: { uk: "Скільки дає {power} за день?", en: "How much does {power} give a day?" },
+        answer: {
+          uk: "≈ {julyDay} кВт·год у липні, ≈ {decDay} у грудні.",
+          en: "≈ {julyDay} kWh in July, ≈ {decDay} in December.",
+        },
+      },
+    ],
+    defaultRegionId: "lvivska",
+    updatedAt: "2026-12-02",
+  },
+  {
+    kw: 1000,
+    slug: "1-mvt",
+    segment: "business",
+    pitch: {
+      uk: "Мегаватна станція: ≈ {yearText} на рік — на даху, на землі або комбіновано.",
+      en: "A megawatt plant: ≈ {yearText} a year — on a roof, on the ground or both.",
+    },
+    audience: {
+      uk: ["Велике підприємство на ≈ {low}–{high} кВт·год на місяць", "Наземна станція на власній ділянці", "Агрохолдинг, промисловий парк"],
+      en: ["A large business using ≈ {low}–{high} kWh a month", "A ground-mounted plant on your own land", "An agricultural holding, an industrial park"],
+    },
+    faq: [
+      {
+        question: { uk: "Скільки землі потрібно під СЕС {power}?", en: "How much land does a {power} plant need?" },
+        answer: {
+          uk: "Самі панелі — ≈ {area} м²; ділянку з проходами й відстанями між рядами розраховує інженер.",
+          en: "The panels alone — ≈ {area} m²; the engineer works out the plot with walkways and row spacing.",
+        },
+      },
+      {
+        question: { uk: "Що потрібно для підключення {power} до мережі?", en: "What is needed to connect {power} to the grid?" },
+        answer: {
+          uk: "Технічні умови від оператора мережі, проєкт і узгодження — допомагаємо пройти весь шлях.",
+          en: "Technical conditions from the grid operator, the design and approvals — we help you through the whole process.",
+        },
+      },
+      {
+        question: { uk: "Скільки дає {power} у різних областях?", en: "How much does {power} give in different regions?" },
+        answer: {
+          uk: "Від ≈ {minText} до ≈ {maxText} на рік.",
+          en: "From ≈ {minText} to ≈ {maxText} a year.",
+        },
+      },
+    ],
+    defaultRegionId: "lvivska",
+    updatedAt: "2026-12-02",
+  },
+  {
+    kw: 2000,
+    slug: "2-mvt",
+    segment: "business",
+    pitch: {
+      uk: "Наземна станція для великого споживача: ≈ {yearText} на рік.",
+      en: "A ground-mounted plant for a large consumer: ≈ {yearText} a year.",
+    },
+    audience: {
+      uk: ["Підприємство на ≈ {low}–{high} кВт·год на місяць", "Наземна станція: ≈ {area} м² панелей і більше", "Промисловий майданчик з кількома корпусами"],
+      en: ["A business using ≈ {low}–{high} kWh a month", "A ground-mounted plant: ≈ {area} m² of panels and more", "An industrial site with several buildings"],
+    },
+    faq: [
+      {
+        question: { uk: "Скільки площі під {power}?", en: "How much area does {power} need?" },
+        answer: {
+          uk: "≈ {area} м² самих панелей (≈ {ha} га); ділянка — більша.",
+          en: "≈ {area} m² of panels alone (≈ {ha} ha); the plot is larger.",
+        },
+      },
+      {
+        question: { uk: "Як рахувати економію станції {power}?", en: "How do I work out the savings of a {power} plant?" },
+        answer: {
+          uk: "Енергія, спожита одразу, × ваш тариф; введіть тариф і вартість у калькулятор.",
+          en: "The energy used straight away × your tariff; enter the tariff and the cost in the calculator.",
+        },
+      },
+      {
+        question: { uk: "Скільки дає {power} у червні?", en: "How much does {power} give in June?" },
+        answer: {
+          uk: "≈ {june} кВт·год за червень.",
+          en: "≈ {june} kWh in June.",
+        },
+      },
+    ],
+    defaultRegionId: "lvivska",
+    updatedAt: "2026-12-02",
+  },
+  {
+    kw: 3000,
+    slug: "3-mvt",
+    segment: "business",
+    pitch: {
+      uk: "Найбільша типова станція на сайті: ≈ {yearText} на рік.",
+      en: "The largest standard plant on the site: ≈ {yearText} a year.",
+    },
+    audience: {
+      uk: ["Велике підприємство на ≈ {low}–{high} кВт·год на місяць", "Наземна станція: ≈ {ha} га панелей і більше", "Промисловий парк або агрохолдинг"],
+      en: ["A large business using ≈ {low}–{high} kWh a month", "A ground-mounted plant: ≈ {ha} ha of panels and more", "An industrial park or an agricultural holding"],
+    },
+    faq: [
+      {
+        question: { uk: "Скільки землі потрібно під {power}?", en: "How much land does {power} need?" },
+        answer: {
+          uk: "Самі панелі — ≈ {area} м² (≈ {ha} га); ділянку з проходами інженер рахує під місце.",
+          en: "The panels alone — ≈ {area} m² (≈ {ha} ha); the engineer works out the plot with walkways for the site.",
+        },
+      },
+      {
+        question: { uk: "Чи можна будувати {power} чергами?", en: "Can {power} be built in phases?" },
+        answer: {
+          uk: "Так: можна почати з частини потужності й додавати черги, якщо закласти це в проєкт і технічні умови.",
+          en: "Yes: you can start with part of the capacity and add phases, if the design and the connection conditions allow for it.",
+        },
+      },
+      {
+        question: { uk: "Скільки дає {power} у вашій області?", en: "How much does {power} give in your region?" },
+        answer: {
+          uk: "Від ≈ {minText} до ≈ {maxText} на рік.",
+          en: "From ≈ {minText} to ≈ {maxText} a year.",
+        },
+      },
+    ],
+    defaultRegionId: "lvivska",
+    updatedAt: "2026-12-02",
+  },
 ];
 
 /**
@@ -547,13 +1121,21 @@ export const outageDefaults: Record<SesPowerSegment, { initial: OutageChoice; cu
 export const regionPagePowerKws = [5, 10, 20] as const;
 
 /**
- * Hero of a power page: its own photo, or the shared one up to 50 kW.
- * Larger plants need their own photo (TODO(content) when the first one is added).
+ * The «Бізнес» card on /cec/: the main business sizes only (owner, 2026-12-02);
+ * the full list is in the «Потужності» menu.
+ */
+export const cecBusinessPowerKws = [30, 50, 100, 200, 500, 1000] as const;
+
+/** The hotel niche page links to these sizes. */
+export const hotelPowerKws = [50, 100] as const;
+
+/**
+ * Hero of a power page: its own photo, or the shared one — a house up to 40 kW,
+ * the factory roof from 50 kW (TODO(content): the owner's photos per power).
  */
 export function sesPowerHero(page: Pick<SesPowerPage, "kw" | "hero">): SesPowerHero {
   if (page.hero) return page.hero;
-  if (page.kw <= SMALL_PLANT_MAX_KW) return smallPlantHero;
-  throw new Error(`The ${page.kw} kW page needs its own hero photo (content/ses-power.ts).`);
+  return page.kw <= SMALL_PLANT_MAX_KW ? smallPlantHero : largePlantHero;
 }
 
 export function sesPowerPath(page: Pick<SesPowerPage, "slug">): string {

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { FaqSection } from "@/components/sections/home/faq-section";
 import { RegionLinks } from "@/components/sections/region-links";
+import { PowerPills } from "@/components/sections/ses-power/power-others";
+import { hotelPowerKws } from "@/content/ses-power";
 import { LeadSection } from "@/components/sections/LeadSection";
 import { NicheBackup } from "@/components/sections/niche/niche-backup";
 import { NicheBuild } from "@/components/sections/niche/niche-build";
@@ -103,6 +105,10 @@ export function NichePage({ page, locale }: { page: SolutionPage; locale: Locale
           objectTypes={["hotel", "business", "infrastructure", "other"]}
           commentPlaceholder={page.lead.comment[locale]}
         />
+        {/* The hotel page links to the business sizes that fit a hotel (50 / 100 kW). */}
+        {page.slug === "ses-dlya-gotelyu" ? (
+          <PowerPills id="niche-power-title" title={getMessages().sesPower.others.hotelTitle} kws={hotelPowerKws} locale={locale} />
+        ) : null}
         <RegionLinks variant="all" />
       </main>
     </>

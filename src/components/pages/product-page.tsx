@@ -15,6 +15,9 @@ import { ProductSpecs } from "@/components/product-page/product-specs";
 import { RelatedProducts } from "@/components/product-page/related-products";
 import { FaqSection } from "@/components/sections/home/faq-section";
 import { RegionLinks } from "@/components/sections/region-links";
+import { PowerPills } from "@/components/sections/ses-power/power-others";
+import { sesPowerPages } from "@/content/ses-power";
+import { BESS_FROM_KW } from "@/lib/calc/ses-power";
 import { LeadSection } from "@/components/sections/LeadSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { MediaPlaceholder } from "@/components/ui/media-placeholder";
@@ -191,6 +194,15 @@ export function ProductPageView({
           defaultObjectType={page.slug === "bess" ? "business" : page.slug === "svit-600" ? "apartment" : undefined}
           objectTypes={page.slug === "bess" ? ["house", "business", "infrastructure", "other"] : undefined}
         />
+        {/* /bess/: the plant sizes that come with an industrial BESS (from 150 kW). */}
+        {page.slug === "bess" ? (
+          <PowerPills
+            id="bess-power-title"
+            title={getMessages().sesPower.others.bessTitle}
+            kws={sesPowerPages.map((item) => item.kw).filter((kw) => kw >= BESS_FROM_KW)}
+            locale={locale}
+          />
+        ) : null}
         {/* Backup products link to the backup region pages, the rest to the solar ones. */}
         <RegionLinks variant="all" kind={page.slug === "svit-600" || page.slug === "svit-home" ? "backup" : "solar"} />
       </main>

@@ -14,7 +14,7 @@ import { anchors } from "@/content/routes";
 import { useLocale } from "@/i18n/client";
 import { trackEvent } from "@/lib/analytics";
 import { roundYear, stationMonths } from "@/lib/calc/region-yield";
-import { fixedPlantEstimate, suggestPlantKw } from "@/lib/calc/ses-power";
+import { energyUnit, fixedPlantEstimate, powerUnit, suggestPlantKw } from "@/lib/calc/ses-power";
 import { usePowerRegion } from "./power-region";
 import { goToLeadForm, type CalculatorObjectType } from "@/lib/calculator-bridge";
 import { buildCalculatorLeadData, type CalculatorValue } from "@/lib/calculator-lead";
@@ -43,7 +43,7 @@ export type PowerCalculatorLabels = {
   summary: { year: string; savings: string; payback: string };
   leadSummary: { monthly: string; cost: string; tariff: string };
   months: string[];
-  units: { kWh: string; kW: string };
+  units: { kWh: string; MWh: string; kW: string; MW: string };
   kwUnitLabel: string;
 };
 
@@ -128,6 +128,15 @@ function Result({ index, icon: Icon, value, label, dimmed = false }: { index: nu
 export function PowerCalculator({ kw, segment, consumption, defaultRegionId, tariff: defaultTariff, solarPlans, powerPages, calculatorHref, reserve, labels }: Props) {
   const locale = useLocale();
   const n = (value: number) => formatNumber(value, locale);
+  // «50 кВт» / «1 МВт» and «5 400 кВт·год» / «118 МВт·год» — the same rules as the server copy.
+  const power = (value: number) => {
+    const item = powerUnit(value);
+    return `${n(item.value)} ${labels.units[item.unit]}`;
+  };
+  const energy = (value: number) => {
+    const item = energyUnit(value);
+    return `${n(item.value)} ${labels.units[item.unit]}`;
+  };
   const [regionId, setRegionId] = useState(defaultRegionId);
   const [monthlyKwh, setMonthlyKwh] = useState(consumption.default);
   const [tariff, setTariff] = useState(defaultTariff);
@@ -215,7 +224,7 @@ export function PowerCalculator({ kw, segment, consumption, defaultRegionId, tar
       }
     };
     const chosen = values.filter(([field, value]) => changed.has(field) && value !== undefined).map(([field]) => label(field));
-    return `${chosen.join(" · ")} → ${n(kw)} ${labels.units.kW} · ${labels.types[plantType]}`;
+    return `${chosen.join(" · ")} → ${power(kw)} · ${labels.types[plantType]}`;
   }
 
   const attach = useLeadAttachment(
@@ -233,7 +242,7 @@ export function PowerCalculator({ kw, segment, consumption, defaultRegionId, tar
   }
 
   const spoken = buildCalculatorSummary([
-    format(labels.summary.year, { kw: n(kw), locative: region.locative[locale], year: n(roundYear(estimate.year)) }),
+    format(labels.summary.year, { power: power(kw), locative: region.locative[locale], yearText: energy(roundYear(estimate.year)) }),
     estimate.savings > 0 && format(labels.summary.savings, { savings: n(Math.round(estimate.savings / 100) * 100) }),
     paybackYears !== null && format(labels.summary.payback, { years: n(paybackYears) }),
     withBattery && reserve.summary,
@@ -321,7 +330,7 @@ export function PowerCalculator({ kw, segment, consumption, defaultRegionId, tar
         <p className="font-heading text-h3-sm font-semibold sm:text-h3">{labels.resultTitle}</p>
 
         <figure className="flex flex-col gap-3">
-          <div role="img" aria-label={format(labels.chartLabel, { kw: n(kw) })} className="flex h-40 items-end gap-1 border-b border-line-dark sm:h-48 sm:gap-1.5">
+          <div role="img" aria-label={format(labels.chartLabel, { power: power(kw) })} className="flex h-40 items-end gap-1 border-b border-line-dark sm:h-48 sm:gap-1.5">
             {months.map((value, index) => {
               const self = Math.min(value, monthlyKwh);
               return (
@@ -353,7 +362,7 @@ export function PowerCalculator({ kw, segment, consumption, defaultRegionId, tar
         </figure>
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <Result index={1} icon={Sun} value={`≈ ${n(roundYear(year))} ${labels.units.kWh}`} label={format(labels.results.year, { kw: n(kw), locative: region.locative[locale] })} />
+          <Result index={1} icon={Sun} value={`≈ ${energy(roundYear(year))}`} label={format(labels.results.year, { power: power(kw), locative: region.locative[locale] })} />
           <Result index={2} icon={Percent} value={`≈ ${n(Math.round(coverage))} %`} label={labels.results.coverage} />
           <Result
             index={3}
@@ -362,7 +371,7 @@ export function PowerCalculator({ kw, segment, consumption, defaultRegionId, tar
             label={noTariff ? labels.results.savingsEmpty : labels.results.savings}
             dimmed={noTariff}
           />
-          <Result index={4} icon={PlugZap} value={`≈ ${n(roundYear(surplus))} ${labels.units.kWh}`} label={labels.results.surplus} />
+          <Result index={4} icon={PlugZap} value={`≈ ${energy(roundYear(surplus))}`} label={labels.results.surplus} />
           <Result
             index={5}
             icon={BatteryCharging}
@@ -381,12 +390,12 @@ export function PowerCalculator({ kw, segment, consumption, defaultRegionId, tar
 
         <div className="flex flex-col gap-2 text-small text-muted-dark">
           {plan.kw === kw ? (
-            <p>{format(labels.advice.fits, { kwh: n(monthlyKwh), kw: n(kw) })}</p>
+            <p>{format(labels.advice.fits, { kwh: n(monthlyKwh), power: power(kw) })}</p>
           ) : (
             <p>
-              {format(labels.advice.other, { kwh: n(monthlyKwh), kw: n(plan.kw) })}{" "}
+              {format(labels.advice.other, { kwh: n(monthlyKwh), power: power(plan.kw) })}{" "}
               <ArrowLink tone="dark" wrap href={otherPage ? otherPage.href : calculatorHref} className="text-small">
-                {otherPage ? format(labels.advice.otherPage, { kw: n(plan.kw) }) : labels.advice.otherCalculator}
+                {otherPage ? format(labels.advice.otherPage, { power: power(plan.kw) }) : labels.advice.otherCalculator}
               </ArrowLink>
             </p>
           )}

@@ -11,8 +11,8 @@ import { anchors, routes } from "@/content/routes";
 import { regionPagePowerKws, sesPowerByKw, sesPowerPath } from "@/content/ses-power";
 import { localizePath, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/server";
-import { formatNumber } from "@/lib/format";
 import { format } from "@/lib/messages";
+import { formatPower } from "@/lib/ses-power-copy";
 
 const titleId = "region-calculator-title";
 
@@ -58,7 +58,7 @@ export function RegionCalculator({ region, locale }: { region: InsolationRegion;
             <div className="flex flex-wrap gap-2">
               {powers.map((page) => (
                 <PillLink key={page.slug} href={localizePath(sesPowerPath(page), locale)} size="compact">
-                  {format(messages.sesPower.others.item, { kw: formatNumber(page.kw, locale) })}
+                  {format(messages.sesPower.others.item, { power: formatPower(page.kw, locale) })}
                 </PillLink>
               ))}
             </div>

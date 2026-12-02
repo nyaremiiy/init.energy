@@ -13,6 +13,7 @@ import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/server";
 import { formatDate, formatMonthYear, formatNumber } from "@/lib/format";
 import { format } from "@/lib/messages";
+import { energyUnit, HECTARES_FROM_M2, CRITICAL_LOAD_FROM_KW, powerUnit } from "@/lib/calc/ses-power";
 import { fillPowerText, powerValues } from "@/lib/ses-power-copy";
 import type { PowerFacts } from "@/lib/ses-power-facts";
 
@@ -33,17 +34,39 @@ export function PowerFigures({ page, facts, locale }: { page: SesPowerPage; fact
   const values = powerValues(facts, locale);
   const n = (value: number) => formatNumber(value, locale);
 
+  // From 1 000 kW in MW, from 100 000 kWh a year in MWh, from 10 000 m² with hectares (owner, 2026-12-02).
+  const power = powerUnit(facts.kw);
+  const year = energyUnit(facts.year);
+  const large = facts.kw >= CRITICAL_LOAD_FROM_KW;
+  const areaNote = facts.area >= HECTARES_FROM_M2 ? format(t.areaHa, values) : large ? t.areaNoteLarge : t.areaNote;
+  const { outage } = facts;
+
   const cards: Card[] = [
-    { id: "power", icon: Gauge, label: t.power, value: <CountUp value={facts.kw} />, unit: units.kW, note: t.powerNote },
+    { id: "power", icon: Gauge, label: t.power, value: <CountUp value={power.value} />, unit: units[power.unit], note: t.powerNote },
     { id: "panels", icon: LayoutGrid, label: t.panels, value: `${values.panels} × ${values.panelMin}–${values.panelMax}`, unit: units.W, note: t.panelsNote },
-    { id: "area", icon: Ruler, label: t.area, value: <>≈ <CountUp value={facts.area} /></>, unit: t.m2, note: t.areaNote },
-    { id: "year", icon: Sun, label: t.year, value: <>≈ <CountUp value={facts.year} /></>, unit: units.kWh, note: t.yearNote },
-    facts.outage.included
-      ? { id: "battery", icon: BatteryCharging, label: t.battery, value: <>≈ <CountUp value={facts.outage.battery.kwh} /></>, unit: units.kWh, note: t.batteryNote }
+    { id: "area", icon: Ruler, label: t.area, value: <>≈ <CountUp value={facts.area} /></>, unit: t.m2, note: areaNote },
+    { id: "year", icon: Sun, label: t.year, value: <>≈ <CountUp value={year.value} /></>, unit: units[year.unit], note: t.yearNote },
+    outage.included
+      ? {
+          id: "battery",
+          icon: BatteryCharging,
+          label: outage.bess ? t.batteryBess : t.battery,
+          value: <>≈ <CountUp value={outage.battery.kwh} /></>,
+          unit: units.kWh,
+          note: outage.bess ? t.batteryNoteBess : t.batteryNote,
+        }
       : { id: "month", icon: CalendarDays, label: t.month, value: <>≈ <CountUp value={facts.month} /></>, unit: units.kWh, note: t.monthNote },
     // Business: no household tariff (owner, 2026-11-30) — the output × the visitor's own tariff.
     page.segment === "business"
-      ? { id: "savings", icon: Wallet, label: t.savings, value: <>≈ <CountUp value={facts.year} /></>, unit: t.savingsBusinessUnit, note: t.savingsBusinessNote, accent: true }
+      ? {
+          id: "savings",
+          icon: Wallet,
+          label: t.savings,
+          value: <>≈ <CountUp value={year.value} /></>,
+          unit: year.unit === "MWh" ? t.savingsBusinessUnitMwh : t.savingsBusinessUnit,
+          note: t.savingsBusinessNote,
+          accent: true,
+        }
       : {
           id: "savings",
           icon: Wallet,
@@ -61,7 +84,7 @@ export function PowerFigures({ page, facts, locale }: { page: SesPowerPage; fact
         <Reveal>
           <SectionHeader
             eyebrow={t.eyebrow}
-            title={format(t.title, { kw: values.kw })}
+            title={format(t.title, values)}
             titleId={titleId}
             lead={format(t.lead[page.segment], values)}
             aside={

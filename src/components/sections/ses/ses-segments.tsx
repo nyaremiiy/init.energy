@@ -10,11 +10,11 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { products } from "@/content/products";
 import { anchors, routes } from "@/content/routes";
 import { segmentIcons } from "@/content/segments";
-import { sesPowerPages, sesPowerPath, type SesPowerSegment } from "@/content/ses-power";
+import { cecBusinessPowerKws, sesPowerPages, sesPowerPath, type SesPowerSegment } from "@/content/ses-power";
 import { solutions } from "@/content/solutions";
 import { localizePath } from "@/i18n/config";
 import { getLocale, getMessages } from "@/i18n/server";
-import { formatNumber } from "@/lib/format";
+import { formatPower } from "@/lib/ses-power-copy";
 import Image from "next/image";
 
 const titleId = "ses-segments-title";
@@ -25,11 +25,12 @@ export function SesSegments() {
   const messages = getMessages();
   const t = messages.ses;
   // Plant size pages of the segment (/cec/5-kvt/ …), smallest first: a row of compact pills «5 кВт · 6 кВт …».
+  // Home: every home size; business: the main sizes (`cecBusinessPowerKws`), the full list is in the menu.
   const powerLinks = (segment: SesPowerSegment) =>
     sesPowerPages
-      .filter((page) => page.segment === segment)
+      .filter((page) => page.segment === segment && (segment === "home" || (cecBusinessPowerKws as readonly number[]).includes(page.kw)))
       .toSorted((a, b) => a.kw - b.kw)
-      .map((page) => ({ label: `${formatNumber(page.kw, locale)} ${messages.units.kW}`, href: sesPowerPath(page) }));
+      .map((page) => ({ label: formatPower(page.kw, locale), href: sesPowerPath(page) }));
   const cards = [
     { solution: solutions.find((item) => item.id === "house"), href: routes.services.house, niches: [], powers: powerLinks("home") },
     // Industry and size pages under the business segment (SILO: hub → niche).
