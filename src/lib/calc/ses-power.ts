@@ -32,8 +32,25 @@ export function maxSavings(yearKwh: number, tariff: number): number {
   return Math.floor((yearKwh * tariff) / 100) * 100;
 }
 
+/** The nearest «round» step: 1, 2 or 5 × 10ⁿ (196 → 200, 1 962 → 2 000, 5 886 → 5 000). */
+export function niceStep(value: number): number {
+  if (value <= 0) return 1;
+  const magnitude = 10 ** Math.floor(Math.log10(value));
+  const candidates = [1, 2, 5, 10].map((factor) => factor * magnitude);
+  return candidates.reduce((best, item) => (Math.abs(item - value) < Math.abs(best - value) ? item : best));
+}
+
+/**
+ * Step of «підходить» and of the calculator slider: 50 kWh while the plant gives
+ * less than 5 000 kWh a month (5–50 kW, unchanged), above it a round ≈ 2 % of
+ * the month — so 1 MW reads «98 000–100 000», not «98 050–98 100».
+ */
+export function fitsStep(monthKwh: number): number {
+  return monthKwh < 5000 ? 50 : Math.max(50, niceStep(monthKwh * 0.02));
+}
+
 /** Monthly consumption the plant covers over a year: [low, high] in steps of 50 (5 900 kWh → 450–500). */
-export function fittingConsumption(yearKwh: number, step = 50): { low: number; high: number } {
+export function fittingConsumption(yearKwh: number, step = fitsStep(yearKwh / 12)): { low: number; high: number } {
   const low = Math.floor(yearKwh / 12 / step) * step;
   return { low, high: low + step };
 }
@@ -156,4 +173,69 @@ export function batteryChoices(kw: number, includedBig: number): { small: number
   }
   const first = Math.max(1, includedBig - 2);
   return [0, 1, 2, 3].map((offset) => ({ small: 0, big: first + offset }));
+}
+
+/**
+ * The consumption slider of a page without its own range (50 kW and up): from
+ * ≈ half the lower bound of «підходить» to ≈ twice the upper one, in the same
+ * round step, starting at the lower bound (owner's brief 2026-12-02).
+ */
+export function consumptionRangeFor(fits: { low: number; high: number }): { min: number; max: number; step: number; default: number } {
+  const step = fits.high - fits.low;
+  return {
+    min: Math.max(step, Math.floor((fits.low * 0.5) / step) * step),
+    max: Math.ceil((fits.high * 2) / step) * step,
+    step,
+    default: fits.low,
+  };
+}
+
+/** From this output a year the text shows MWh: «≈ 118 МВт·год», not «≈ 117 700 кВт·год». */
+export const MWH_FROM_KWH = 100_000;
+
+/** Energy for text: kWh below 100 000, whole MWh from it. */
+export function energyUnit(kwh: number): { value: number; unit: "kWh" | "MWh" } {
+  return kwh >= MWH_FROM_KWH ? { value: Math.round(kwh / 1000), unit: "MWh" } : { value: kwh, unit: "kWh" };
+}
+
+/** From this power the text says «1 МВт», «2 МВт» (slug 1-mvt …). */
+export const MW_FROM_KW = 1000;
+
+export function powerUnit(kw: number): { value: number; unit: "kW" | "MW" } {
+  return kw >= MW_FROM_KW ? { value: kw / 1000, unit: "MW" } : { value: kw, unit: "kW" };
+}
+
+/** From this panel area the text adds hectares in brackets («≈ 13 686 м² (≈ 1,4 га)»). */
+export const HECTARES_FROM_M2 = 10_000;
+
+/** m² → hectares, one decimal (9 123 → 0.9, 13 686 → 1.4). */
+export function hectares(m2: number): number {
+  return Math.round(m2 / 1000) / 10;
+}
+
+/**
+ * From this power «Відключення» asks for the critical load, kW (quick chips: a
+ * share of the plant's power), instead of household appliances.
+ */
+export const CRITICAL_LOAD_FROM_KW = 50;
+
+/** Quick chips of the critical load: 10 / 25 / 50 % of the plant's power; 25 % by default. */
+export const criticalShares = [0.1, 0.25, 0.5] as const;
+export const DEFAULT_CRITICAL_SHARE = 0.25;
+
+/** From this power the storage is an industrial BESS (LITHIUMVALLEY blocks), not ≈ 16 kWh batteries. */
+export const BESS_FROM_KW = 150;
+
+/**
+ * Default BESS blocks: ⌈kW × 1.6 kWh ÷ block⌉, at most the system's blocks
+ * (150, 200 → 2; 300 → 3; 400, 500 → 4; 600+ → 5). TODO(content): confirm the
+ * rule with the engineers.
+ */
+export function bessBlocksFor(kw: number, blockKwh: number, maxBlocks: number, kwhPerKw = 1.6): number {
+  return Math.min(maxBlocks, Math.max(1, Math.ceil((kw * kwhPerKw) / blockKwh)));
+}
+
+/** Capacity of n blocks, kWh: n × block, the full system is its stated maximum (5 × 208 → 1 044). */
+export function bessCapacityKwh(blocks: number, blockKwh: number, maxBlocks: number, maxKwh: number): number {
+  return blocks >= maxBlocks ? maxKwh : blocks * blockKwh;
 }

@@ -10,6 +10,9 @@ import type { NavGroup } from "./header-data";
 import { goToLeadForm } from "./header-lead-cta";
 import { MenuLink } from "./menu-link";
 
+const panelWidth = { 1: "w-104", 2: "w-160", 3: "w-216" } as const;
+const gridColumns = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3" } as const;
+
 type MegaMenuPanelProps = {
   id: string;
   group: NavGroup;
@@ -27,7 +30,8 @@ type MegaMenuPanelProps = {
 export function MegaMenuPanel({ id, group, open, onNavigate }: MegaMenuPanelProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [shift, setShift] = useState(0);
-  const twoColumns = group.columns.length > 1;
+  // One column 416 px, two 640 px, three (the plant sizes menu) 864 px.
+  const columns = Math.min(group.columns.length, 3) as 1 | 2 | 3;
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -54,12 +58,12 @@ export function MegaMenuPanel({ id, group, open, onNavigate }: MegaMenuPanelProp
       id={id}
       style={{ left: shift }}
       // pt-3 is a transparent bridge: the pointer reaches the panel without leaving the item.
-      className={`absolute top-full z-40 pt-3 transition duration-200 ease-tech ${twoColumns ? "w-160" : "w-104"} ${
+      className={`absolute top-full z-40 pt-3 transition duration-200 ease-tech ${panelWidth[columns]} ${
         open ? "visible opacity-100" : "invisible opacity-0 motion-safe:translate-y-1.5"
       }`}
     >
       <div className="overflow-clip rounded-card bg-white text-ink shadow-soft">
-        <div className={`grid gap-4 p-5 ${twoColumns ? "grid-cols-2" : "grid-cols-1"}`}>
+        <div className={`grid gap-4 p-5 ${gridColumns[columns]}`}>
           {group.columns.map((column) => (
             <div key={column.title} className="flex flex-col gap-2">
               <div className="flex flex-col gap-1 px-3 pb-1">

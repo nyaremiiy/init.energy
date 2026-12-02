@@ -6,6 +6,7 @@ import { ComparisonTable, type ComparisonRow, type ComparisonStatus } from "@/co
 import { Panel } from "@/components/ui/panel";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeader } from "@/components/ui/section-header";
+import { products } from "@/content/products";
 import { anchors, routes } from "@/content/routes";
 import type { SesPowerSegment } from "@/content/ses-power";
 import { localizePath, type Locale } from "@/i18n/config";
@@ -54,17 +55,24 @@ export function PowerTypes({ segment, facts, locale }: { segment: SesPowerSegmen
             titleId={titleId}
             lead={
               business
-                ? format(business.lead, { kw: values.kw, capacity, load: values.outageLoad, hours })
-                : format(t.lead, { kw: values.kw, capacity, load: n(outage.loadW), hours })
+                ? format(business.lead, { ...values, capacity, load: values.outageLoad, hours })
+                : format(t.lead, { ...values, capacity, load: n(outage.loadW), hours })
             }
-            aside={<ArrowLink href={localizePath(routes.backup.hub, locale)}>{t.link}</ArrowLink>}
+            aside={
+              // From 150 kW: the industrial storage page instead of home backup.
+              outage.bess ? (
+                <ArrowLink href={localizePath(products.lithiumvalley.href, locale)}>{messages.outage.bessLink}</ArrowLink>
+              ) : (
+                <ArrowLink href={localizePath(routes.backup.hub, locale)}>{t.link}</ArrowLink>
+              )
+            }
           />
         </Reveal>
 
         <Reveal>
           <PowerDiagram
             labels={{
-              title: format(t.diagramTitle, { kw: values.kw }),
+              title: format(t.diagramTitle, values),
               desc: business ? business.diagramDesc : t.diagramDesc,
               tabsLabel: t.tabsLabel,
               modesLabel: t.modesLabel,
@@ -74,9 +82,11 @@ export function PowerTypes({ segment, facts, locale }: { segment: SesPowerSegmen
               nodes: {
                 ...t.nodes,
                 ...(business ? { house: business.house, houseNote: business.houseNote } : {}),
-                inverterNote: format(t.nodes.inverterNote, { kw: values.kw }),
+                inverterNote: format(t.nodes.inverterNote, values),
                 panelsNote: format(t.nodes.panelsNote, values),
-                batteryNote: outage.included
+                batteryNote: outage.bess
+                  ? format(t.nodes.bessIncluded, { kwh: capacity })
+                  : outage.included
                   ? format(t.nodes.batteryIncluded, { kwh: capacity })
                   : format(t.nodes.batteryNote, { capacity: n(facts.batteries.small.roundedKwh) }),
               },
@@ -95,10 +105,13 @@ export function PowerTypes({ segment, facts, locale }: { segment: SesPowerSegmen
             ]}
             rows={[
               row("bill", Receipt, { grid: cell("good", c.yes), hybrid: cell("good", c.yes), battery: cell("good", c.yes) }),
-              row("export", Upload, { grid: cell("good", c.yes), hybrid: cell("good", c.yes), battery: cell("good", c.yes) }),
+              // Business: no household «green» tariff — selling the surplus is on business terms (owner, 2026-12-02).
+              business
+                ? row("export", Upload, { grid: cell("limited", c.exportBusiness), hybrid: cell("limited", c.exportBusiness), battery: cell("limited", c.exportBusiness) })
+                : row("export", Upload, { grid: cell("good", c.yes), hybrid: cell("good", c.yes), battery: cell("good", c.yes) }),
               row("outage", ZapOff, { grid: cell("bad", c.outageGrid), hybrid: cell("limited", c.outageHybrid), battery: cell("good", c.outageBattery) }),
               row("night", Moon, { grid: cell("bad", c.no), hybrid: cell("bad", c.no), battery: cell("good", c.nightBattery) }),
-              row("battery", BatteryFull, { grid: cell("bad", c.batteryGrid), hybrid: cell("limited", c.batteryHybrid), battery: cell("good", outage.included ? format(c.batteryIncluded, { kwh: capacity }) : c.batteryBattery) }),
+              row("battery", BatteryFull, { grid: cell("bad", c.batteryGrid), hybrid: cell("limited", c.batteryHybrid), battery: cell("good", outage.bess ? format(c.bessIncluded, { kwh: capacity }) : outage.included ? format(c.batteryIncluded, { kwh: capacity }) : c.batteryBattery) }),
               row("fits", Users, { grid: cell(undefined, c.fitsGrid), hybrid: cell(undefined, c.fitsHybrid), battery: cell(undefined, c.fitsBattery) }),
             ]}
           />

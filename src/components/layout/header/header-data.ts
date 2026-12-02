@@ -1,8 +1,8 @@
 import { companyContacts, offices, type Office } from "@/content/company";
 import { backupRegionPaths, insolationRegions, regionPaths } from "@/content/insolation";
-import { sesPowerPages, sesPowerPath, sesPowerPaths, type SesPowerSegment } from "@/content/ses-power";
+import { sesPowerPages, sesPowerPath, sesPowerPaths, sesPowerTier, type SesPowerTier } from "@/content/ses-power";
 import { average, roundYear, stationYear } from "@/lib/calc/region-yield";
-import { panelsForKw } from "@/lib/calc/ses-power";
+import { formatEnergy, formatPower, neighbourPower } from "@/lib/ses-power-copy";
 import { products, type ProductId } from "@/content/products";
 import { featuredProjects } from "@/content/projects";
 import { pageNavigation } from "@/content/navigation";
@@ -10,7 +10,7 @@ import { productPages } from "@/content/product-pages";
 import { anchors, routes, sectionHref, toPath } from "@/content/routes";
 import type { Locale } from "@/i18n/config";
 import { getMessagesFor } from "@/i18n/messages";
-import { formatNumber, pluralWord, formatQuantity } from "@/lib/format";
+import { formatNumber, formatQuantity } from "@/lib/format";
 import { format } from "@/lib/messages";
 import { localizePath } from "@/i18n/config";
 
@@ -163,9 +163,10 @@ export function getNavItems(locale: Locale): NavItem[] {
 }
 
 /**
- * «Потужності»: the existing power pages (content/ses-power.ts) in «Для дому» and
- * «Для бізнесу»; a column without pages is left out, no group without any page.
- * Output and panels use the same formulas as the pages (national average yield).
+ * «Потужності»: the existing power pages (content/ses-power.ts) in «Для дому»,
+ * «Для бізнесу» and «Промислові» (`sesPowerTier`, owner 2026-12-02); a column
+ * without pages is left out, no group without any page. Output and panels use
+ * the same formulas as the pages (national average yield).
  */
 function powerGroup(locale: Locale): NavGroup[] {
   if (sesPowerPages.length === 0) return [];
@@ -173,13 +174,12 @@ function powerGroup(locale: Locale): NavGroup[] {
   const m = messages.chrome.header.menu;
   const n = (value: number) => formatNumber(value, locale);
   const nationalYield = average(insolationRegions.map((region) => region.yield));
-  const yearText = (kw: number) => {
-    const year = roundYear(stationYear(nationalYield, kw));
-    // From 100 000 kWh a year — in MWh («≈ 118 МВт·год»).
-    return year >= 100_000 ? `${n(Math.round(year / 1000))} ${messages.units.MWh}` : `${n(year)} ${messages.units.kWh}`;
-  };
-  const column = (segment: SesPowerSegment, title: string, caption: (kws: number[]) => string): NavColumn[] => {
-    const pages = sesPowerPages.filter((page) => page.segment === segment).toSorted((a, b) => a.kw - b.kw);
+  // From 100 000 kWh a year — in MWh («≈ 118 МВт·год»), the same rule as the pages.
+  const yearText = (kw: number) => formatEnergy(roundYear(stationYear(nationalYield, kw)), locale);
+  // «5–20 кВт», «30–200 кВт», «300 кВт – 3 МВт».
+  const range = (kws: number[]) => ({ min: neighbourPower(kws[kws.length - 1], kws[0], locale), max: formatPower(kws[kws.length - 1], locale) });
+  const column = (tier: SesPowerTier, title: string, caption: (kws: number[]) => string): NavColumn[] => {
+    const pages = sesPowerPages.filter((page) => sesPowerTier(page) === tier).toSorted((a, b) => a.kw - b.kw);
     if (pages.length === 0) return [];
     return [
       {
@@ -187,8 +187,9 @@ function powerGroup(locale: Locale): NavGroup[] {
         caption: caption(pages.map((page) => page.kw)),
         items: pages.map((page) => ({
           href: localizePath(sesPowerPath(page), locale),
-          label: `${n(page.kw)} ${messages.units.kW}`,
-          description: `${format(m.powerYear, { value: yearText(page.kw) })} · ${format(m.powerPanels, { panels: n(panelsForKw(page.kw)), panelsWord: pluralWord(panelsForKw(page.kw), messages.units.panel, locale) })}`,
+          label: formatPower(page.kw, locale),
+          // One line per size (three columns fit 1280 × 720): the yearly output only.
+          description: format(m.powerYear, { value: yearText(page.kw) }),
         })),
       },
     ];
@@ -202,7 +203,8 @@ function powerGroup(locale: Locale): NavGroup[] {
         ...column("home", m.powerHome, (kws) =>
           kws.length > 1 ? format(m.powerHomeNote, { min: n(kws[0]), max: n(kws[kws.length - 1]) }) : format(m.powerHomeNoteOne, { kw: n(kws[0]) }),
         ),
-        ...column("business", m.powerBusiness, (kws) => format(m.powerBusinessNote, { min: n(kws[0]) })),
+        ...column("business", m.powerBusiness, (kws) => format(m.powerBusinessNote, range(kws))),
+        ...column("industrial", m.powerIndustrial, (kws) => format(m.powerIndustrialNote, { min: formatPower(kws[0], locale), max: formatPower(kws[kws.length - 1], locale) })),
       ],
       footer: { text: m.powerFooter, label: m.powerCta, href: localizePath(routes.calculators.sesPayback, locale) },
     },

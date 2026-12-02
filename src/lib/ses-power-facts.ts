@@ -2,13 +2,22 @@ import { appliances } from "@/content/appliances";
 import { backupLoadSets, loadSetById, loadSetPowerW } from "@/content/backup";
 import { insolationRegions, monthlyShare, type InsolationRegion } from "@/content/insolation";
 import { outageDefaults, referenceBatteries, sesPowerPages, type OutageChoice, type SesPowerPage } from "@/content/ses-power";
+import { products } from "@/content/products";
 import { capacityKwh, capacityWh, usableShare } from "@/content/storage";
 import { householdTariff } from "@/content/tariffs";
 import { deviationPercent, peakMonths, roundMonth, roundYear, spreadPercent, stationMonths, stationYear } from "@/lib/calc/region-yield";
 import { roundHours, runtimeHours } from "@/lib/calc/backup-runtime";
 import {
   BATTERY_INCLUDED_FROM_KW,
+  BESS_FROM_KW,
   batteryChoices,
+  bessBlocksFor,
+  bessCapacityKwh,
+  consumptionRangeFor,
+  CRITICAL_LOAD_FROM_KW,
+  criticalShares,
+  DEFAULT_CRITICAL_SHARE,
+  hectares,
   dailyKwh,
   includedBatteryKwhFor,
   fittingConsumption,
@@ -78,6 +87,12 @@ export type PowerFacts = {
   /** Month with the least output: index and value rounded to 10. */
   lowest: { index: number; kwh: number };
   december: number;
+  /** June, kWh (rounded to 10). */
+  june: number;
+  /** Panel area in hectares, one decimal. */
+  ha: number;
+  /** The calculator slider: the page's own range, or `consumptionRangeFor` (50 kW and up). */
+  consumption: { min: number; max: number; step: number; default: number };
   savings: number;
   tariff: typeof householdTariff;
   fits: { low: number; high: number };
@@ -115,6 +130,17 @@ export type OutageBattery = { kwh: number; capacityWh: number };
 export type PowerOutage = {
   /** Above 10 kW the battery is part of the kit (no «без батареї»). */
   included: boolean;
+  /**
+   * What must work: household appliances, or from 50 kW the critical load, kW,
+   * with quick chips of 10 / 25 / 50 % of the plant's power (owner, 2026-12-02).
+   */
+  mode: "appliances" | "critical";
+  /** Quick chips of the critical load, kW. */
+  criticalChips: number[];
+  /** From 150 kW: an industrial BESS (LITHIUMVALLEY blocks of 208 kWh) instead of ≈ 16 kWh batteries. */
+  bess: boolean;
+  /** The plant would need more than one full BESS: «більшу ємність збираємо з кількох систем». */
+  moreSystems: boolean;
   options: OutageBattery[];
   defaultIndex: number;
   battery: OutageBattery;
@@ -134,7 +160,25 @@ export function choiceLoadW(choice: OutageChoice): number {
   return appliancesW + choice.otherKw * 1000;
 }
 
-function outageFacts(page: Pick<SesPowerPage, "kw" | "segment" | "defaultBatteryKwh" | "includedBatteryKwh">, julyDay: number): PowerOutage {
+/** The BESS of the large pages: one block, the most blocks and the full system's capacity (products.ts). */
+function bessSystem() {
+  const bess = products.lithiumvalley;
+  const max = bess.specs.find((item) => item.key === "maxCapacity")?.value;
+  const maxKwh = max && typeof max === "object" && "unit" in max ? max.value : bess.capacity.value * bess.maxParallel;
+  return { blockKwh: bess.capacity.value, maxBlocks: bess.maxParallel, maxKwh };
+}
+
+/** Battery choices and the preselected one: ≈ 5 / 16 kWh units, or BESS blocks from 150 kW. */
+function batteryOptions(page: Pick<SesPowerPage, "kw" | "defaultBatteryKwh" | "includedBatteryKwh">): { options: OutageBattery[]; defaultIndex: number; moreSystems: boolean } {
+  if (page.kw >= BESS_FROM_KW) {
+    const { blockKwh, maxBlocks, maxKwh } = bessSystem();
+    const options = Array.from({ length: maxBlocks }, (_, index) => {
+      const kwh = bessCapacityKwh(index + 1, blockKwh, maxBlocks, maxKwh);
+      return { kwh, capacityWh: kwh * 1000 };
+    });
+    const blocks = bessBlocksFor(page.kw, blockKwh, maxBlocks);
+    return { options, defaultIndex: blocks - 1, moreSystems: bessBlocksFor(page.kw, blockKwh, Infinity) > maxBlocks };
+  }
   const small = capacityWh(referenceBatteries[0]);
   const big = capacityWh(referenceBatteries[1]);
   const included = page.kw > BATTERY_INCLUDED_FROM_KW;
@@ -145,12 +189,26 @@ function outageFacts(page: Pick<SesPowerPage, "kw" | "segment" | "defaultBattery
     return { kwh: Math.round(wh / 1000), capacityWh: wh };
   });
   const wanted = included ? Math.round((includedBig * big) / 1000) : (page.defaultBatteryKwh ?? 5);
-  const defaultIndex = Math.max(0, options.findIndex((item) => item.kwh === wanted));
+  return { options, defaultIndex: Math.max(0, options.findIndex((item) => item.kwh === wanted)), moreSystems: false };
+}
+
+function outageFacts(page: Pick<SesPowerPage, "kw" | "segment" | "defaultBatteryKwh" | "includedBatteryKwh">, julyDay: number): PowerOutage {
+  const included = page.kw > BATTERY_INCLUDED_FROM_KW;
+  const { options, defaultIndex, moreSystems } = batteryOptions(page);
   const battery = options[defaultIndex];
-  const { initial, custom } = outageDefaults[page.segment ?? "home"];
+  const critical = page.kw >= CRITICAL_LOAD_FROM_KW;
+  const criticalChips = criticalShares.map((share) => Math.round(page.kw * share * 10) / 10);
+  // From 50 kW: the critical load is 25 % of the plant's power by default, no appliances.
+  const defaults = outageDefaults[page.segment ?? "home"];
+  const initial = critical ? { appliances: [], otherKw: Math.round(page.kw * DEFAULT_CRITICAL_SHARE * 10) / 10 } : defaults.initial;
+  const custom = critical ? initial : defaults.custom;
   const loadW = choiceLoadW(initial);
   return {
     included,
+    mode: critical ? "critical" : "appliances",
+    criticalChips,
+    bess: page.kw >= BESS_FROM_KW,
+    moreSystems,
     options,
     defaultIndex,
     battery,
@@ -178,7 +236,7 @@ export function batteryHours(item: PowerBattery, loadW: number): number {
   return roundHours(runtimeHours(item.capacityWh, loadW, usableShare));
 }
 
-export function powerFacts(page: Pick<SesPowerPage, "kw" | "segment" | "defaultBatteryKwh" | "includedBatteryKwh">): PowerFacts {
+export function powerFacts(page: Pick<SesPowerPage, "kw" | "segment" | "defaultBatteryKwh" | "includedBatteryKwh" | "consumption">): PowerFacts {
   const { kw } = page;
   const panels = panelsForKw(kw);
   const exactYear = stationYear(nationalYield, kw);
@@ -195,6 +253,7 @@ export function powerFacts(page: Pick<SesPowerPage, "kw" | "segment" | "defaultB
   const big = battery(referenceBatteries[1]);
   const houseLoad = loadSetPowerW(loadSetById("house"));
   const julyDay = dailyKwh(months, 6);
+  const fits = fittingConsumption(exactYear);
   const near = neighbours(sesPowerPages, kw);
   const basics = (item?: SesPowerPage) => (item ? plantBasics(item.kw, item.slug) : undefined);
   const acPowerW = appliances.find((item) => item.id === "ac")?.powerW ?? 0;
@@ -213,9 +272,12 @@ export function powerFacts(page: Pick<SesPowerPage, "kw" | "segment" | "defaultB
     best: roundMonth(Math.max(...months)),
     lowest: { index: lowestIndex, kwh: roundMonth(months[lowestIndex]) },
     december: roundMonth(months[11]),
+    june: roundMonth(months[5]),
+    ha: hectares(panelAreaM2(panels)),
+    consumption: page.consumption ?? consumptionRangeFor(fits),
     savings: maxSavings(exactYear, householdTariff.value),
     tariff: householdTariff,
-    fits: fittingConsumption(exactYear),
+    fits,
     regions,
     sunniest: regions[0],
     leastSunny: regions[regions.length - 1],

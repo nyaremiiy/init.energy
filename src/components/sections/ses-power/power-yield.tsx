@@ -13,6 +13,7 @@ import { getMessages } from "@/i18n/server";
 import { roundMonth } from "@/lib/calc/region-yield";
 import { formatNumber } from "@/lib/format";
 import { format } from "@/lib/messages";
+import { formatPower } from "@/lib/ses-power-copy";
 import type { PowerFacts } from "@/lib/ses-power-facts";
 
 const titleId = "power-yield-title";
@@ -38,7 +39,7 @@ export function PowerYield({ segment, facts, locale }: { segment: SesPowerSegmen
         <Reveal>
           <SectionHeader
             eyebrow={t.eyebrow}
-            title={format(t.title, { kw: n(facts.kw) })}
+            title={format(t.title, { kw: n(facts.kw), power: formatPower(facts.kw, locale) })}
             titleId={titleId}
             lead={format(t.lead, {
               peak1: months.monthsLocative[facts.peaks[0]],
@@ -107,7 +108,7 @@ export function PowerYield({ segment, facts, locale }: { segment: SesPowerSegmen
             </div>
 
             <table className="sr-only">
-              <caption>{format(t.tableCaption, { kw: n(facts.kw) })}</caption>
+              <caption>{format(t.tableCaption, { kw: n(facts.kw), power: formatPower(facts.kw, locale) })}</caption>
               <thead>
                 <tr>
                   <th scope="col">{t.tableMonth}</th>
