@@ -21,7 +21,7 @@ import { localizePath, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/server";
 import { formatNumber } from "@/lib/format";
 import { format } from "@/lib/messages";
-import { powerDescription, powerFaq, powerHeroLead, powerTitle } from "@/lib/ses-power-copy";
+import { formatPower, powerDescription, powerFaq, powerHeroLead, powerTitle } from "@/lib/ses-power-copy";
 import { powerFacts } from "@/lib/ses-power-facts";
 import { absoluteUrl, buildMetadata } from "@/lib/seo/metadata";
 import { servicePageSchema, serviceSchema } from "@/lib/seo/schema";
@@ -45,6 +45,7 @@ export function SesPowerPage({ page, locale }: { page: SesPowerPageData; locale:
   const t = getMessages().sesPower;
   const facts = powerFacts(page);
   const kw = formatNumber(page.kw, locale);
+  const power = formatPower(page.kw, locale);
   const url = absoluteUrl(localizePath(sesPowerPath(page), locale));
   const title = powerTitle(page, locale);
   const hero = sesPowerHero(page);
@@ -56,17 +57,17 @@ export function SesPowerPage({ page, locale }: { page: SesPowerPageData; locale:
           name: title,
           description: powerDescription(page, facts, locale),
           url,
-          serviceType: format(t.meta.serviceType, { kw }),
+          serviceType: format(t.meta.serviceType, { kw, power }),
         })}
       />
-      <JsonLd data={servicePageSchema(locale, { name: format(t.meta.pageName, { kw }), url, dateModified: page.updatedAt })} />
+      <JsonLd data={servicePageSchema(locale, { name: format(t.meta.pageName, { kw, power }), url, dateModified: page.updatedAt })} />
       <main className="pb-section-sm lg:pb-section">
         {/* The region chosen in the calculator is shared with «Відключення». */}
         <PowerRegionProvider>
         <PageHero
           spaciousMobile
-          eyebrow={format(t.hero.eyebrow, { kw })}
-          title={format(t.hero.title, { kw })}
+          eyebrow={format(t.hero.eyebrow, { kw, power })}
+          title={format(t.hero.title, { kw, power })}
           lead={powerHeroLead(page, facts, locale)}
           primaryCta={{ label: t.hero.primary, href: `#${anchors.contacts}` }}
           secondaryCta={{ label: t.hero.secondary, href: `#${anchors.calculator}` }}
@@ -74,7 +75,7 @@ export function SesPowerPage({ page, locale }: { page: SesPowerPageData; locale:
           breadcrumbs={[
             { label: t.crumbs.home, href: localizePath(routes.home, locale) },
             { label: t.crumbs.ses, href: localizePath(routes.services.turnkeySes, locale) },
-            { label: format(t.crumbs.current, { kw }) },
+            { label: format(t.crumbs.current, { kw, power }) },
           ]}
         />
         <PowerFigures page={page} facts={facts} locale={locale} />
@@ -82,12 +83,12 @@ export function SesPowerPage({ page, locale }: { page: SesPowerPageData; locale:
         <PowerYield segment={page.segment} facts={facts} locale={locale} />
         <PowerCalculatorSection page={page} facts={facts} locale={locale} />
         <PowerRegions facts={facts} locale={locale} />
-        <PowerTurnkey kw={page.kw} includedBatteryKwh={facts.outage.included ? facts.outage.battery.kwh : undefined} locale={locale} />
+        <PowerTurnkey kw={page.kw} segment={page.segment} includedBatteryKwh={facts.outage.included ? facts.outage.battery.kwh : undefined} bess={facts.outage.bess} locale={locale} />
         <PowerTypes segment={page.segment} facts={facts} locale={locale} />
         <PowerOutage segment={page.segment} facts={facts} locale={locale} />
         <FaqSection
           questions={powerFaq(page, facts, locale)}
-          title={format(t.faq.title, { kw })}
+          title={format(t.faq.title, { kw, power })}
           lead={t.faq.lead}
           filter={false}
           links={{
@@ -99,7 +100,7 @@ export function SesPowerPage({ page, locale }: { page: SesPowerPageData; locale:
             ],
           }}
         />
-        <LeadSection defaultObjectType={page.segment === "business" ? "business" : "house"} commentPlaceholder={format(t.lead.comment, { kw })} />
+        <LeadSection defaultObjectType={page.segment === "business" ? "business" : "house"} commentPlaceholder={format(t.lead.comment, { kw, power })} />
         <PowerOthers kw={page.kw} locale={locale} />
         <RegionLinks variant="all" kind="solar" />
         </PowerRegionProvider>

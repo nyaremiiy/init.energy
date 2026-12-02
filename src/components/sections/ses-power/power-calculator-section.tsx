@@ -9,6 +9,7 @@ import { localizePath, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/server";
 import { formatDate, formatNumber } from "@/lib/format";
 import { format } from "@/lib/messages";
+import { formatPower } from "@/lib/ses-power-copy";
 import type { PowerFacts } from "@/lib/ses-power-facts";
 
 import { PowerCalculator } from "./power-calculator";
@@ -37,13 +38,13 @@ export function PowerCalculatorSection({ page, facts, locale }: { page: SesPower
     <Panel as="section" variant="sky" id={anchors.calculator} aria-labelledby={titleId} className="scroll-mt-28 pt-section-sm lg:pt-section">
       <Container inPanel className="flex flex-col gap-section-head-sm py-panel-y-sm lg:gap-section-head lg:py-panel-y">
         <Reveal>
-          <SectionHeader eyebrow={t.eyebrow} title={format(t.title[page.segment], { kw })} titleId={titleId} lead={t.lead} />
+          <SectionHeader eyebrow={t.eyebrow} title={format(t.title[page.segment], { kw, power: formatPower(page.kw, locale) })} titleId={titleId} lead={t.lead} />
         </Reveal>
         <Reveal>
           <PowerCalculator
             kw={page.kw}
             segment={page.segment}
-            consumption={page.consumption}
+            consumption={facts.consumption}
             defaultRegionId={page.defaultRegionId}
             tariff={business ? 0 : facts.tariff.value}
             solarPlans={solarPlans}
@@ -58,7 +59,7 @@ export function PowerCalculatorSection({ page, facts, locale }: { page: SesPower
               currency: messages.sesPower.figures.currency,
               hours: messages.sesPower.outage.hours,
               months: messages.regionPage.monthsShort,
-              units: { kWh: messages.units.kWh, kW: messages.units.kW },
+              units: { kWh: messages.units.kWh, MWh: messages.units.MWh, kW: messages.units.kW, MW: messages.units.MW },
               kwUnitLabel: messages.units.kW,
             }}
           />

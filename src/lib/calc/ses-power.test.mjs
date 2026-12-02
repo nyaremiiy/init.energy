@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { average, roundMonth, roundYear, stationMonths, stationYear } from "./region-yield.ts";
-import { batteryChoices, chargePercent, dailyKwh, fittingConsumption, includedBatteryKwhFor, plantDayKwh, fixedPlantEstimate, maxSavings, neighbours, panelAreaM2, panelsForKw, panelsKwRange, roundDaily, seasonRatio, suggestPlantKw } from "./ses-power.ts";
+import { batteryChoices, bessBlocksFor, bessCapacityKwh, chargePercent, consumptionRangeFor, dailyKwh, energyUnit, fitsStep, fittingConsumption, hectares, niceStep, powerUnit, includedBatteryKwhFor, plantDayKwh, fixedPlantEstimate, maxSavings, neighbours, panelAreaM2, panelsForKw, panelsKwRange, roundDaily, seasonRatio, suggestPlantKw } from "./ses-power.ts";
 
 // Mirrors content/insolation.ts.
 const share = [0.0339, 0.0416, 0.0709, 0.0986, 0.1279, 0.1443, 0.1433, 0.1279, 0.0863, 0.0591, 0.0365, 0.0297];
@@ -104,14 +104,23 @@ test("every power page: the calculator starts at its own «fits» lower bound an
   const { sesPowerPages } = await import("../../content/ses-power.ts");
   const national = average(yields);
   for (const page of sesPowerPages) {
-    const { low } = fittingConsumption(stationYear(national, page.kw));
-    assert.equal(page.consumption.default, low, `${page.kw} kW`);
-    assert.ok(page.consumption.min <= low && low <= page.consumption.max, `${page.kw} kW slider`);
+    const fits = fittingConsumption(stationYear(national, page.kw));
+    const { low } = fits;
+    // Up to 40 kW the page's own range; from 50 kW `consumptionRangeFor` (owner, 2026-12-02).
+    assert.equal(page.consumption === undefined, page.kw >= 50, `${page.kw} kW: own range only up to 40 kW`);
+    const consumption = page.consumption ?? consumptionRangeFor(fits);
+    assert.equal(consumption.default, low, `${page.kw} kW`);
+    assert.ok(consumption.min <= low && low <= consumption.max, `${page.kw} kW slider`);
+    assert.equal((low - consumption.min) % consumption.step, 0, `${page.kw} kW slider reaches the default`);
     assert.equal(page.faq.length, 3, `${page.kw} kW: three own questions`);
     assert.equal(page.audience.uk.length, 3);
     assert.equal(page.audience.en.length, 3);
     // Up to 10 kW an optional battery (≈ 5 for 5–7 kW, ≈ 16 for 8–10), above it one in the kit (≈ 16 per 10 kW).
-    if (page.kw > 10) {
+    if (page.kw >= 150) {
+      // An industrial BESS, sized by `bessBlocksFor` — no ≈ 16 kWh batteries.
+      assert.equal(page.includedBatteryKwh, undefined, `${page.kw} kW BESS`);
+      assert.equal(page.defaultBatteryKwh, undefined);
+    } else if (page.kw > 10) {
       assert.equal(page.includedBatteryKwh, includedBatteryKwhFor(page.kw), `${page.kw} kW included`);
       assert.equal(page.defaultBatteryKwh, undefined);
     } else {
@@ -121,7 +130,9 @@ test("every power page: the calculator starts at its own «fits» lower bound an
   }
 });
 
-test("battery included above 10 kW: ≈ 16 kWh for every 10 kW (20 → 32, 30 → 48, 40 → 64)", () => {
+test("battery included above 10 kW: ≈ 16 kWh for every 10 kW (20 → 32, 30 → 48, 40 → 64, 50 → 80, 100 → 160)", () => {
+  assert.equal(includedBatteryKwhFor(50), 80);
+  assert.equal(includedBatteryKwhFor(100), 160);
   assert.equal(includedBatteryKwhFor(20), 32);
   assert.equal(includedBatteryKwhFor(30), 48);
   assert.equal(includedBatteryKwhFor(40), 64);
@@ -144,4 +155,69 @@ test("a day of sun vs the battery: 10 kW July ≈ 54 kWh fills 16 kWh, December 
   assert.equal(chargePercent(10, 0), 0);
   // 40 kW with ≈ 64 kWh (4 × 16.07): July fills it, December ≈ 70 %.
   assert.equal(chargePercent(plantDayKwh(40, national, share, 11), 4 * 16.07), 70);
+});
+
+test("large plants: the brief's table — panels, area, year, month (national average)", () => {
+  const national = average(yields);
+  const rows = [
+    [50, 88, 229, 58900, 4900],
+    [100, 176, 458, 117700, 9810],
+    [150, 264, 686, 176600, 14710],
+    [200, 351, 913, 235400, 19620],
+    [300, 527, 1370, 353100, 29430],
+    [400, 702, 1825, 470800, 39240],
+    [500, 878, 2283, 588600, 49050],
+    [600, 1053, 2738, 706300, 58860],
+    [700, 1229, 3195, 824000, 68670],
+    [800, 1404, 3650, 941700, 78470],
+    [900, 1579, 4105, 1059400, 88280],
+    [1000, 1755, 4563, 1177100, 98090],
+    [2000, 3509, 9123, 2354200, 196190],
+    [3000, 5264, 13686, 3531300, 294280],
+  ];
+  for (const [kw, panels, area, year, month] of rows) {
+    const exact = stationYear(national, kw);
+    assert.equal(panelsForKw(kw), panels, `${kw} kW panels`);
+    assert.equal(panelAreaM2(panels), area, `${kw} kW area`);
+    assert.equal(roundYear(exact), year, `${kw} kW year`);
+    assert.equal(roundMonth(exact / 12), month, `${kw} kW month`);
+  }
+});
+
+test("formats: MWh from 100 000 kWh, MW from 1 000 kW, hectares with one decimal", () => {
+  assert.deepEqual(energyUnit(58900), { value: 58900, unit: "kWh" });
+  assert.deepEqual(energyUnit(117700), { value: 118, unit: "MWh" });
+  assert.deepEqual(energyUnit(1177100), { value: 1177, unit: "MWh" });
+  assert.deepEqual(powerUnit(900), { value: 900, unit: "kW" });
+  assert.deepEqual(powerUnit(3000), { value: 3, unit: "MW" });
+  assert.equal(hectares(9123), 0.9);
+  assert.equal(hectares(13686), 1.4);
+});
+
+test("round steps and «fits»: 50 up to 5 000 kWh a month, ≈ 2 % of the month above", () => {
+  assert.equal(niceStep(196), 200);
+  assert.equal(niceStep(1962), 2000);
+  assert.equal(niceStep(5886), 5000);
+  assert.equal(fitsStep(3920), 50);
+  assert.equal(fitsStep(4910), 50);
+  assert.equal(fitsStep(9810), 200);
+  assert.equal(fitsStep(98090), 2000);
+  const national = average(yields);
+  assert.deepEqual(fittingConsumption(stationYear(national, 40)), { low: 3900, high: 3950 });
+  assert.deepEqual(fittingConsumption(stationYear(national, 1000)), { low: 98000, high: 100000 });
+});
+
+test("consumptionRangeFor: ≈ half of «fits» low to ≈ twice high, in its step, starting at low", () => {
+  assert.deepEqual(consumptionRangeFor({ low: 9800, high: 10000 }), { min: 4800, max: 20000, step: 200, default: 9800 });
+  assert.deepEqual(consumptionRangeFor({ low: 4900, high: 4950 }), { min: 2450, max: 9900, step: 50, default: 4900 });
+  const range = consumptionRangeFor({ low: 290000, high: 295000 });
+  assert.equal(range.default, 290000);
+  assert.equal((range.default - range.min) % range.step, 0);
+  assert.ok(range.max >= 590000);
+});
+
+test("BESS blocks of 208 kWh, at most 5 (1 044 kWh): 150, 200 → 2; 300 → 3; 400, 500 → 4; 600+ → 5", () => {
+  const blocks = (kw) => bessBlocksFor(kw, 208, 5);
+  assert.deepEqual([150, 200, 300, 400, 500, 600, 700, 3000].map(blocks), [2, 2, 3, 4, 4, 5, 5, 5]);
+  assert.deepEqual([1, 2, 3, 4, 5].map((n) => bessCapacityKwh(n, 208, 5, 1044)), [208, 416, 624, 832, 1044]);
 });

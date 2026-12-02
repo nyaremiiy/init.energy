@@ -53,6 +53,15 @@ type SetId = "basic" | "fridge" | "house";
 
 export type OutagePlannerProps = {
   kw: number;
+  /** «50 кВт» / «1 МВт» for the charge note. */
+  powerText: string;
+  /**
+   * «appliances» — quick sets and appliance tiles (up to 40 kW); «critical» — the
+   * critical load, kW, with chips of 10 / 25 / 50 % of the plant (from 50 kW).
+   */
+  mode: "appliances" | "critical";
+  /** Critical load chips, kW, and their share of the plant, %. */
+  criticalChips: { kw: number; percent: number }[];
   nationalYield: number;
   appliances: { id: string; name: string; powerW: number }[];
   sets: { id: SetId; label: string; appliances: string[] }[];
@@ -74,10 +83,12 @@ export type OutagePlannerProps = {
     batteryNote: string;
     batteryOption: string;
     batteryNone: string;
+    critical: { title: string; label: string; hint: string; chips: string; chip: string };
     results: {
       label: string;
       load: string;
       loadNote: string;
+      loadNoteCritical: string;
       night: string;
       nightNote: string;
       nightNone: string;
@@ -137,7 +148,22 @@ function ResultCard({ index, icon: Icon, label, value, unit, note }: { index: nu
  * fills the battery. The region chosen in the calculator above replaces the
  * national average. Same runtimeHours and 90 % usable share as the backup hub.
  */
-export function PowerOutagePlanner({ kw, nationalYield, appliances, sets, initial, custom, batteries, defaultBattery, usableShare, labels }: OutagePlannerProps) {
+export function PowerOutagePlanner({
+  kw,
+  powerText,
+  mode,
+  criticalChips,
+  nationalYield,
+  appliances,
+  sets,
+  initial,
+  custom,
+  batteries,
+  defaultBattery,
+  usableShare,
+  labels,
+}: OutagePlannerProps) {
+  const critical = mode === "critical";
   const locale = useLocale();
   const n = (value: number) => formatNumber(value, locale);
   const fromChoice = (choice: OutageChoice) => (choice.set ? (sets.find((set) => set.id === choice.set)?.appliances ?? []) : choice.appliances);
@@ -147,7 +173,10 @@ export function PowerOutagePlanner({ kw, nationalYield, appliances, sets, initia
   const { regionId } = usePowerRegion();
 
   const sorted = order.map((id) => appliances.find((item) => item.id === id)).filter((item) => item !== undefined);
-  const loadW = appliances.filter((item) => selected.includes(item.id)).reduce((sum, item) => sum + item.powerW, 0) + otherKw * 1000;
+  const appliancesW = critical ? 0 : appliances.filter((item) => selected.includes(item.id)).reduce((sum, item) => sum + item.powerW, 0);
+  const loadW = appliancesW + otherKw * 1000;
+  // The «other equipment» field: up to 100 kW for homes, up to the plant's power for the critical load.
+  const otherMax = critical ? kw : 100;
   const sameSet = (ids: string[]) => otherKw === 0 && ids.length === selected.length && ids.every((id) => selected.includes(id));
   const activeSet = sets.find((set) => sameSet(set.appliances))?.id;
   const battery = batteries[batteryIndex] ?? batteries[0];
@@ -166,6 +195,34 @@ export function PowerOutagePlanner({ kw, nationalYield, appliances, sets, initia
 
   return (
     <div className="flex flex-col gap-8 rounded-card border border-line-dark bg-fill-dark p-card-sm lg:p-card">
+      {critical ? (
+        <Step title={labels.critical.title}>
+          <div role="group" aria-label={labels.critical.chips} className="flex flex-wrap gap-2">
+            {criticalChips.map((chip) => (
+              <button
+                key={chip.percent}
+                type="button"
+                aria-pressed={otherKw === chip.kw}
+                onClick={() => setOtherKw(chip.kw)}
+                className={`cursor-pointer ${chipClasses({ selected: otherKw === chip.kw, tone: "dark" })}`}
+              >
+                {format(labels.critical.chip, { percent: n(chip.percent) })}
+              </button>
+            ))}
+          </div>
+          <Field label={labels.critical.label} hint={labels.critical.hint} tone="dark">
+            <NumberInput
+              name="criticalKw"
+              min={0}
+              max={otherMax}
+              step={1}
+              unit={labels.unitKw}
+              value={otherKw}
+              onChange={(event) => setOtherKw(Math.min(otherMax, Math.max(0, Number(event.target.value) || 0)))}
+            />
+          </Field>
+        </Step>
+      ) : (
       <Step title={labels.loadsTitle}>
         <div role="group" aria-label={labels.setsLabel} className="flex flex-wrap gap-2">
           {sets.map((set) => (
@@ -220,14 +277,15 @@ export function PowerOutagePlanner({ kw, nationalYield, appliances, sets, initia
           <NumberInput
             name="otherKw"
             min={0}
-            max={100}
+            max={otherMax}
             step={0.5}
             unit={labels.unitKw}
             value={otherKw}
-            onChange={(event) => setOtherKw(Math.min(100, Math.max(0, Number(event.target.value) || 0)))}
+            onChange={(event) => setOtherKw(Math.min(otherMax, Math.max(0, Number(event.target.value) || 0)))}
           />
         </Field>
       </Step>
+      )}
 
       <div className="border-t border-line-dark pt-8">
         <RadioPills
@@ -246,7 +304,7 @@ export function PowerOutagePlanner({ kw, nationalYield, appliances, sets, initia
 
       <div className="flex flex-col gap-4 border-t border-line-dark pt-8">
         <dl aria-label={labels.results.label} className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
-          <ResultCard index={1} icon={Zap} label={labels.results.load} value={loadKw} unit={labels.unitKw} note={labels.results.loadNote} />
+          <ResultCard index={1} icon={Zap} label={labels.results.load} value={loadKw} unit={labels.unitKw} note={critical ? labels.results.loadNoteCritical : labels.results.loadNote} />
           <ResultCard
             index={2}
             icon={Clock}
@@ -264,7 +322,7 @@ export function PowerOutagePlanner({ kw, nationalYield, appliances, sets, initia
           <ResultCard index={3} icon={Sun} label={labels.results.july} value={`≈ ${n(roundDaily(days[0]))}`} unit={labels.unitKwh} note={charge(days[0])} />
           <ResultCard index={4} icon={Snowflake} label={labels.results.december} value={`≈ ${n(roundDaily(days[1]))}`} unit={labels.unitKwh} note={charge(days[1])} />
         </dl>
-        <p className="text-caption text-muted-dark">{format(labels.chargeNote, { kw: n(kw), where })}</p>
+        <p className="text-caption text-muted-dark">{format(labels.chargeNote, { power: powerText, where })}</p>
       </div>
 
       <ResultSummary

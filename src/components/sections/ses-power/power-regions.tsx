@@ -44,14 +44,14 @@ export function PowerRegions({ facts, locale }: { facts: PowerFacts; locale: Loc
     <section id={anchors.powerRegions} aria-labelledby={titleId} className="scroll-mt-28 pt-section-sm lg:pt-section">
       <Container className="flex flex-col gap-section-head-sm lg:gap-section-head">
         <Reveal>
-          <SectionHeader eyebrow={t.eyebrow} title={format(t.title, { kw: values.kw })} titleId={titleId} lead={format(t.lead, values)} />
+          <SectionHeader eyebrow={t.eyebrow} title={format(t.title, values)} titleId={titleId} lead={format(t.lead, values)} />
         </Reveal>
 
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
           <Reveal className="lg:col-span-8">
             <InView>
               <table className="w-full text-small">
-                <caption className="pb-4 text-left text-small text-muted">{format(t.caption, { kw: values.kw })}</caption>
+                <caption className="pb-4 text-left text-small text-muted">{format(t.caption, values)}</caption>
                 <thead>
                   <tr className="border-b border-line text-left text-caption text-muted">
                     <th scope="col" className="py-3 pr-3 font-medium">{t.region}</th>
@@ -91,7 +91,7 @@ export function PowerRegions({ facts, locale }: { facts: PowerFacts; locale: Loc
               <Heading as="h3" size="h3" weight="semibold" className="text-ink">
                 {t.cardTitle}
               </Heading>
-              <p className="text-body text-muted">{format(t.cardText, { kw: values.kw })}</p>
+              <p className="text-body text-muted">{format(t.cardText, values)}</p>
               <ArrowLink href={`#${anchors.calculator}`}>{t.cardLink}</ArrowLink>
             </div>
           </Reveal>
