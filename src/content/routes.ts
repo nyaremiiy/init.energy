@@ -1,5 +1,7 @@
 import { localizePath, type Locale } from "@/i18n/config";
 
+import { blogRoot } from "./blog-index";
+
 // Single source of URL slugs. Build paths with `toPath`, never hardcode them in JSX.
 // Page structure mirrors https://init.energy (see docs/ai/CONTEXT.md).
 export const slugs = {
@@ -115,6 +117,8 @@ export const routes = {
   projects: toPath(slugs.projects),
   privacy: toPath(slugs.privacy),
   cookies: toPath(slugs.cookies),
+  /** Blog: /blog/ and /blog/{slug}/ (articles — src/content/blog/*.md). */
+  blog: blogRoot,
   terms: toPath(slugs.terms),
   /** Rewrite target for planned pages (src/proxy.ts); not linked, never indexed. */
   inProgress: toPath("v-rozrobtsi"),

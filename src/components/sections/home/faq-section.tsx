@@ -18,6 +18,7 @@ import {
 } from "@/content/faq";
 import { anchors, sectionHref } from "@/content/routes";
 import { formatPhone } from "@/lib/format";
+import { localizePath } from "@/i18n/config";
 import { getLocale, getMessages } from "@/i18n/server";
 import { faqPageSchema } from "@/lib/seo/schema";
 
@@ -62,6 +63,11 @@ export function FaqSection({
         topic: faq.topic,
         question: faq.question[locale],
         answer: faq.answer[locale],
+        // A line under the answer to the article or page on the question (not in the JSON-LD).
+        link:
+          faq.link && (!faq.link.locales || faq.link.locales.includes(locale))
+            ? { href: localizePath(faq.link.href, locale), label: faq.link.label[locale] }
+            : undefined,
       }));
 
   return (

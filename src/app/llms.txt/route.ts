@@ -11,6 +11,8 @@ import { formatNumber, formatPhone } from "@/lib/format";
 import { regionStats } from "@/lib/region-stats";
 import { powerDescription, powerTitle } from "@/lib/ses-power-copy";
 import { powerFacts } from "@/lib/ses-power-facts";
+import { getArticles } from "@/lib/blog/articles";
+import { inlineText } from "@/lib/blog/parse";
 import { absoluteUrl } from "@/lib/seo/metadata";
 
 /** Built once at build time from the same content as the pages. */
@@ -63,6 +65,10 @@ export function GET() {
     ];
   };
 
+  // Blog: title — intro — URL (the intro is the direct answer to the title).
+  const blogLines = (locale: "uk" | "en") =>
+    getArticles(locale).map((article) => link(article.meta.title, article.path, inlineText(article.intro)));
+
   const lines = [
     "# INIT ENERGY",
     "",
@@ -99,9 +105,13 @@ export function GET() {
     "",
     ...productList.map((product) => link(product.name, product.href, productSummary(product.id, "uk"))),
     "",
+    "## Блог",
+    "",
+    ...blogLines("uk"),
+    "",
     "## Часті питання",
     "",
-    ...faqForPage("home").flatMap((faq) => [`### ${faq.question.uk}`, "", faq.answer.uk, ""]),
+    ...faqForPage("home").flatMap((faq) => [`### ${faq.question.uk}`, "", faq.answer.uk, ...(faq.link ? ["", `Детальніше: ${absoluteUrl(faq.link.href)}`] : []), ""]),
     "## English",
     "",
     link(en.meta.homeTitle, localizePath(routes.home, "en"), en.meta.homeDescription),
@@ -127,6 +137,7 @@ export function GET() {
     "",
     ...backupRegionLines("en"),
     "",
+    ...(getArticles("en").length ? ["### Blog", "", ...blogLines("en"), ""] : []),
   ];
 
   return new Response(lines.join("\n"), {

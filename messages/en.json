@@ -357,7 +357,8 @@
       "powerTurnkey": "Turnkey",
       "powerTypes": "Grid-tied or hybrid",
       "powerOutage": "Outages",
-      "powerCompare": "Compare sizes"
+      "powerCompare": "Compare sizes",
+      "blog": "Blog"
     },
     "copyright": "© {year} INIT ENERGY",
     "developedBy": "Developed by",
@@ -555,6 +556,10 @@
         "footer": "We work across Ukraine. Offices {places}.",
         "and": "and",
         "mapLink": "All regions on the map"
+      },
+      "blog": {
+        "label": "Blog",
+        "description": "Articles on solar plants, backup power and batteries"
       }
     },
     "backToTop": "Back to top",
@@ -1836,6 +1841,43 @@
     },
     "lead": {
       "comment": "What has to run without power, for how many hours, town or village"
+    }
+  },
+  "blog": {
+    "metaTitle": "INIT ENERGY blog: solar, backup power and batteries",
+    "metaDescription": "Articles by INIT ENERGY engineers: how to choose an inverter and a battery, how long backup power lasts and how to size a solar plant for a home or business.",
+    "title": "Blog",
+    "lead": "Articles by INIT ENERGY engineers on solar plants, backup power and batteries — with figures from our own calculations.",
+    "sectionsLabel": "Blog sections",
+    "empty": "No articles in this section yet.",
+    "home": "Home",
+    "breadcrumbsLabel": "Breadcrumbs",
+    "authorFallback": "INIT ENERGY engineer",
+    "authorFallbackAbout": "Designs backup power systems and solar plants",
+    "authorLine": "{author}. {about}. Updated {date}.",
+    "authorLabel": "Author:",
+    "toc": "Contents",
+    "tocLabel": "Article contents",
+    "related": "Read also",
+    "leadLink": "Request a quote",
+    "published": "Published {date}",
+    "titleSuffix": " | INIT ENERGY",
+    "extras": {
+      "updated": "Updated {date}",
+      "minutes": "{minutes} min read",
+      "copySection": "Copy the link to the section “{title}”",
+      "sectionCopied": "Link copied",
+      "feedbackTitle": "Was this article helpful?",
+      "yes": "Yes",
+      "no": "No",
+      "thanks": "Thank you for your answer",
+      "shareTitle": "Share this article",
+      "share": "Share",
+      "shareTelegram": "Share on Telegram",
+      "shareViber": "Share on Viber",
+      "shareFacebook": "Share on Facebook",
+      "copyLink": "Copy link",
+      "copied": "Copied"
     }
   }
 }

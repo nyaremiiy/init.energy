@@ -15,6 +15,120 @@
 
 ---
 
+## 2026-12-04 — Відгуки й поширення статей у файл на сервері і звіт
+- **Агент:** Claude Code
+- **Гілка:** feature/blog-feedback-storage (статус: змерджено в develop)
+- **Що зроблено** (оновлений `design/blog-extras`, розділ D; блоки A–L — попередній запис):
+  - Server Action `src/app/actions/article-feedback.ts` → `storage/article-feedback.jsonl` (`ARTICLE_FEEDBACK_FILE`, файл у `.gitignore`): `{ at, type, slug, locale, value | method }`. Без IP, user-agent, cookie й імен — тому пише й без згоди на cookie (GA4-подія — як і раніше, лише зі згодою). Виклик — з «Так / Ні» і з кожного каналу «Поділитися».
+  - Перевірка на сервері (`lib/article-feedback.ts`): стаття існує в цій мові, `value` — yes / no, `method` — telegram / viber / facebook / copy / native, інше відкидається; ліміт 30 записів за хвилину на процес (у пам'яті); помилка запису не показується й не ламає сторінку. Один відгук на статтю за сесію — sessionStorage на клієнті (як і було).
+  - `npm run feedback:report` (`scripts/feedback-report.mjs`): таблиця по статтях — «Так», «Ні», % «Так», поширення по каналах, за весь час і за 30 днів; лише читає файл. Як запустити — `docs/blog.md`; також README, `storage/README.md`.
+  - Рішення в CONTEXT: лічильників на сторінках немає, база — пізніше разом із заявками.
+- **Перевірено:** 4 тести (запис без персональних даних, відкидання неіснуючої статті / значення / каналу / мови, ліміт, звіт за весь час і з дати), `npm test` (84), lint, build. Production без згоди на cookie: «Так» і «Копіювати посилання» → 2 рядки у файлі, `dataLayer` порожній, `npm run feedback:report` показав 1 / 0 / 100 % / copy 1. Тестові рядки видалено. LCP статті на 360 px — 1,47–1,68 с, CLS 0, запити лише до власного домену.
+- **Файли:** src/app/actions/article-feedback.ts, src/lib/article-feedback.ts (+ тест), scripts/feedback-report.mjs, src/components/blog/{article-feedback,article-share}.tsx, package.json, .gitignore, storage/README.md, README.md, docs/blog.md, docs/ai/{CONTEXT,CHANGELOG}.md
+
+## 2026-12-04 — Стаття блогу: рядок мети з іконками, посилання на розділ, «Корисна?», «Поділитися»
+- **Агент:** Claude Code
+- **Гілка:** feature/blog-extras (статус: змерджено в develop)
+- **Що зроблено** (за `design/blog-extras`, блоки A–L):
+  - **A / L:** `ArticleMeta` — `User` автор · `CalendarDays` «Оновлено {дата}» (`<time>`) · `Clock` «N хв читання», `flex-wrap`; на `/blog/` під кожною статтею — дата й хвилини. Ключ `blog.byline` прибрано.
+  - **B:** кнопка 36 px з `Link` біля кожного H2 статті, крім «Коротко» (розділи, «Підберемо…», FAQ → `#faq`, «Читайте також»): копіює `URL#якір`, ставить якір в адресу, 2 с `Check` і підказка «Посилання скопійовано» праворуч над кнопкою. H2 лишається в серверному HTML, кнопка — поруч (не всередині заголовка, щоб не змінювати його назву для скрінрідера).
+  - **C:** після FAQ — «Стаття була корисною?» (Так / Ні → `article_feedback` з аналітичною згодою, «Дякуємо за відповідь», sessionStorage) і «Поділитися статтею» (Telegram, Viber, Facebook, копіювання; на телефоні — системне меню); лінії зверху, між і знизу; далі рядок автора.
+  - Нове: `ui/circle-styles.ts`, іконки `TelegramIcon`, `ViberIcon`; таблиця подій аналітики в README (`article_feedback`, `share` і наявні).
+  - Попутно: у рядку автора було «2026 р..» — тепер одна крапка.
+- **Відхилення:** «Поділитися» на телефоні — коли є `navigator.share` **і** сенсорний екран (`pointer: coarse`): `navigator.share` є й у Safari / Edge на комп'ютері, там лишаються месенджери. Іконка `Share2` — праворуч від тексту (так `Button` ставить іконки на всьому сайті).
+- **Перевірено** (production, headless Edge): 1440 — рядок мети з іконками, 11 кнопок розділів (прозорі, з'являються при фокусі), копіювання розділу → `…#yaka-potuzhnist-potribna` і підказка, «Копіювати посилання» → canonical і «Скопійовано», «Так» → «Дякуємо за відповідь» + sessionStorage; без згоди `dataLayer` без подій, зі згодою — `article_feedback` і `share` (`method: copy`); кола вирівняні по правому краю. 360 з сенсорним екраном — кнопки розділів видно, «Поділитися» на всю ширину + коло, рядок 48 px, без горизонтального скролу. LCP статті на 360 px (CPU ×4, ~1,6 Мбіт/с) — 1,53–1,69 с, CLS 0; запити лише до власного домену. test, lint з `lint:tokens`, build.
+- **Файли:** src/components/blog/{article-meta,section-link,article-feedback,article-share,copy-text}.tsx/ts, src/components/ui/{circle-styles.ts,social-icons.tsx}, src/components/pages/{blog-article-page,blog-page}.tsx, messages/{uk,en}.json, README.md, docs/ai/{CONTEXT,CHANGELOG}.md
+
+## 2026-12-04 — Посилання у FAQ головної — лише на статті
+- **Агент:** Claude Code
+- **Гілка:** fix/faq-links-to-articles (статус: змерджено в develop)
+- **Що зроблено:** за вказівкою власника всі 12 посилань під відповідями FAQ головної ведуть на статті блогу. Три, що вели на сторінки, замінено: «Скільки виробляє сонячна станція 10 кВт?» → `/blog/soniachni-paneli-vzymku/#skilky-daie-stantsiia-vzymku-i-vlitku` («Скільки дає станція 10 кВт улітку й узимку»); «Яке резервне живлення поставити в квартирі?» → `/blog/yak-vybraty-invertor/#shcho-braty-dlia-kvartyry-a-shcho-dlia-budynku` («Що взяти для квартири: зарядну станцію чи інвертор з батареєю»); «Ви встановлюєте сонячні станції по всій Україні?» → `/blog/skilky-paneley-dlya-budynku/#yak-porakhuvaty-potuzhnist-stantsii` («Скільки дає 1 кВт панелей у різних областях»). Окремої статті про роботу по всій Україні немає — узято розділ про генерацію по областях. Усі посилання `locales: ["uk"]`: на `/en/` під відповідями посилань немає.
+- **Перевірено:** test, lint, build; production — 12 посилань `/blog/…`, усі 200, три якорі існують; `/en/` — 0; у `llms.txt` усі «Детальніше» — статті.
+- **Файли:** src/content/faq.ts, docs/ai/{CONTEXT,CHANGELOG}.md
+
+## 2026-12-04 — Статті блогу без фото
+- **Агент:** Claude Code
+- **Гілка:** content/blog-no-photos (статус: змерджено в develop)
+- **Що зроблено:** рішення власника — статті завжди без фото, крім тих, де він прямо дасть фото. Шаблон статті без `cover` більше не показує блок обкладинки й заглушку 21:9 (`MediaPlaceholder` прибрано зі статті); з `yak-vybraty-invertor.md` і `yak-rozrakhuvaty-yemnist-akumulyatora.md` видалено `cover`, `coverAlt`, `coverCaption` (текст без змін). Поле `cover` лишилось у форматі — для фото, які дасть власник. BlogPosting JSON-LD без `image`, LCP статей — текст.
+- **Перевірено:** test, lint, build; у HTML статей немає `<figure>` і заглушки.
+- **Файли:** src/components/pages/blog-article-page.tsx, src/content/blog/{yak-vybraty-invertor,yak-rozrakhuvaty-yemnist-akumulyatora}.md, docs/blog.md, docs/ai/{CONTEXT,CHANGELOG}.md
+
+## 2026-12-04 — Посилання між новими статтями в dev
+- **Агент:** Claude Code
+- **Гілка:** fix/blog-dev-links (статус: змерджено в develop)
+- **Що зроблено:** на `localhost:3000` (dev запущений до появи 9 нових статей) сторінки блогу падали з `BlogError … посилання «/blog/na-skilky-vystachyt-zaryadnoyi-stanciyi/»: такої сторінки на сайті немає`: перевірка посилань брала список статей з `BLOG_INDEX`, а `next dev` рахує його лише під час запуску. Тепер `lib/blog/articles.ts` вважає відомими й статті, файли яких є в папці (на production — той самий список). Помилка також минула, коли dev-сервер перекомпілював proxy (до цього він віддавав 404 зі старого коду).
+- **Перевірено:** на dev-сервері власника — 11 статей і `/blog/` 200 без перезапуску; test, lint, build.
+- **Файли:** src/lib/blog/articles.ts, docs/blog.md, docs/ai/{CONTEXT,CHANGELOG}.md
+
+## 2026-12-04 — 11 статей блогу, числа СЕС у статтях і посилання з FAQ головної
+- **Агент:** Claude Code
+- **Гілка:** feature/blog-faq-links (статус: змерджено в develop)
+- **Що зроблено** (за `design/blog-faq`):
+  - **Статті:** 9 нових файлів власника в `src/content/blog/` і оновлені `yak-vybraty-invertor.md`, `yak-rozrakhuvaty-yemnist-akumulyatora.md` — текст без змін. У новій версії статті про акумулятор не було `cover` — три рядки обкладинки SVIT PLUS 5000 з попередньої задачі повернуто в шапку. СЕС: skilky-koshtuye-ses, skilky-paneley-dlya-budynku, ses-pid-chas-vidkliuchennia, za-skilky-okupayetsya-ses, soniachni-paneli-vzymku, zelenyi-taryf-2026, kredyt-na-soniachni-paneli; резерв: generator-chy-zaryadna-stanciya, na-skilky-vystachyt-zaryadnoyi-stanciyi, yak-vybraty-invertor, yak-rozrakhuvaty-yemnist-akumulyatora. Усі `related` тепер існують.
+  - **`{ses.<кВт>.<поле>}`** (`lib/blog/placeholders.ts` + тест: `{ses.5.panels}` = 9, `{ses.10.panels}` = 18, `{ses.5.year}` = «5 900»): 12 полів з `powerFacts` сторінки потужності; неіснуюча потужність / поле — помилка `файл:рядок`.
+  - **Title:** ≤ 60 у парсері (було 70); у вкладці — `title | INIT ENERGY`, якщо разом ≤ 60, інакше без бренду (`messages.blog.titleSuffix`).
+  - **FAQ головної:** поле `link` у `faq.ts`, 12 посилань під відповідями (`ArrowLink` під текстом у розгорнутому пункті; у закритому — поза Tab-порядком), на `/en/` — 3 (`/en/cec/10-kvt/`, `/en/rezervne-zhyvlennya/`, `/en/cec/#ses-regions`) з англійськими підписами; `apartment-backup` має посилання й у каталозі продуктів. FAQPage JSON-LD — без посилань, `llms.txt` — «Детальніше: URL» після відповіді.
+- **Перевірено:** `npm test` (80), lint з `lint:tokens`, build. Production: 11 статей — 200, один H1, title 47–59, description 142–156, Organization + BlogPosting + BreadcrumbList + FAQPage, у `<main>` немає `{…}`; 25 внутрішніх адрес зі статей — 200, крім `/polityka-konfidentsiinosti/` (посилання форми заявки, сторінка ще запланована — так було й раніше); головна — 12 посилань у FAQ, `/en/` — 3; числа у статтях = `/cec/5-kvt/`, `/cec/10-kvt/`, `/cec/20-kvt/` (5 900 / 9 панелей / 23 м², 11 800 / 18 / ≈ 1 700 / ≈ 350, 23 500 / 36); 360 px — 6 статей з таблицями й головна без горизонтального скролу, рядок посилання у FAQ у межах екрана.
+- **TODO(content) для власника:**
+  - автор статей (ім'я, посада) — `content/authors.ts`, зараз «Інженер INIT ENERGY» (E-E-A-T);
+  - звірити з інженерами: інвертор 1–3 кВт для квартири; пускові струми «у кілька разів»; AGM — «орієнтовно половина» ємності; панелі служать «понад 20 років»;
+  - ціни ринку («Скільки коштує», «Окупність»), умови «зеленого тарифу» й кредиту — з джерел, перевірено 04.12.2026; переглядати раз на квартал або при змінах НКРЕКП / програми;
+  - обкладинок у 9 статтях немає (заглушка 21:9): є лише в `yak-vybraty-invertor` і `yak-rozrakhuvaty-yemnist-akumulyatora`.
+- **Файли:** src/content/blog/*.md (11), src/content/faq.ts, src/lib/blog/{parse,articles,title,placeholders}.ts (+ тести), src/components/faq/FaqAccordion.tsx, src/components/sections/home/faq-section.tsx, src/app/llms.txt/route.ts, messages/{uk,en}.json, docs/blog.md, docs/ai/{CONTEXT,CHANGELOG}.md
+
+## 2026-12-04 — Обкладинка статті про акумулятор
+- **Агент:** Claude Code
+- **Гілка:** content/blog-battery-cover (статус: змерджено в develop)
+- **Що зроблено:** на прохання власника («фотку якусь додай») у шапку `yak-rozrakhuvaty-yemnist-akumulyatora.md` додано `cover` — наявне фото батареї SVIT PLUS 5000 (`/images/products/svit-plus-5000.avif`, 1448 × 1086; у кадрі 21:9 батарея видна повністю), `coverAlt` і `coverCaption` («48 В і 100 Аг — це 5,12 кВт·год, з них корисних близько 4,6 кВт·год»: 5,12 × 0,9). Текст статті не змінювався. Обрано, бо стаття сама наводить SVIT PLUS 5000 як приклад «48 В × 100 Аг».
+- **Нотатки:** оригінал 1448 px — на екранах ширших за ~1450 px фото трохи розтягується; власне фото ≥ 2000 px можна поставити тим самим полем `cover`.
+- **Перевірено:** dev і build, 1440 — обкладинка з alt і підписом.
+- **Файли:** src/content/blog/yak-rozrakhuvaty-yemnist-akumulyatora.md, docs/ai/CHANGELOG.md
+
+## 2026-12-04 — Нова стаття блогу відкривається в dev без перезапуску
+- **Агент:** Claude Code
+- **Гілка:** fix/blog-dev-new-articles (статус: змерджено в develop)
+- **Що зроблено:** власник відкрив нову статтю на `localhost:3000` і отримав 404: `next dev` рахує `BLOG_INDEX` у `next.config.ts` один раз під час запуску, тож proxy не знав статтю, додану після старту. Тепер у dev (`NODE_ENV=development`) proxy пропускає `/blog/` і `/blog/{slug}/` до маршруту, а той читає папку на кожен запит. Production без змін (список — зі збірки). Неіснуюча стаття в dev — запасний 404 Next без шапки.
+- **Перевірено:** на запущеному dev-сервері власника обидві статті й `/blog/` — 200 без перезапуску; lint, test, build.
+- **Нотатки:** шапка, sitemap і перевірка посилань на нову статтю з інших статей у dev бачать її лише після перезапуску — записано в `docs/blog.md`.
+- **Файли:** src/proxy.ts, next.config.ts, docs/blog.md, docs/ai/{CONTEXT,CHANGELOG}.md
+
+## 2026-12-04 — Оновлена стаття про акумулятор і якорі з «ь» у блозі
+- **Агент:** Claude Code
+- **Гілка:** fix/blog-battery-capacity-update (статус: змерджено в develop)
+- **Що зроблено:**
+  - Нова версія файлу власника `yak-rozrakhuvaty-yemnist-akumulyatora.md` (без змін тексту): title / H1 «Як розрахувати акумулятор для інвертора» (у вкладці — з « — блог INIT ENERGY», 58 символів), розділ «Від кВт·год до ампер-годин» без пояснення про 48 В — замість нього посилання на статтю «Як вибрати інвертор для квартири й будинку». URL не змінився.
+  - Виправлено транслітерацію якорів: м'який знак давав дефіс (`#skil-ky-…`) — тепер пропускається (`#skilky-braty-iz-zapasom`, `#skilky-hodyn-protrymaie`); тест у `parse.test.mjs`. Якорі змісту в обох статтях змінились (зовнішніх посилань на них ще немає).
+- **Перевірено:** `npm test`, lint, build; production: H1, title, посилання на першу статтю (2 — у тексті й «Читайте також»), 360 px без горизонтального скролу, `llms.txt` з новою назвою.
+- **Файли:** src/content/blog/yak-rozrakhuvaty-yemnist-akumulyatora.md, src/lib/blog/{parse.ts,parse.test.mjs}, docs/ai/CHANGELOG.md
+
+## 2026-12-04 — Стаття блогу «Як розрахувати ємність акумулятора для інвертора»
+- **Агент:** Claude Code
+- **Гілка:** feature/blog-battery-capacity (статус: змерджено в develop)
+- **Що зроблено:** файл власника `src/content/blog/yak-rozrakhuvaty-yemnist-akumulyatora.md` додано без змін тексту — перша стаття, що пройшла шлях «лише файл». Сторінка `/blog/yak-rozrakhuvaty-yemnist-akumulyatora/` (розділ «Резервне живлення»), пункт у `/blog/`, sitemap, `llms.txt`; статті тепер взаємно в «Читайте також» (через `related`).
+- **Числа звірено з даними:** 0,8 / 2,8 / 4,7 кВт·год (60 Вт × 12 год, 318 Вт × 8, 1 068 Вт × 4 ÷ 0,9), SVIT 600 тримає котел ≈ 13 год (865 Вт·год × 0,9 ÷ 60), ≈ 93 Аг при 51,2 В і ≈ 400 Аг при 12 В, 12 В 100 Аг: LiFePO₄ 6,9 / 3,6 год, свинцево-кислотний 3,6 / 1,9 год, 16 × SVIT PLUS 5000 = 81,9 кВт·год, будинок на ≈ 5 кВт·год — 4,3 год (`{hours.house.svitPlus5000}`). Розбіжностей немає.
+- **TODO(content):** обкладинки немає (`cover` не задано) — показується заглушка 21:9; `author: TODO`; `related` «invertor-dlya-gazovogo-kotla» і «invertor-chy-zaryadna-stanciya» ще не написані.
+- **Перевірено:** `npm test` (79), build, production: 200, один H1, title 48, description 142, JSON-LD BlogPosting / BreadcrumbList / FAQPage, 1440 і 360 без горизонтального скролу, 5 хв читання.
+- **Файли:** src/content/blog/yak-rozrakhuvaty-yemnist-akumulyatora.md, docs/ai/CHANGELOG.md
+
+## 2026-12-04 — Блог: сторінка статті з одного файлу .md
+- **Агент:** Claude Code
+- **Гілка:** feature/blog (статус: змерджено в develop)
+- **Що зроблено** (за `design/blog`):
+  - **Стаття = файл** `src/content/blog/{slug}.md` (+ необов'язковий `{slug}.en.md`). Після `build` сама з'являється сторінка `/blog/{slug}/`, пункт у `/blog/`, sitemap (`lastModified` = `updated`), JSON-LD, `llms.txt` («Блог»: назва — вступ — URL), «Читайте також». Список файлів читає `next.config.ts` (`env.BLOG_INDEX`), тому proxy, `localizedPaths` і шапка знають статті без коду. Нових залежностей немає.
+  - **Парсер** `lib/blog/parse.ts` (свій): шапка, вступ, «Коротко», розділи, FAQ, таблиці, списки, фото, жирний, посилання; усе інше й порушення правил — помилка збірки `файл:рядок: …` (12 тестів, зокрема на першу статтю). Плейсхолдери `{hours.…}` — наявна `fillHours`.
+  - **Шаблон статті** — 14 блоків structure.png, вигляд як `reference-article.html`; `/blog/` — H1, вступ, 4 фільтри-якорі, списки статей по розділах.
+  - **Шапка:** на сторінках блогу одразу темна; «Блог» у верхній смузі (перед email, з роздільником), у мобільному меню після «Регіонів» з підписом, у футері — «Розділи сайту».
+  - Перша стаття `yak-vybraty-invertor.md` — без змін тексту; `content/authors.ts` (поки порожній), `content/blog-sections.ts`, `docs/blog.md` (інструкція для власника, посилання в AGENTS.md).
+- **Відхилення:**
+  - Розділів «##» дозволено **3–8**, а не 3–6: у першій статті 8, а текст за брифом не змінюється. Правило «розділ починається з абзацу» теж не вводив — розділ «Що брати для квартири…» починається з `###`.
+  - Темна шапка — не проп `SiteChrome`: усі сторінки однієї мови ділять одну розкладку, тому `HeaderShell` вмикає її за адресою (`/blog/…`, `/en/blog/…`).
+  - «Зміст» без FAQ (за брифом; в еталоні FAQ був).
+  - Фото в тексті статті показуються 16:9 (розміри файлу невідомі, так немає зсуву верстки) — записано в `docs/blog.md`.
+  - Дублікати title і `queries` між статтями — помилка збірки (перевірка «дублів» з брифу).
+- **TODO(content):** `author: TODO` → «Інженер INIT ENERGY» — додати інженерів у `content/authors.ts`; три статті з `related` ще не написані (попередження при збірці); title статті 42 символи — з брендом не вміщається в 60, тому без бренду.
+- **Перевірено:** `npm test` (79), lint з `lint:tokens`, build. Production, headless Edge: стаття й `/blog/` — 200, один H1, title / description (152 / 148), canonical, hreflang `uk` + `x-default`, JSON-LD BlogPosting / BreadcrumbList / FAQPage / Organization і Blog / BreadcrumbList; 1440 і 360 без горизонтального скролу; `/blog/nema/`, `/en/blog/`, `/en/blog/{slug}/` → 404; верхня смуга на 1024 (24 px між групами) і 1280 вміщається без приховування email; мобільне меню — «Блог» після «Регіонів». LCP статті на 360 px (CPU ×4, ~1,6 Мбіт/с) — 1,5 с, CLS 0. З тимчасовим `.en.md` — `/en/blog/` і стаття 200, hreflang `en`, посилання `/en/svit-home/`, «Блог» на `/en/` → `/en/blog/` (файл видалено).
+- **Файли:** next.config.ts, src/content/{blog-index,blog-sections,authors,routes,navigation}.ts, src/content/blog/yak-vybraty-invertor.md, src/i18n/config.ts, src/proxy.ts, src/lib/blog/{parse,articles,title}.ts (+ тести), src/lib/{format.ts,seo/schema.ts}, src/components/blog/article-blocks.tsx, src/components/pages/{blog-page,blog-article-page}.tsx, src/app/{(uk),en}/blog/**, src/app/{sitemap.ts,llms.txt/route.ts}, src/components/layout/header/{header-shell,header-top-bar,header-data.ts,blog-nav-link,mobile-menu}.tsx, messages/{uk,en}.json, docs/blog.md, AGENTS.md, docs/ai/{CONTEXT,CHANGELOG}.md
+
 ## 2026-12-02 — Сторінки СЕС 50 кВт – 3 МВт, BESS і меню з трьома стовпчиками
 - **Агент:** Claude Code
 - **Гілка:** feature/ses-power-large (статус: змерджено в develop)

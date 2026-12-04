@@ -38,6 +38,13 @@ export function formatDate(iso: string, locale: Locale) {
     : new Intl.DateTimeFormat("uk-UA", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }).format(date);
 }
 
+/** «3 грудня 2026 р.» / "3 December 2026" — article dates. */
+export function formatLongDate(iso: string, locale: Locale) {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "uk-UA", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(`${iso}T12:00:00Z`),
+  );
+}
+
 /** «листопад 2026» / "November 2026" — for «Оновлено: …» lines. */
 export function formatMonthYear(iso: string, locale: Locale) {
   const date = new Date(`${iso}T12:00:00Z`);

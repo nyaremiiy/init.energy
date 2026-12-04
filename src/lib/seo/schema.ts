@@ -149,3 +149,46 @@ export function servicePageSchema(locale: Locale, input: { name: string; url: st
     mainEntity: { "@id": `${input.url}#service` },
   };
 }
+
+/** A blog article: the same title, description, dates and cover as the visible page. */
+export function blogPostingSchema(
+  locale: Locale,
+  input: { headline: string; description: string; url: string; datePublished: string; dateModified: string; image?: string; author: { name: string; jobTitle?: string } },
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": `${input.url}#article`,
+    headline: input.headline,
+    description: input.description,
+    inLanguage: locale,
+    url: input.url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": input.url },
+    datePublished: input.datePublished,
+    dateModified: input.dateModified,
+    ...(input.image ? { image: absoluteUrl(input.image) } : {}),
+    author: input.author.jobTitle
+      ? { "@type": "Person", name: input.author.name, jobTitle: input.author.jobTitle, worksFor: { "@id": `${siteUrl}/#organization` } }
+      : { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: input.author.name },
+    publisher: { "@id": `${siteUrl}/#organization` },
+  };
+}
+
+/** The blog page: Blog with its articles as an ItemList (newest first). */
+export function blogSchema(locale: Locale, input: { name: string; description: string; url: string; posts: { headline: string; url: string; datePublished: string }[] }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "@id": `${input.url}#blog`,
+    name: input.name,
+    description: input.description,
+    url: input.url,
+    inLanguage: locale,
+    publisher: { "@id": `${siteUrl}/#organization` },
+    blogPost: input.posts.map((post) => ({ "@type": "BlogPosting", headline: post.headline, url: post.url, datePublished: post.datePublished })),
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: input.posts.map((post, index) => ({ "@type": "ListItem", position: index + 1, url: post.url, name: post.headline })),
+    },
+  };
+}

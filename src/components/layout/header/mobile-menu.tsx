@@ -11,6 +11,7 @@ import { formatPhone } from "@/lib/format";
 import { useLocale, useMessages } from "@/i18n/client";
 
 import {
+  blogMenuLink,
   contactEmail,
   getNavItems,
   isHomePath,
@@ -202,6 +203,10 @@ export function MobileMenu({ regions }: { regions?: ReactNode }) {
                   </div>
                 </section>
               ) : null}
+
+              <div className="-mx-2">
+                <MenuLink link={blogMenuLink(locale)} onNavigate={close} tight />
+              </div>
             </nav>
 
             <div className="flex w-full max-w-2xl flex-col items-start gap-4 rounded-card bg-surface p-card-sm">

@@ -1,8 +1,26 @@
+import { readdirSync } from "node:fs";
+import path from "node:path";
+
 import type { NextConfig } from "next";
+
+/**
+ * Blog articles present in src/content/blog/ ({slug}.md, optional {slug}.en.md). Inlined as BLOG_INDEX
+ * (content/blog-index.ts), so routes, the proxy, the sitemap and the header know every article without code changes.
+ * `next dev` reads the list once, at start; src/proxy.ts lets blog URLs through in dev, so a new article still opens.
+ */
+function blogIndex(): { slug: string; en: boolean }[] {
+  const files = readdirSync(path.join(process.cwd(), "src/content/blog")).filter((file) => file.endsWith(".md"));
+  return files
+    .filter((file) => !file.endsWith(".en.md"))
+    .map((file) => file.slice(0, -".md".length))
+    .toSorted()
+    .map((slug) => ({ slug, en: files.includes(`${slug}.en.md`) }));
+}
 
 const nextConfig: NextConfig = {
   // Match init.energy URLs (/cec/, /svit-600/ ...) to preserve indexed pages.
   trailingSlash: true,
+  env: { BLOG_INDEX: JSON.stringify(blogIndex()) },
   allowedDevOrigins: ['192.168.0.24'],
   images: {
     // AVIF first: sharper than WebP at the same size.

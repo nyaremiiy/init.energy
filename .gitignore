@@ -23,6 +23,8 @@
 
 # local lead storage (contains personal data)
 /storage/leads.jsonl
+# blog article feedback and shares (no personal data, but server state)
+/storage/article-feedback.jsonl
 
 # local visual checks (screenshots for the design-token refactor)
 /.tmp/

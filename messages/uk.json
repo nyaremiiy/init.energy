@@ -357,7 +357,8 @@
       "powerTurnkey": "Під ключ",
       "powerTypes": "Мережева чи гібридна",
       "powerOutage": "Відключення",
-      "powerCompare": "Порівняння потужностей"
+      "powerCompare": "Порівняння потужностей",
+      "blog": "Блог"
     },
     "copyright": "© {year} INIT ENERGY",
     "developedBy": "Розроблено",
@@ -555,6 +556,10 @@
         "footer": "Працюємо по всій Україні. Офіси {places}.",
         "and": "й",
         "mapLink": "Усі області на карті"
+      },
+      "blog": {
+        "label": "Блог",
+        "description": "Статті про СЕС, резервне живлення й накопичувачі"
       }
     },
     "backToTop": "Нагору",
@@ -1837,6 +1842,43 @@
     },
     "lead": {
       "comment": "Що має працювати без світла, скільки годин, місто чи село"
+    }
+  },
+  "blog": {
+    "metaTitle": "Блог INIT ENERGY: СЕС, резервне живлення й накопичувачі",
+    "metaDescription": "Статті інженерів INIT ENERGY: як вибрати інвертор і батарею, скільки протримає резервне живлення, як розрахувати сонячну станцію для дому й бізнесу.",
+    "title": "Блог",
+    "lead": "Статті інженерів INIT ENERGY про сонячні станції, резервне живлення й накопичувачі — з числами з наших розрахунків.",
+    "sectionsLabel": "Розділи блогу",
+    "empty": "Статей у цьому розділі поки немає.",
+    "home": "Головна",
+    "breadcrumbsLabel": "Навігаційний ланцюжок",
+    "authorFallback": "Інженер INIT ENERGY",
+    "authorFallbackAbout": "Проєктує системи резервного живлення й сонячні станції",
+    "authorLine": "{author}. {about}. Оновлено {date}.",
+    "authorLabel": "Автор:",
+    "toc": "Зміст",
+    "tocLabel": "Зміст статті",
+    "related": "Читайте також",
+    "leadLink": "Залишити заявку на розрахунок",
+    "published": "Опубліковано {date}",
+    "titleSuffix": " | INIT ENERGY",
+    "extras": {
+      "updated": "Оновлено {date}",
+      "minutes": "{minutes} хв читання",
+      "copySection": "Копіювати посилання на розділ «{title}»",
+      "sectionCopied": "Посилання скопійовано",
+      "feedbackTitle": "Стаття була корисною?",
+      "yes": "Так",
+      "no": "Ні",
+      "thanks": "Дякуємо за відповідь",
+      "shareTitle": "Поділитися статтею",
+      "share": "Поділитися",
+      "shareTelegram": "Поділитися в Telegram",
+      "shareViber": "Поділитися у Viber",
+      "shareFacebook": "Поділитися у Facebook",
+      "copyLink": "Копіювати посилання",
+      "copied": "Скопійовано"
     }
   }
 }

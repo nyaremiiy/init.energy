@@ -2,16 +2,18 @@ import { Mail } from "lucide-react";
 
 import { Container } from "@/components/layout/container";
 
-import { contactEmail } from "./header-data";
+import { BlogNavLink } from "./blog-nav-link";
+import { blogMenuLink, contactEmail } from "./header-data";
 import { LanguageSwitcher } from "./language-switcher";
 import { OfficeRotator } from "./office-rotator";
 import { RegionsMenu } from "./regions-menu";
 import { RegionsPicker } from "./regions-picker";
-import { getMessages } from "@/i18n/server";
+import { getLocale, getMessages } from "@/i18n/server";
 import { SocialLinks } from "@/components/ui/social-links";
 
 export function HeaderTopBar() {
   const t = getMessages().chrome.header.regions;
+  const blog = blogMenuLink(getLocale());
 
   return (
     // z-10 over the main bar (z-0, HeaderShell): the «Регіони» panel opens above it.
@@ -24,7 +26,11 @@ export function HeaderTopBar() {
           <span aria-hidden className="h-4 w-px bg-line-dark" />
           <OfficeRotator />
         </div>
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-6 whitespace-nowrap">
+          <div className="flex items-center gap-4">
+            <BlogNavLink href={blog.href} label={blog.label} />
+            <span aria-hidden className="h-4 w-px bg-line-dark" />
+          </div>
           <a
             href={`mailto:${contactEmail}`}
             className="inline-flex items-center gap-2 transition-colors hover:text-white"

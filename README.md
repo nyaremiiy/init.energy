@@ -59,6 +59,24 @@ npm run deploy     # оновити develop, змерджити його в main
 
 Банер згоди й налаштування — `src/components/consent/`, логіка — `src/lib/consent/`. До рішення відвідувача сайт не робить жодного запиту до Google, Meta чи TikTok (Google Consent Mode v2 стоїть у «denied»). Змінити вибір можна будь-коли через «Налаштування cookie» у футері. Список cookie на сторінці «Політика cookie» — `src/content/cookies.ts`. Якщо додаєте новий тег або категорію, оновіть цей список і збільште `CONSENT_VERSION`, щоб банер з’явився знову.
 
+## Події аналітики (dataLayer)
+
+Усі події йдуть через `trackEvent` (`src/lib/analytics.ts`) і лише після згоди на аналітичні cookie; без згоди `dataLayer` порожній.
+
+| Подія | Де | Параметри |
+|---|---|---|
+| `generate_lead` | форма заявки надіслана | `calculator`, `calculatorFields` |
+| `contact_click` | телефон / email (заявка, футер) | `method`, `location` |
+| `calculator_start`, `calculator_change`, `calculator_interaction`, `calculator_result_view`, `calculator_result_cta`, `calculator_cta_click` | калькулятори | поле, значення, мета |
+| `product_tab_select` | вкладки накопичувачів на головній | продукт |
+| `consent_update` | рішення в банері cookie | категорії |
+| `article_feedback` | «Стаття була корисною?» у статті блогу | `slug`, `value`: `yes` / `no` |
+| `share` | «Поділитися статтею» | `method`: `telegram` / `viber` / `facebook` / `copy` / `native`, `slug` |
+
+Посилання «Поділитися» мають `?utm_source={telegram|viber|facebook|native}&utm_medium=share` — у GA4 видно, звідки прийшли.
+
+`article_feedback` і `share` також пишуться у файл `storage/article-feedback.jsonl` (`ARTICLE_FEEDBACK_FILE`) — без персональних даних і без згоди на cookie. Звіт: `npm run feedback:report` (див. `docs/blog.md`).
+
 ## SEO і GEO
 
 - Метадані кожної сторінки — `buildMetadata()` (`src/lib/seo/metadata.ts`): title, description, canonical, hreflang uk/en/x-default, Open Graph — один файл `public/og-image.png` (1200×630) для всіх сторінок, заголовок і опис — свої в кожної.

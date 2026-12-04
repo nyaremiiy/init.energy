@@ -108,6 +108,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Правильні `type`, `inputMode`, `autoComplete` для кожного поля (ім'я — `name`, телефон — `tel`, email — `email`).
 - Вибір — нативні контроли (radio, checkbox, select, range), лише стилізовані; перемикач — `button role="switch"`.
 
+## Блог
+
+- Статті — файли `src/content/blog/{slug}.md` (англійська — необов'язковий `{slug}.en.md`). Формат, поля й помилки збірки — [`docs/blog.md`](docs/blog.md). Під нову статтю код, `messages` чи `routes` не правимо; парсер — `src/lib/blog/parse.ts` (свій, без залежностей).
+- Виняток з правила «обидві мови»: стаття без `.en.md` існує лише українською (hreflang лише `uk`).
+
 ## Дизайн-handoff (папка `design/`)
 
 Власник кладе дизайн-задачі в `design/` у корені репозиторію: окрема підпапка на задачу з `PROMPT.md`, скриншотами й еталонним HTML.
