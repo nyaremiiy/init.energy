@@ -5,6 +5,9 @@ section: rezervne-zhyvlennya
 author: TODO
 published: 2026-12-04
 updated: 2026-12-04
+cover: /images/products/svit-plus-5000.avif
+coverAlt: Літій-залізо-фосфатна батарея SVIT PLUS 5000 на 48 В і 100 Аг з індикатором рівня заряду
+coverCaption: SVIT PLUS 5000: 48 В і 100 Аг — це 5,12 кВт·год, з них корисних близько 4,6 кВт·год.
 queries: як розрахувати ємність акумулятора для інвертора; як розрахувати акумулятор для котла; як розрахувати потужність акумулятора; на скільки вистачить акумулятора 100 ампер
 related: yak-vybraty-invertor; invertor-dlya-gazovogo-kotla; invertor-chy-zaryadna-stanciya
 ---
