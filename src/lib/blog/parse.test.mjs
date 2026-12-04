@@ -67,6 +67,7 @@ test("slugify: Ukrainian transliteration for anchors", () => {
   assert.equal(slugify("Що брати для квартири, а що для будинку"), "shcho-braty-dlia-kvartyry-a-shcho-dlia-budynku");
   assert.equal(slugify("Їжак і ящик"), "yizhak-i-yashchyk");
   assert.equal(slugify("Згода"), "zghoda");
+  assert.equal(slugify("Скільки брати із запасом"), "skilky-braty-iz-zapasom");
 });
 
 test("frontmatter: required fields, lengths, section, author, dates", () => {
