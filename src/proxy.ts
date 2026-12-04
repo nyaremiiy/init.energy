@@ -39,7 +39,10 @@ export function proxy(request: NextRequest) {
   // (`ukrainianOnlyPaths`) for Ukrainian URLs. A new page missing from both answers 404.
   // The 404 screen itself is not exempt: opened directly it also answers 404.
   const servicePaths = [routes.inProgress, routes.maintenance];
-  const known = hasEnglish(base) || (!english && ukrainianOnlyPaths.includes(base));
+  // `next dev` reads the blog file list (BLOG_INDEX) once, at start: an article added afterwards
+  // is not in it. In dev, blog URLs go to the route, which reads the folder on every request.
+  const devBlog = process.env.NODE_ENV === "development" && /^\/blog\/([a-z0-9-]+\/)?$/.test(base);
+  const known = devBlog || hasEnglish(base) || (!english && ukrainianOnlyPaths.includes(base));
   if (!known && !servicePaths.includes(base)) {
     const target = request.nextUrl.clone();
     target.pathname = english ? `${englishPrefix}${routes.notFound}` : routes.notFound;
