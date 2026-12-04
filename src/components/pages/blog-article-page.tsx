@@ -8,7 +8,6 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { InlineLink } from "@/components/ui/inline-link";
-import { MediaPlaceholder } from "@/components/ui/media-placeholder";
 import { authorById } from "@/content/authors";
 import { blogArticlePath } from "@/content/blog-index";
 import { blogSectionById } from "@/content/blog-sections";
@@ -105,19 +104,18 @@ export function BlogArticlePage({ article }: { article: Article }) {
             </p>
           </Container>
 
-          {/* 06: cover 21:9 — the LCP image. */}
-          <Container className="pt-10">
-            <figure className="flex flex-col gap-3">
-              {meta.cover ? (
+          {/* 06: cover 21:9 — the LCP image. Only when the owner gives a photo (`cover`); otherwise no block
+              and no placeholder (owner, 2026-12-04: articles go without photos by default). */}
+          {meta.cover ? (
+            <Container className="pt-10">
+              <figure className="flex flex-col gap-3">
                 <div className="relative aspect-21/9 overflow-clip rounded-card bg-surface">
                   <Image src={meta.cover} alt={meta.coverAlt ?? ""} fill priority sizes="(min-width: 1440px) 1408px, 100vw" className="object-cover" />
                 </div>
-              ) : (
-                <MediaPlaceholder caption={meta.title} className="aspect-21/9 w-full rounded-card" />
-              )}
-              {meta.coverCaption ? <figcaption className="text-small text-muted">{meta.coverCaption}</figcaption> : null}
-            </figure>
-          </Container>
+                {meta.coverCaption ? <figcaption className="text-small text-muted">{meta.coverCaption}</figcaption> : null}
+              </figure>
+            </Container>
+          ) : null}
 
           <Container className="flex flex-col gap-section-head-sm pt-section-sm lg:gap-section-head lg:pt-section">
             {/* 07: «Коротко» */}
