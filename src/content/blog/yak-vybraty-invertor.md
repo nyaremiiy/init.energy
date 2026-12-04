@@ -9,7 +9,7 @@ cover: /images/rezervne-zhyvlennya/hero-1920.avif
 coverAlt: Гібридний інвертор, батарея й щиток на стіні гаража
 coverCaption: Інвертор з батареєю на стіні гаража: коли зникає світло, будинок перемикається на них сам.
 queries: як вибрати інвертор для квартири; як вибрати інвертор для будинку; інвертор для дому з акумулятором
-related: yak-rozrakhuvaty-yemnist-akumulyatora; invertor-dlya-gazovogo-kotla; invertor-chy-zaryadna-stanciya
+related: yak-rozrakhuvaty-yemnist-akumulyatora; generator-chy-zaryadna-stanciya; na-skilky-vystachyt-zaryadnoyi-stanciyi
 ---
 
 Інвертор обирають за трьома речами: потужністю приладів, які мають працювати без світла, формою напруги (для котла й насоса — чиста синусоїда) і тим, чи будуть сонячні панелі. Розбираємо кожну й показуємо, що брати для квартири, а що — для будинку.

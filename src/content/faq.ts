@@ -7,7 +7,9 @@ import type { ProductPageSlug } from "./product-pages";
 import { products } from "./products";
 import { capacityWh, usableShare } from "./storage";
 import { insolationRegions } from "./insolation";
-import { sesPowerPages } from "./ses-power";
+import { blogArticlePath } from "./blog-index";
+import { anchors, routes } from "./routes";
+import { sesPowerPages, sesPowerPath } from "./ses-power";
 import { roundMonth } from "@/lib/calc/region-yield";
 import { PANEL_W } from "@/lib/calc/ses-power";
 import { powerFacts } from "@/lib/ses-power-facts";
@@ -128,6 +130,12 @@ export type Faq = {
   /** The first sentence of every answer is a direct answer (GEO). */
   question: Record<Locale, string>;
   answer: Record<Locale, string>;
+  /**
+   * A line under the answer: the article or page that covers the question (Ukrainian path; on /en/ it
+   * becomes the English page via localizePath). `locales` limits where it shows (articles exist only in Ukrainian).
+   * Not in FAQPage JSON-LD; listed in llms.txt.
+   */
+  link?: { href: string; label: Record<Locale, string>; locales?: Locale[] };
 };
 
 export const faqTopics: FaqTopic[] = [
@@ -357,6 +365,7 @@ export const faqList: Faq[] = [
       uk: "Портативну зарядну станцію — вона не потребує монтажу й заряджається від розетки; наприклад, SVIT 600 (865 Вт·год, 600 Вт) живить роутер, світло, ноутбук і телефони. Для більшого навантаження — інвертор з батареєю.",
       en: "A portable power station — it needs no installation and charges from a socket; for example, SVIT 600 (865 Wh, 600 W) runs a router, lights, a laptop and phones. For a bigger load, an inverter with a battery.",
     },
+    link: { href: routes.backup.hub, label: { uk: "Резервне живлення під ключ", en: "Turnkey backup power" } },
   },
   {
     id: "lifepo4",
@@ -422,6 +431,7 @@ export const faqList: Faq[] = [
       uk: `Так. Офіси — у Львові та Києві, а СЕС і резервне живлення робимо по всій Україні; на сайті є розрахунок генерації для кожної з ${hf.regions} областей.`,
       en: `Yes. Our offices are in Lviv and Kyiv, and we build solar plants and backup power across Ukraine; the site has a generation estimate for each of the ${hf.regions} regions.`,
     },
+    link: { href: `${routes.services.turnkeySes}#${anchors.sesRegions}`, label: { uk: "Генерація сонячних панелей у вашій області", en: "Solar panel generation in your region" } },
   },
   // Home page: questions as people search them (owner 2026-11-30). First sentence — the direct answer;
   // no prices, no warranty years for works; every figure computed (homeFacts above).
@@ -434,6 +444,7 @@ export const faqList: Faq[] = [
       uk: "Ціна залежить від потужності, типу станції (мережева, гібридна, з батареєю), обладнання й даху, тому ми рахуємо її під об'єкт. Після огляду інженер готує комерційну пропозицію з кількома варіантами — обладнання, монтаж і запуск однією сумою.",
       en: "The price depends on the plant's size, its type (grid-tied, hybrid, with a battery), the equipment and the roof, so we calculate it for your site. After a survey an engineer prepares a quote with several options — equipment, installation and commissioning as one sum.",
     },
+    link: { href: blogArticlePath("skilky-koshtuye-ses"), label: { uk: "Скільки коштує сонячна станція: ціни й з чого вони складаються", en: "How much a solar plant costs: prices and what they are made of" }, locales: ["uk"] },
   },
   {
     id: "panels-for-house",
@@ -444,6 +455,7 @@ export const faqList: Faq[] = [
       uk: `Для будинку, що споживає ${hf.fitsLow.uk}–${hf.fitsHigh.uk} кВт·год на місяць, достатньо станції 5 кВт — це ${hf.panels5} панелей по ${PANEL_W.min}–${PANEL_W.max} Вт. Станція 10 кВт — ${hf.panels10} панелей і ≈ ${hf.year10.uk} кВт·год на рік.`,
       en: `For a house that uses ${hf.fitsLow.en}–${hf.fitsHigh.en} kWh a month, a 5 kW plant is enough — that is ${hf.panels5} panels of ${PANEL_W.min}–${PANEL_W.max} W. A 10 kW plant takes ${hf.panels10} panels and gives ≈ ${hf.year10.en} kWh a year.`,
     },
+    link: { href: blogArticlePath("skilky-paneley-dlya-budynku"), label: { uk: "Як порахувати кількість панелей для будинку", en: "How to work out the number of panels for a house" }, locales: ["uk"] },
   },
   {
     id: "solar-outage",
@@ -454,6 +466,7 @@ export const faqList: Faq[] = [
       uk: "Мережева — ні: вона вимикається разом з мережею. Гібридна працює вдень, поки світить сонце, а з батареєю — ще й увечері й уночі.",
       en: "A grid-tied plant does not: it shuts down with the grid. A hybrid plant works in the daytime while the sun shines, and with a battery in the evening and at night too.",
     },
+    link: { href: blogArticlePath("ses-pid-chas-vidkliuchennia"), label: { uk: "Мережева, гібридна й автономна станція під час відключень", en: "Grid-tied, hybrid and off-grid plants during outages" }, locales: ["uk"] },
   },
   {
     id: "solar-10kw-yield",
@@ -464,6 +477,7 @@ export const faqList: Faq[] = [
       uk: `У середньому по Україні — ≈ ${hf.year10.uk} кВт·год на рік: ≈ ${hf.june10.uk} у червні й ≈ ${hf.dec10.uk} у грудні. Залежно від області — від ≈ ${hf.least10.uk} до ≈ ${hf.most10.uk} кВт·год.`,
       en: `On average in Ukraine, ≈ ${hf.year10.en} kWh a year: ≈ ${hf.june10.en} in June and ≈ ${hf.dec10.en} in December. Depending on the region, from ≈ ${hf.least10.en} to ≈ ${hf.most10.en} kWh.`,
     },
+    link: { href: sesPowerPath(sesPowerPages.find((page) => page.kw === 10)!), label: { uk: "Сонячна станція 10 кВт: генерація по місяцях і областях", en: "10 kW solar plant: generation by month and region" } },
   },
   {
     id: "solar-payback",
@@ -474,6 +488,7 @@ export const faqList: Faq[] = [
       uk: "Окупність залежить від тарифу, вартості станції і того, скільки енергії ви споживаєте одразу, вдень. Калькулятор окупності на сайті порахує її з вашою областю, споживанням і вартістю з пропозиції.",
       en: "Payback depends on your tariff, the plant's cost and how much of the energy you use straight away, in the daytime. The payback calculator on the site works it out from your region, consumption and the cost from the quote.",
     },
+    link: { href: blogArticlePath("za-skilky-okupayetsya-ses"), label: { uk: "Як рахують окупність: приклади для 5 і 10 кВт", en: "How payback is calculated: examples for 5 and 10 kW" }, locales: ["uk"] },
   },
   {
     id: "solar-winter",
@@ -484,6 +499,7 @@ export const faqList: Faq[] = [
       uk: `Працюють, але дають менше: у грудні станція виробляє приблизно в ${hf.ratio} разів менше, ніж у червні. Тому взимку частину енергії беремо з мережі або батареї, а літній надлишок можна продати.`,
       en: `They do, but they give less: in December a plant produces about ${hf.ratio} times less than in June. So in winter part of the energy comes from the grid or a battery, and the summer surplus can be sold.`,
     },
+    link: { href: blogArticlePath("soniachni-paneli-vzymku"), label: { uk: "Скільки дають панелі взимку і що роблять сніг і мороз", en: "How much panels give in winter and what snow and frost do" }, locales: ["uk"] },
   },
   {
     id: "generator-or-battery",
@@ -494,6 +510,7 @@ export const faqList: Faq[] = [
       uk: "Для дому й квартири зручніший накопичувач: працює тихо, без пального й вихлопу, сам перемикається при відключенні й заряджається від мережі або сонячних панелей. Генератор потрібен там, де відключення тривають добами, — його часто ставлять разом з батареєю.",
       en: "For a home or an apartment a battery is more convenient: it is quiet, needs no fuel, gives off no fumes, switches over by itself in an outage and charges from the grid or solar panels. A generator is needed where outages last for days — it is often installed together with a battery.",
     },
+    link: { href: blogArticlePath("generator-chy-zaryadna-stanciya"), label: { uk: "Генератор чи зарядна станція: порівняння", en: "Generator or power station: a comparison" }, locales: ["uk"] },
   },
   {
     id: "battery-hours",
@@ -504,6 +521,7 @@ export const faqList: Faq[] = [
       uk: `Залежить від приладів і ємності. З батареєю ≈ ${hf.smallKwh} кВт·год роутер, світло й ноутбук (${hf.basicW.uk}) працюватимуть ≈ ${hf.basicH.uk} год, а весь будинок з котлом і насосом (${hf.houseW.uk}) — ≈ ${hf.houseH.uk} год. Точний час під ваші прилади покаже калькулятор.`,
       en: `It depends on the appliances and the capacity. With a ≈ ${hf.smallKwh} kWh battery a router, lights and a laptop (${hf.basicW.en}) run for ≈ ${hf.basicH.en} h, and a whole house with a boiler and a pump (${hf.houseW.en}) for ≈ ${hf.houseH.en} h. The calculator shows the exact time for your appliances.`,
     },
+    link: { href: blogArticlePath("na-skilky-vystachyt-zaryadnoyi-stanciyi"), label: { uk: "Таблиця годин для станцій різної ємності", en: "Hours table for power stations of different capacity" }, locales: ["uk"] },
   },
   // Source: NEURC resolution No. 1613 of 29.09.2026, paragraphs 1 and 3:
   // https://www.nerc.gov.ua/acts/pro-vstanovlennia-zelenykh-taryfiv-na-elektrychnu-enerhiiu-vyroblenu-heneruiuchymy-ustanovkamy-pryvatnykh-domohospodarstv-2
@@ -518,6 +536,7 @@ export const faqList: Faq[] = [
       uk: "Так. Приватні домогосподарства можуть продавати надлишок за «зеленим тарифом» із сонячних станцій до 30 кВт. Для станцій на даху чи фасаді, введених в експлуатацію у 2019 році, передбачено межу до 50 кВт. Ставку встановлює НКРЕКП залежно від дати введення станції; умови продажу перевіряємо перед оформленням. Допомагаємо оформити документи.",
       en: "Yes. Private households can sell surplus electricity at the green tariff from solar plants up to 30 kW. Rooftop or facade plants commissioned in 2019 have a limit of up to 50 kW. NEURC sets the rate according to the commissioning date; we check the sale terms before you apply. We help with the paperwork.",
     },
+    link: { href: blogArticlePath("zelenyi-taryf-2026"), label: { uk: "Зелений тариф 2026: ставки, нічні години, як підключити", en: "Green tariff 2026: rates, night hours, how to connect" }, locales: ["uk"] },
   },
   // Source: the official household energy loan programme and the 2026 update:
   // https://energycredit.bdf.gov.ua/for-houses/
@@ -532,6 +551,7 @@ export const faqList: Faq[] = [
       uk: "Так. Для домогосподарств діє державна програма пільгових кредитів на сонячні станції з накопичувачем через банки-учасники; умови змінюються, тому актуальні перевіряємо на момент оформлення. Допомагаємо підібрати кредит у банках, з якими працюємо.",
       en: "Yes. Households can use the state programme of preferential loans for solar plants with a battery through participating banks; the terms change, so we check the current ones when you apply. We help you choose a loan from the banks we work with.",
     },
+    link: { href: blogArticlePath("kredyt-na-soniachni-paneli"), label: { uk: "Кредит на сонячні панелі: умови державної програми", en: "Loan for solar panels: terms of the state programme" }, locales: ["uk"] },
   },
   {
     id: "turnkey-price",

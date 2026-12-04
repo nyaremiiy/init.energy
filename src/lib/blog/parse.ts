@@ -56,12 +56,12 @@ export type ParseOptions = {
   isKnownPath: (path: string) => boolean;
   /** Whether a file in public/ exists (cover and photos); skipped when omitted. */
   isKnownAsset?: (src: string) => boolean;
-  /** Fills `{hours.<set>.<product>}`; an unknown placeholder is left as is (and reported). */
+  /** Fills `{hours.<set>.<product>}` and `{ses.<kW>.<field>}`; an unknown placeholder is left as is (and reported). */
   fill?: (text: string) => string;
 };
 
 export const limits = {
-  title: 70,
+  title: 60,
   description: { min: 140, max: 160 },
   summary: { min: 3, max: 5 },
   // The brief says 3–6, but the owner's first article (unchanged by the brief) has 8 sections.
@@ -381,7 +381,7 @@ export function parseArticle(source: string, file: string, options: ParseOptions
   const body = lines.slice(bodyStart).map((line) => {
     const text = fill(line.text);
     const left = /\{[^}]*\}/.exec(text);
-    if (left) fail(line.number, `невідомий плейсхолдер ${left[0]} (формат: {hours.<набір>.<продукт>})`);
+    if (left) fail(line.number, `невідомий плейсхолдер ${left[0]} (формати: {hours.<набір>.<продукт>}, {ses.<кВт>.<поле>} — потужність має бути серед сторінок /cec/{N}-kvt/)`);
     return { ...line, text };
   });
 

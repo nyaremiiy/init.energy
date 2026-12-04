@@ -5,9 +5,13 @@ import { authorIds } from "@/content/authors";
 import { blogArticlePath } from "@/content/blog-index";
 import { blogSectionIds } from "@/content/blog-sections";
 import { isKnownPath, localizePath, type Locale } from "@/i18n/config";
+import { sesPowerPages } from "@/content/ses-power";
+import { formatNumber } from "@/lib/format";
 import { fillHours } from "@/lib/product-text";
+import { powerFacts } from "@/lib/ses-power-facts";
 
 import { BlogError, parseArticle, readingMinutes, type ParsedArticle } from "./parse";
+import { fillSes, type SesValues } from "./placeholders";
 
 /**
  * Blog articles from src/content/blog/*.md, parsed and validated at build time (pages are static).
@@ -23,6 +27,27 @@ export type Article = ParsedArticle & {
 
 const blogDir = path.join(process.cwd(), "src/content/blog");
 const publicDir = path.join(process.cwd(), "public");
+
+/** `{ses.<kW>.<field>}`: the figures of /cec/{N}-kvt/ (powerFacts), for the sizes that have a page. */
+function sesValues(kw: number): SesValues | undefined {
+  const page = sesPowerPages.find((item) => item.kw === kw);
+  if (!page) return undefined;
+  const facts = powerFacts(page);
+  return {
+    panels: facts.panels,
+    area: facts.area,
+    year: facts.year,
+    month: facts.month,
+    june: facts.june,
+    december: facts.december,
+    fitsLow: facts.fits.low,
+    fitsHigh: facts.fits.high,
+    least: facts.leastSunny.year,
+    most: facts.sunniest.year,
+    ratio: facts.ratio,
+    savings: facts.savings,
+  };
+}
 
 const isKnownAsset = (src: string) => existsSync(path.join(publicDir, src.split("?")[0]));
 
@@ -43,7 +68,7 @@ function readAll(): Record<Locale, Article[]> {
       authors: authorIds,
       isKnownPath,
       isKnownAsset,
-      fill: (text) => fillHours(text, locale),
+      fill: (text) => fillSes(fillHours(text, locale), sesValues, (value) => formatNumber(value, locale)),
     });
     result[locale].push({ ...parsed, slug, locale, path: localizePath(blogArticlePath(slug), locale), minutes: readingMinutes(parsed.words) });
   }
