@@ -6,7 +6,7 @@ import type { NextConfig } from "next";
 /**
  * Blog articles present in src/content/blog/ ({slug}.md, optional {slug}.en.md). Inlined as BLOG_INDEX
  * (content/blog-index.ts), so routes, the proxy, the sitemap and the header know every article without code changes.
- * In `next dev` a new file needs a restart of the dev server.
+ * `next dev` reads the list once, at start; src/proxy.ts lets blog URLs through in dev, so a new article still opens.
  */
 function blogIndex(): { slug: string; en: boolean }[] {
   const files = readdirSync(path.join(process.cwd(), "src/content/blog")).filter((file) => file.endsWith(".md"));
