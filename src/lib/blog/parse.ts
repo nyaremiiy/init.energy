@@ -109,7 +109,7 @@ export function slugify(text: string): string {
       previous = char;
       continue;
     }
-    out += (atStart && wordStart[char]) || translitMap[char] || char;
+    out += (atStart && wordStart[char]) || (translitMap[char] ?? char);
     previous = char;
   }
   return out
