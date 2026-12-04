@@ -8,8 +8,7 @@ import { products } from "./products";
 import { capacityWh, usableShare } from "./storage";
 import { insolationRegions } from "./insolation";
 import { blogArticlePath } from "./blog-index";
-import { anchors, routes } from "./routes";
-import { sesPowerPages, sesPowerPath } from "./ses-power";
+import { sesPowerPages } from "./ses-power";
 import { roundMonth } from "@/lib/calc/region-yield";
 import { PANEL_W } from "@/lib/calc/ses-power";
 import { powerFacts } from "@/lib/ses-power-facts";
@@ -131,8 +130,8 @@ export type Faq = {
   question: Record<Locale, string>;
   answer: Record<Locale, string>;
   /**
-   * A line under the answer: the article or page that covers the question (Ukrainian path; on /en/ it
-   * becomes the English page via localizePath). `locales` limits where it shows (articles exist only in Ukrainian).
+   * A line under the answer: the blog article that covers the question (owner 2026-12-04: links lead to articles,
+   * not to commercial pages). `locales` limits where it shows — articles exist only in Ukrainian.
    * Not in FAQPage JSON-LD; listed in llms.txt.
    */
   link?: { href: string; label: Record<Locale, string>; locales?: Locale[] };
@@ -365,7 +364,7 @@ export const faqList: Faq[] = [
       uk: "Портативну зарядну станцію — вона не потребує монтажу й заряджається від розетки; наприклад, SVIT 600 (865 Вт·год, 600 Вт) живить роутер, світло, ноутбук і телефони. Для більшого навантаження — інвертор з батареєю.",
       en: "A portable power station — it needs no installation and charges from a socket; for example, SVIT 600 (865 Wh, 600 W) runs a router, lights, a laptop and phones. For a bigger load, an inverter with a battery.",
     },
-    link: { href: routes.backup.hub, label: { uk: "Резервне живлення під ключ", en: "Turnkey backup power" } },
+    link: { href: `${blogArticlePath("yak-vybraty-invertor")}#shcho-braty-dlia-kvartyry-a-shcho-dlia-budynku`, label: { uk: "Що взяти для квартири: зарядну станцію чи інвертор з батареєю", en: "What to get for an apartment: a power station or an inverter with a battery" }, locales: ["uk"] },
   },
   {
     id: "lifepo4",
@@ -431,7 +430,7 @@ export const faqList: Faq[] = [
       uk: `Так. Офіси — у Львові та Києві, а СЕС і резервне живлення робимо по всій Україні; на сайті є розрахунок генерації для кожної з ${hf.regions} областей.`,
       en: `Yes. Our offices are in Lviv and Kyiv, and we build solar plants and backup power across Ukraine; the site has a generation estimate for each of the ${hf.regions} regions.`,
     },
-    link: { href: `${routes.services.turnkeySes}#${anchors.sesRegions}`, label: { uk: "Генерація сонячних панелей у вашій області", en: "Solar panel generation in your region" } },
+    link: { href: `${blogArticlePath("skilky-paneley-dlya-budynku")}#yak-porakhuvaty-potuzhnist-stantsii`, label: { uk: "Скільки дає 1 кВт панелей у різних областях", en: "How much 1 kW of panels gives in different regions" }, locales: ["uk"] },
   },
   // Home page: questions as people search them (owner 2026-11-30). First sentence — the direct answer;
   // no prices, no warranty years for works; every figure computed (homeFacts above).
@@ -477,7 +476,7 @@ export const faqList: Faq[] = [
       uk: `У середньому по Україні — ≈ ${hf.year10.uk} кВт·год на рік: ≈ ${hf.june10.uk} у червні й ≈ ${hf.dec10.uk} у грудні. Залежно від області — від ≈ ${hf.least10.uk} до ≈ ${hf.most10.uk} кВт·год.`,
       en: `On average in Ukraine, ≈ ${hf.year10.en} kWh a year: ≈ ${hf.june10.en} in June and ≈ ${hf.dec10.en} in December. Depending on the region, from ≈ ${hf.least10.en} to ≈ ${hf.most10.en} kWh.`,
     },
-    link: { href: sesPowerPath(sesPowerPages.find((page) => page.kw === 10)!), label: { uk: "Сонячна станція 10 кВт: генерація по місяцях і областях", en: "10 kW solar plant: generation by month and region" } },
+    link: { href: `${blogArticlePath("soniachni-paneli-vzymku")}#skilky-daie-stantsiia-vzymku-i-vlitku`, label: { uk: "Скільки дає станція 10 кВт улітку й узимку", en: "How much a 10 kW plant gives in summer and winter" }, locales: ["uk"] },
   },
   {
     id: "solar-payback",
