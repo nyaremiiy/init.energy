@@ -75,6 +75,8 @@ npm run deploy     # оновити develop, змерджити його в main
 
 Посилання «Поділитися» мають `?utm_source={telegram|viber|facebook|native}&utm_medium=share` — у GA4 видно, звідки прийшли.
 
+`article_feedback` і `share` також пишуться у файл `storage/article-feedback.jsonl` (`ARTICLE_FEEDBACK_FILE`) — без персональних даних і без згоди на cookie. Звіт: `npm run feedback:report` (див. `docs/blog.md`).
+
 ## SEO і GEO
 
 - Метадані кожної сторінки — `buildMetadata()` (`src/lib/seo/metadata.ts`): title, description, canonical, hreflang uk/en/x-default, Open Graph — один файл `public/og-image.png` (1200×630) для всіх сторінок, заголовок і опис — свої в кожної.

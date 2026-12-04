@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { circleClasses } from "@/components/ui/circle-styles";
 import { FacebookIcon, TelegramIcon, ViberIcon } from "@/components/ui/social-icons";
 import { useMessages } from "@/i18n/client";
+import { recordArticleEvent } from "@/app/actions/article-feedback";
+import { useLocale } from "@/i18n/client";
 import { trackEvent } from "@/lib/analytics";
 
 import { copyText } from "./copy-text";
@@ -31,6 +33,7 @@ function shareUrl(url: string, source: string): string {
  */
 export function ArticleShare({ url, title, description, slug }: { url: string; title: string; description: string; slug: string }) {
   const t = useMessages().blog.extras;
+  const locale = useLocale();
   // SSR renders the desktop row; phones with the system share sheet switch after hydration.
   const native = useSyncExternalStore(noSubscribe, canShareNatively, () => false);
   const [copied, setCopied] = useState(false);
@@ -41,7 +44,11 @@ export function ArticleShare({ url, title, description, slug }: { url: string; t
     return () => window.clearTimeout(timer);
   }, [copied]);
 
-  const track = (method: Method) => trackEvent({ event: "share", method, slug });
+  const track = (method: Method) => {
+    trackEvent({ event: "share", method, slug });
+    // Server file (no personal data, works without consent); failures are ignored.
+    recordArticleEvent({ type: "share", slug, locale, method }).catch(() => {});
+  };
 
   const copy = async () => {
     if (await copyText(url)) {
