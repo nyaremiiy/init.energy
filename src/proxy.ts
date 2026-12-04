@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { maintenance } from "@/config/site-status";
 import { plannedPaths, routes } from "@/content/routes";
-import { hasEnglish } from "@/i18n/config";
+import { hasEnglish, ukrainianOnlyPaths } from "@/i18n/config";
 
 const englishPrefix = "/en";
 
@@ -35,11 +35,12 @@ export function proxy(request: NextRequest) {
     return NextResponse.rewrite(target, { status: 404 });
   }
 
-  // Every public page exists in both languages, so `localizedPaths` (hasEnglish)
-  // is the list of known pages for Ukrainian URLs too. A new page missing from it answers 404.
+  // Known pages: `localizedPaths` (hasEnglish) in both languages, plus Ukrainian-only blog articles
+  // (`ukrainianOnlyPaths`) for Ukrainian URLs. A new page missing from both answers 404.
   // The 404 screen itself is not exempt: opened directly it also answers 404.
   const servicePaths = [routes.inProgress, routes.maintenance];
-  if (!hasEnglish(base) && !servicePaths.includes(base)) {
+  const known = hasEnglish(base) || (!english && ukrainianOnlyPaths.includes(base));
+  if (!known && !servicePaths.includes(base)) {
     const target = request.nextUrl.clone();
     target.pathname = english ? `${englishPrefix}${routes.notFound}` : routes.notFound;
     return NextResponse.rewrite(target, { status: 404 });

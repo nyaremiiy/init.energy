@@ -6,6 +6,8 @@ import { backupRegionPaths, regionPaths, updatedAt as insolationUpdatedAt } from
 import { productPages } from "@/content/product-pages";
 import { routes, toPath } from "@/content/routes";
 import { sesPowerPages, sesPowerPath } from "@/content/ses-power";
+import { blogArticlePath } from "@/content/blog-index";
+import { getArticles } from "@/lib/blog/articles";
 import { absoluteUrl, languageAlternates } from "@/lib/seo/metadata";
 
 /**
@@ -20,8 +22,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const backupLastModified = new Date(backupUpdatedAt);
   // Power pages: the revision date of each page (content/ses-power.ts).
   const powerLastModified = new Map(sesPowerPages.map((page) => [sesPowerPath(page), new Date(page.updatedAt)]));
+  // Blog: each article by its `updated`, /blog/ by the newest article.
+  const articles = getArticles("uk");
+  const blogLastModified = new Map(articles.map((article) => [blogArticlePath(article.slug), new Date(article.meta.updated)]));
+  if (articles.length) blogLastModified.set(routes.blog, new Date(articles.map((article) => article.meta.updated).toSorted().at(-1)!));
   const modifiedAt = (path: string) =>
     powerLastModified.get(path) ??
+    blogLastModified.get(path) ??
     (regionPaths.includes(path) ? regionLastModified : backupRegionPaths.includes(path) ? backupLastModified : lastModified);
   const entry = (path: string, url: string) => ({
     url,
@@ -40,6 +47,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...regionPaths,
     ...backupRegionPaths,
     ...sesPowerPages.map(sesPowerPath),
+    routes.blog,
+    ...articles.map((article) => blogArticlePath(article.slug)),
   ];
 
   return [

@@ -60,6 +60,7 @@ type FooterLinkLabels = {
   backupRegions: string;
   backupChoice: string;
   svitCatalog: string;
+  blog: string;
   about: string;
   contacts: string;
 };
@@ -278,6 +279,7 @@ export function getSiteSections(locale: Locale): NavEntry[] {
       labelKey: "calculatorPage",
     },
     { href: localizePath(routes.catalog, locale), labelKey: "svitCatalog" },
+    { href: localizePath(routes.blog, locale), labelKey: "blog" },
     ...(hasProjects
       ? [
           {

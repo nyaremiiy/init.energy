@@ -1,8 +1,11 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { gutter } from "@/components/layout/container";
+
+import { isBlogPath } from "./header-data";
 
 const scrollThreshold = 8;
 
@@ -13,6 +16,9 @@ type HeaderShellProps = {
 
 export function HeaderShell({ topBar, mainBar }: HeaderShellProps) {
   const [isScrolled, setIsScrolled] = useState(false);
+  // Pages without a dark hero (the blog): the dark background is there from the start,
+  // as a rounded panel at the top; scrolled, the header behaves as everywhere else.
+  const solid = isBlogPath(usePathname());
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > scrollThreshold);
@@ -31,7 +37,7 @@ export function HeaderShell({ topBar, mainBar }: HeaderShellProps) {
     >
       <div
         aria-hidden
-        className={`absolute inset-0 -z-10 bg-ink-glow transition-opacity duration-300 ${isScrolled ? "opacity-100" : "rounded-t-panel-sm opacity-0 sm:rounded-t-panel"}`}
+        className={`absolute inset-0 -z-10 bg-ink-glow transition-opacity duration-300 ${isScrolled ? "opacity-100" : solid ? "rounded-panel-sm opacity-100 sm:rounded-panel" : "rounded-t-panel-sm opacity-0 sm:rounded-t-panel"}`}
       />
       <div
         className={`transition-opacity duration-300 ${isScrolled ? "lg:opacity-0" : ""}`}
