@@ -15,6 +15,25 @@
 
 ---
 
+## 2026-12-04 — Блог: сторінка статті з одного файлу .md
+- **Агент:** Claude Code
+- **Гілка:** feature/blog (статус: змерджено в develop)
+- **Що зроблено** (за `design/blog`):
+  - **Стаття = файл** `src/content/blog/{slug}.md` (+ необов'язковий `{slug}.en.md`). Після `build` сама з'являється сторінка `/blog/{slug}/`, пункт у `/blog/`, sitemap (`lastModified` = `updated`), JSON-LD, `llms.txt` («Блог»: назва — вступ — URL), «Читайте також». Список файлів читає `next.config.ts` (`env.BLOG_INDEX`), тому proxy, `localizedPaths` і шапка знають статті без коду. Нових залежностей немає.
+  - **Парсер** `lib/blog/parse.ts` (свій): шапка, вступ, «Коротко», розділи, FAQ, таблиці, списки, фото, жирний, посилання; усе інше й порушення правил — помилка збірки `файл:рядок: …` (12 тестів, зокрема на першу статтю). Плейсхолдери `{hours.…}` — наявна `fillHours`.
+  - **Шаблон статті** — 14 блоків structure.png, вигляд як `reference-article.html`; `/blog/` — H1, вступ, 4 фільтри-якорі, списки статей по розділах.
+  - **Шапка:** на сторінках блогу одразу темна; «Блог» у верхній смузі (перед email, з роздільником), у мобільному меню після «Регіонів» з підписом, у футері — «Розділи сайту».
+  - Перша стаття `yak-vybraty-invertor.md` — без змін тексту; `content/authors.ts` (поки порожній), `content/blog-sections.ts`, `docs/blog.md` (інструкція для власника, посилання в AGENTS.md).
+- **Відхилення:**
+  - Розділів «##» дозволено **3–8**, а не 3–6: у першій статті 8, а текст за брифом не змінюється. Правило «розділ починається з абзацу» теж не вводив — розділ «Що брати для квартири…» починається з `###`.
+  - Темна шапка — не проп `SiteChrome`: усі сторінки однієї мови ділять одну розкладку, тому `HeaderShell` вмикає її за адресою (`/blog/…`, `/en/blog/…`).
+  - «Зміст» без FAQ (за брифом; в еталоні FAQ був).
+  - Фото в тексті статті показуються 16:9 (розміри файлу невідомі, так немає зсуву верстки) — записано в `docs/blog.md`.
+  - Дублікати title і `queries` між статтями — помилка збірки (перевірка «дублів» з брифу).
+- **TODO(content):** `author: TODO` → «Інженер INIT ENERGY» — додати інженерів у `content/authors.ts`; три статті з `related` ще не написані (попередження при збірці); title статті 42 символи — з брендом не вміщається в 60, тому без бренду.
+- **Перевірено:** `npm test` (79), lint з `lint:tokens`, build. Production, headless Edge: стаття й `/blog/` — 200, один H1, title / description (152 / 148), canonical, hreflang `uk` + `x-default`, JSON-LD BlogPosting / BreadcrumbList / FAQPage / Organization і Blog / BreadcrumbList; 1440 і 360 без горизонтального скролу; `/blog/nema/`, `/en/blog/`, `/en/blog/{slug}/` → 404; верхня смуга на 1024 (24 px між групами) і 1280 вміщається без приховування email; мобільне меню — «Блог» після «Регіонів». LCP статті на 360 px (CPU ×4, ~1,6 Мбіт/с) — 1,5 с, CLS 0. З тимчасовим `.en.md` — `/en/blog/` і стаття 200, hreflang `en`, посилання `/en/svit-home/`, «Блог» на `/en/` → `/en/blog/` (файл видалено).
+- **Файли:** next.config.ts, src/content/{blog-index,blog-sections,authors,routes,navigation}.ts, src/content/blog/yak-vybraty-invertor.md, src/i18n/config.ts, src/proxy.ts, src/lib/blog/{parse,articles,title}.ts (+ тести), src/lib/{format.ts,seo/schema.ts}, src/components/blog/article-blocks.tsx, src/components/pages/{blog-page,blog-article-page}.tsx, src/app/{(uk),en}/blog/**, src/app/{sitemap.ts,llms.txt/route.ts}, src/components/layout/header/{header-shell,header-top-bar,header-data.ts,blog-nav-link,mobile-menu}.tsx, messages/{uk,en}.json, docs/blog.md, AGENTS.md, docs/ai/{CONTEXT,CHANGELOG}.md
+
 ## 2026-12-02 — Сторінки СЕС 50 кВт – 3 МВт, BESS і меню з трьома стовпчиками
 - **Агент:** Claude Code
 - **Гілка:** feature/ses-power-large (статус: змерджено в develop)

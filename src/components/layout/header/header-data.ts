@@ -223,6 +223,17 @@ export function isHomePath(pathname: string | null): boolean {
   return pathname !== null && /^\/(en\/)?$/.test(pathname);
 }
 
+/** /blog/ and its articles in either language: pages without a hero (solid header, «Блог» highlighted). */
+export function isBlogPath(pathname: string | null): boolean {
+  return pathname !== null && /^\/(en\/)?blog\//.test(pathname);
+}
+
+/** «Блог» in the header and mobile menu; on /en/… it leads to /en/blog/ only when an English article exists. */
+export function blogMenuLink(locale: Locale): NavMenuLink {
+  const t = getMessagesFor(locale).chrome.header.blog;
+  return { href: localizePath(routes.blog, locale), label: t.label, description: t.description };
+}
+
 /**
  * Pages with their own section links in the header (Ukrainian path → main
  * sections). Only the main ones: the full list stays in the footer column.

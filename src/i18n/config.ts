@@ -3,6 +3,7 @@
  * English under /en/. Only pages listed in `localizedPaths` have an English
  * version; everything else stays Ukrainian-only.
  */
+import { blogArticlePath, blogHasEnglish, blogIndex, blogRoot } from "@/content/blog-index";
 import { backupRegionPaths, regionPaths } from "@/content/insolation";
 import { sesPowerPaths } from "@/content/ses-power";
 
@@ -35,7 +36,26 @@ const staticLocalizedPaths = [
   "/polityka-cookie/",
 ] as const;
 
-export const localizedPaths: readonly string[] = [...staticLocalizedPaths, ...regionPaths, ...backupRegionPaths, ...sesPowerPaths];
+/** Blog: /blog/ and the articles that have an English file ({slug}.en.md). */
+const englishBlogPaths = blogHasEnglish
+  ? [blogRoot, ...blogIndex.filter((entry) => entry.en).map((entry) => blogArticlePath(entry.slug))]
+  : [];
+
+export const localizedPaths: readonly string[] = [...staticLocalizedPaths, ...regionPaths, ...backupRegionPaths, ...sesPowerPaths, ...englishBlogPaths];
+
+/**
+ * Pages that exist only in Ukrainian: blog articles without an English file (and /blog/ itself while
+ * no article has one). The one exception to «every page in both languages» (owner, 2026-12-04).
+ */
+export const ukrainianOnlyPaths: readonly string[] = [
+  ...(blogHasEnglish ? [] : [blogRoot]),
+  ...blogIndex.filter((entry) => !entry.en).map((entry) => blogArticlePath(entry.slug)),
+];
+
+/** Every public page of the site (its Ukrainian path). */
+export function isKnownPath(path: string): boolean {
+  return hasEnglish(path) || ukrainianOnlyPaths.includes(path);
+}
 
 export function hasEnglish(path: string): boolean {
   return localizedPaths.includes(path);
