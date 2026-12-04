@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { Container } from "@/components/layout/container";
 import { articleH2, articleText, InlineContent } from "@/components/blog/article-blocks";
+import { ArticleMeta } from "@/components/blog/article-meta";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { InlineLink } from "@/components/ui/inline-link";
@@ -10,7 +11,6 @@ import { routes } from "@/content/routes";
 import { localizePath, type Locale } from "@/i18n/config";
 import { getMessagesFor } from "@/i18n/messages";
 import { getArticles } from "@/lib/blog/articles";
-import { formatLongDate } from "@/lib/format";
 import { absoluteUrl, buildMetadata } from "@/lib/seo/metadata";
 import { blogSchema, breadcrumbSchema } from "@/lib/seo/schema";
 
@@ -77,9 +77,7 @@ export function BlogPage({ locale }: { locale: Locale }) {
                         <p className={`${articleText} text-muted`}>
                           <InlineContent nodes={article.intro} locale={locale} />
                         </p>
-                        <p className="text-small text-muted">
-                          <time dateTime={article.meta.updated}>{formatLongDate(article.meta.updated, locale)}</time>
-                        </p>
+                        <ArticleMeta locale={locale} date={article.meta.updated} minutes={article.minutes} label="date" />
                       </li>
                     ))}
                   </ul>

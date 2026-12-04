@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 
 import { ArticleBlock, articleH2, articleText, InlineContent } from "@/components/blog/article-blocks";
+import { ArticleFeedback } from "@/components/blog/article-feedback";
+import { ArticleMeta } from "@/components/blog/article-meta";
+import { ArticleShare } from "@/components/blog/article-share";
+import { SectionLink } from "@/components/blog/section-link";
 import { Container } from "@/components/layout/container";
 import { LeadSection } from "@/components/sections/LeadSection";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -46,6 +50,18 @@ function articleAuthor(article: Article) {
  * byline, contents, «Підберемо систему…», the author line, «Читайте також» and the lead form come from here.
  * No cards, icons, accordions or sticky blocks: plain text on the site container.
  */
+/** Article H2 with the «copy link to this section» button (not for «Коротко»). `anchor` — the section's id when it differs from the heading's. */
+function SectionHeading({ id, anchor = id, title }: { id: string; anchor?: string; title: string }) {
+  return (
+    <div className="group/heading flex items-start gap-3">
+      <h2 id={id} className={articleH2}>
+        {title}
+      </h2>
+      <SectionLink anchor={anchor} title={title} />
+    </div>
+  );
+}
+
 export function BlogArticlePage({ article }: { article: Article }) {
   const { locale, meta } = article;
   const messages = getMessagesFor(locale);
@@ -58,8 +74,6 @@ export function BlogArticlePage({ article }: { article: Article }) {
   const sectionHref = `${blogHref}#${section.id}`;
   const related = relatedArticles(article);
   const authorName = author.role ? `${author.name}, ${author.role}` : author.name;
-  // «{author} · Оновлено {date} · {minutes} хв читання», with the date in <time>.
-  const byline = format(t.byline, { author: authorName, minutes: String(article.minutes) }).split("{date}");
 
   const crumbs = [
     { name: t.home, href: localizePath(routes.home, locale) },
@@ -97,11 +111,7 @@ export function BlogArticlePage({ article }: { article: Article }) {
             <p className="text-lead leading-relaxed text-muted">
               <InlineContent nodes={article.intro} locale={locale} />
             </p>
-            <p className="w-full border-t border-line pt-6 text-small text-muted">
-              {byline[0]}
-              <time dateTime={meta.updated}>{updated}</time>
-              {byline[1]}
-            </p>
+            <ArticleMeta locale={locale} date={meta.updated} minutes={article.minutes} author={authorName} className="w-full border-t border-line pt-6" />
           </Container>
 
           {/* 06: cover 21:9 — the LCP image. Only when the owner gives a photo (`cover`); otherwise no block
@@ -149,9 +159,7 @@ export function BlogArticlePage({ article }: { article: Article }) {
             {/* 09: sections */}
             {article.sections.map((item) => (
               <section key={item.id} aria-labelledby={item.id} className="flex scroll-mt-28 flex-col gap-4">
-                <h2 id={item.id} className={articleH2}>
-                  {item.title}
-                </h2>
+                <SectionHeading id={item.id} title={item.title} />
                 {item.blocks.map((block, index) => (
                   <ArticleBlock key={index} block={block} locale={locale} />
                 ))}
@@ -160,9 +168,7 @@ export function BlogArticlePage({ article }: { article: Article }) {
 
             {/* 10: «Підберемо систему…» — the section's commercial page (SILO) and the lead form. */}
             <section aria-labelledby="pidberemo" className="flex flex-col gap-4">
-              <h2 id="pidberemo" className={articleH2}>
-                {section.ctaTitle[locale]}
-              </h2>
+              <SectionHeading id="pidberemo" title={section.ctaTitle[locale]} />
               <p className={articleText}>
                 {section.ctaText[locale]} <InlineLink href={localizePath(section.href, locale)}>{section.hrefLabel[locale]}</InlineLink>.
               </p>
@@ -173,9 +179,7 @@ export function BlogArticlePage({ article }: { article: Article }) {
 
             {/* 11: FAQ (FAQPage JSON-LD from the same data) */}
             <section id={anchors.faq} aria-labelledby="faq-title" className="flex scroll-mt-28 flex-col gap-4">
-              <h2 id="faq-title" className={articleH2}>
-                {fixedHeadings[locale].faq}
-              </h2>
+              <SectionHeading id="faq-title" anchor={anchors.faq} title={fixedHeadings[locale].faq} />
               {article.faq.map((item) => (
                 <div key={item.question} className="flex flex-col gap-2 pt-4">
                   <h3 className="font-heading text-h3-sm font-semibold tracking-tight text-ink">{item.question}</h3>
@@ -186,18 +190,23 @@ export function BlogArticlePage({ article }: { article: Article }) {
               ))}
             </section>
 
+            {/* After the FAQ: «Стаття була корисною?» and «Поділитися статтею», lines above, between and below. */}
+            <div className="flex flex-col divide-y divide-line border-y border-line">
+              <ArticleFeedback slug={article.slug} />
+              <ArticleShare url={url} title={meta.title} description={meta.description} slug={article.slug} />
+            </div>
+
             {/* 12: author line */}
-            <p className="border-t border-line pt-6 text-small text-muted">
+            <p className="-mt-4 text-small text-muted lg:-mt-8">
               <span className="font-medium text-ink">{t.authorLabel}</span>{" "}
-              {format(t.authorLine, { author: authorName, about: author.about, date: updated })}
+              {/* «… Оновлено 3 грудня 2026 р..» → one full stop when the date already ends with one. */}
+              {format(t.authorLine, { author: authorName, about: author.about, date: updated }).replace(/\.\.$/, ".")}
             </p>
 
             {/* 13: «Читайте також» */}
             {related.length ? (
               <section aria-labelledby="related-title" className="flex flex-col gap-4">
-                <h2 id="related-title" className={articleH2}>
-                  {t.related}
-                </h2>
+                <SectionHeading id="related-title" title={t.related} />
                 <ul className={`flex list-disc flex-col gap-2 pl-6 ${articleText} marker:text-muted`}>
                   {related.map((item) => (
                     <li key={item.slug} className="pl-1">
