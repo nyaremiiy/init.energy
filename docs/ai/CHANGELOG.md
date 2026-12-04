@@ -15,6 +15,15 @@
 
 ---
 
+## 2026-12-04 — Стаття блогу «Як розрахувати ємність акумулятора для інвертора»
+- **Агент:** Claude Code
+- **Гілка:** feature/blog-battery-capacity (статус: змерджено в develop)
+- **Що зроблено:** файл власника `src/content/blog/yak-rozrakhuvaty-yemnist-akumulyatora.md` додано без змін тексту — перша стаття, що пройшла шлях «лише файл». Сторінка `/blog/yak-rozrakhuvaty-yemnist-akumulyatora/` (розділ «Резервне живлення»), пункт у `/blog/`, sitemap, `llms.txt`; статті тепер взаємно в «Читайте також» (через `related`).
+- **Числа звірено з даними:** 0,8 / 2,8 / 4,7 кВт·год (60 Вт × 12 год, 318 Вт × 8, 1 068 Вт × 4 ÷ 0,9), SVIT 600 тримає котел ≈ 13 год (865 Вт·год × 0,9 ÷ 60), ≈ 93 Аг при 51,2 В і ≈ 400 Аг при 12 В, 12 В 100 Аг: LiFePO₄ 6,9 / 3,6 год, свинцево-кислотний 3,6 / 1,9 год, 16 × SVIT PLUS 5000 = 81,9 кВт·год, будинок на ≈ 5 кВт·год — 4,3 год (`{hours.house.svitPlus5000}`). Розбіжностей немає.
+- **TODO(content):** обкладинки немає (`cover` не задано) — показується заглушка 21:9; `author: TODO`; `related` «invertor-dlya-gazovogo-kotla» і «invertor-chy-zaryadna-stanciya» ще не написані.
+- **Перевірено:** `npm test` (79), build, production: 200, один H1, title 48, description 142, JSON-LD BlogPosting / BreadcrumbList / FAQPage, 1440 і 360 без горизонтального скролу, 5 хв читання.
+- **Файли:** src/content/blog/yak-rozrakhuvaty-yemnist-akumulyatora.md, docs/ai/CHANGELOG.md
+
 ## 2026-12-04 — Блог: сторінка статті з одного файлу .md
 - **Агент:** Claude Code
 - **Гілка:** feature/blog (статус: змерджено в develop)
