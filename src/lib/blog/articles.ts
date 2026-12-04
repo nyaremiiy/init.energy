@@ -54,6 +54,10 @@ const isKnownAsset = (src: string) => existsSync(path.join(publicDir, src.split(
 function readAll(): Record<Locale, Article[]> {
   const files = readdirSync(blogDir).filter((file) => file.endsWith(".md"));
   const result: Record<Locale, Article[]> = { uk: [], en: [] };
+  // Links to other articles are checked against the files themselves: `next dev` builds BLOG_INDEX
+  // (and so isKnownPath) once at start, and an article added later would look like a missing page.
+  const articlePaths = new Set(files.filter((file) => !file.endsWith(".en.md")).map((file) => blogArticlePath(file.slice(0, -".md".length))));
+  const isKnownLink = (link: string) => isKnownPath(link) || articlePaths.has(link);
 
   for (const file of files) {
     const locale: Locale = file.endsWith(".en.md") ? "en" : "uk";
@@ -66,7 +70,7 @@ function readAll(): Record<Locale, Article[]> {
       locale,
       sections: blogSectionIds,
       authors: authorIds,
-      isKnownPath,
+      isKnownPath: isKnownLink,
       isKnownAsset,
       fill: (text) => fillSes(fillHours(text, locale), sesValues, (value) => formatNumber(value, locale)),
     });
