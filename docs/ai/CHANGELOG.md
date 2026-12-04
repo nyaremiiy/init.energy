@@ -15,6 +15,17 @@
 
 ---
 
+## 2026-12-04 — Відгуки й поширення статей у файл на сервері і звіт
+- **Агент:** Claude Code
+- **Гілка:** feature/blog-feedback-storage (статус: змерджено в develop)
+- **Що зроблено** (оновлений `design/blog-extras`, розділ D; блоки A–L — попередній запис):
+  - Server Action `src/app/actions/article-feedback.ts` → `storage/article-feedback.jsonl` (`ARTICLE_FEEDBACK_FILE`, файл у `.gitignore`): `{ at, type, slug, locale, value | method }`. Без IP, user-agent, cookie й імен — тому пише й без згоди на cookie (GA4-подія — як і раніше, лише зі згодою). Виклик — з «Так / Ні» і з кожного каналу «Поділитися».
+  - Перевірка на сервері (`lib/article-feedback.ts`): стаття існує в цій мові, `value` — yes / no, `method` — telegram / viber / facebook / copy / native, інше відкидається; ліміт 30 записів за хвилину на процес (у пам'яті); помилка запису не показується й не ламає сторінку. Один відгук на статтю за сесію — sessionStorage на клієнті (як і було).
+  - `npm run feedback:report` (`scripts/feedback-report.mjs`): таблиця по статтях — «Так», «Ні», % «Так», поширення по каналах, за весь час і за 30 днів; лише читає файл. Як запустити — `docs/blog.md`; також README, `storage/README.md`.
+  - Рішення в CONTEXT: лічильників на сторінках немає, база — пізніше разом із заявками.
+- **Перевірено:** 4 тести (запис без персональних даних, відкидання неіснуючої статті / значення / каналу / мови, ліміт, звіт за весь час і з дати), `npm test` (84), lint, build. Production без згоди на cookie: «Так» і «Копіювати посилання» → 2 рядки у файлі, `dataLayer` порожній, `npm run feedback:report` показав 1 / 0 / 100 % / copy 1. Тестові рядки видалено. LCP статті на 360 px — 1,47–1,68 с, CLS 0, запити лише до власного домену.
+- **Файли:** src/app/actions/article-feedback.ts, src/lib/article-feedback.ts (+ тест), scripts/feedback-report.mjs, src/components/blog/{article-feedback,article-share}.tsx, package.json, .gitignore, storage/README.md, README.md, docs/blog.md, docs/ai/{CONTEXT,CHANGELOG}.md
+
 ## 2026-12-04 — Стаття блогу: рядок мети з іконками, посилання на розділ, «Корисна?», «Поділитися»
 - **Агент:** Claude Code
 - **Гілка:** feature/blog-extras (статус: змерджено в develop)
