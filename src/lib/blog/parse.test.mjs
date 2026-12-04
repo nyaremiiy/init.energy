@@ -72,7 +72,7 @@ test("slugify: Ukrainian transliteration for anchors", () => {
 
 test("frontmatter: required fields, lengths, section, author, dates", () => {
   fails(article({ head: { title: undefined } }), /test\.md:1: .*title/);
-  fails(article({ head: { title: "а".repeat(71) } }), /title довший за 70/);
+  fails(article({ head: { title: "а".repeat(61) } }), /title довший за 60/);
   fails(article({ head: { description: "Коротко." } }), /description має бути 140–160/);
   fails(article({ head: { section: "blog" } }), /:4: невідомий section/);
   fails(article({ head: { author: "nobody" } }), /невідомий author/);

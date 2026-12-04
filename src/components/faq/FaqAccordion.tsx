@@ -4,6 +4,7 @@ import { Minus, Plus } from "lucide-react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 
+import { ArrowLink } from "@/components/ui/arrow-link";
 import { chipClasses } from "@/components/ui/chip-styles";
 import type { FaqTopic } from "@/content/faq";
 
@@ -12,6 +13,8 @@ type FaqItem = {
   topic: FaqTopic;
   question: string;
   answer: string;
+  /** Article or page on the question, shown under the answer. */
+  link?: { href: string; label: string };
 };
 
 type FaqAccordionProps = {
@@ -151,18 +154,23 @@ export function FaqAccordion({
                 }`}
               >
                 <div className="overflow-hidden">
-                  <p
+                  <div
                     ref={(node) => {
                       if (!node || !untilFound) return;
                       if (isOpen) node.removeAttribute("hidden");
                       else node.setAttribute("hidden", "until-found");
                     }}
-                    className={`max-w-180 pt-4 pl-10 text-body leading-relaxed text-muted sm:pl-12 ${
+                    className={`flex max-w-180 flex-col items-start gap-3 pt-4 pl-10 sm:pl-12 ${
                       isOpen || untilFound ? "" : "invisible"
                     }`}
                   >
-                    {item.answer}
-                  </p>
+                    <p className="text-body leading-relaxed text-muted">{item.answer}</p>
+                    {item.link ? (
+                      <ArrowLink href={item.link.href} wrap tabIndex={isOpen ? undefined : -1}>
+                        {item.link.label}
+                      </ArrowLink>
+                    ) : null}
+                  </div>
                 </div>
               </div>
             </li>

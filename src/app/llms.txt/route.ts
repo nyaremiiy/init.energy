@@ -111,7 +111,7 @@ export function GET() {
     "",
     "## Часті питання",
     "",
-    ...faqForPage("home").flatMap((faq) => [`### ${faq.question.uk}`, "", faq.answer.uk, ""]),
+    ...faqForPage("home").flatMap((faq) => [`### ${faq.question.uk}`, "", faq.answer.uk, ...(faq.link ? ["", `Детальніше: ${absoluteUrl(faq.link.href)}`] : []), ""]),
     "## English",
     "",
     link(en.meta.homeTitle, localizePath(routes.home, "en"), en.meta.homeDescription),

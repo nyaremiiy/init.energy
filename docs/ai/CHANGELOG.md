@@ -15,6 +15,22 @@
 
 ---
 
+## 2026-12-04 — 11 статей блогу, числа СЕС у статтях і посилання з FAQ головної
+- **Агент:** Claude Code
+- **Гілка:** feature/blog-faq-links (статус: змерджено в develop)
+- **Що зроблено** (за `design/blog-faq`):
+  - **Статті:** 9 нових файлів власника в `src/content/blog/` і оновлені `yak-vybraty-invertor.md`, `yak-rozrakhuvaty-yemnist-akumulyatora.md` — текст без змін. У новій версії статті про акумулятор не було `cover` — три рядки обкладинки SVIT PLUS 5000 з попередньої задачі повернуто в шапку. СЕС: skilky-koshtuye-ses, skilky-paneley-dlya-budynku, ses-pid-chas-vidkliuchennia, za-skilky-okupayetsya-ses, soniachni-paneli-vzymku, zelenyi-taryf-2026, kredyt-na-soniachni-paneli; резерв: generator-chy-zaryadna-stanciya, na-skilky-vystachyt-zaryadnoyi-stanciyi, yak-vybraty-invertor, yak-rozrakhuvaty-yemnist-akumulyatora. Усі `related` тепер існують.
+  - **`{ses.<кВт>.<поле>}`** (`lib/blog/placeholders.ts` + тест: `{ses.5.panels}` = 9, `{ses.10.panels}` = 18, `{ses.5.year}` = «5 900»): 12 полів з `powerFacts` сторінки потужності; неіснуюча потужність / поле — помилка `файл:рядок`.
+  - **Title:** ≤ 60 у парсері (було 70); у вкладці — `title | INIT ENERGY`, якщо разом ≤ 60, інакше без бренду (`messages.blog.titleSuffix`).
+  - **FAQ головної:** поле `link` у `faq.ts`, 12 посилань під відповідями (`ArrowLink` під текстом у розгорнутому пункті; у закритому — поза Tab-порядком), на `/en/` — 3 (`/en/cec/10-kvt/`, `/en/rezervne-zhyvlennya/`, `/en/cec/#ses-regions`) з англійськими підписами; `apartment-backup` має посилання й у каталозі продуктів. FAQPage JSON-LD — без посилань, `llms.txt` — «Детальніше: URL» після відповіді.
+- **Перевірено:** `npm test` (80), lint з `lint:tokens`, build. Production: 11 статей — 200, один H1, title 47–59, description 142–156, Organization + BlogPosting + BreadcrumbList + FAQPage, у `<main>` немає `{…}`; 25 внутрішніх адрес зі статей — 200, крім `/polityka-konfidentsiinosti/` (посилання форми заявки, сторінка ще запланована — так було й раніше); головна — 12 посилань у FAQ, `/en/` — 3; числа у статтях = `/cec/5-kvt/`, `/cec/10-kvt/`, `/cec/20-kvt/` (5 900 / 9 панелей / 23 м², 11 800 / 18 / ≈ 1 700 / ≈ 350, 23 500 / 36); 360 px — 6 статей з таблицями й головна без горизонтального скролу, рядок посилання у FAQ у межах екрана.
+- **TODO(content) для власника:**
+  - автор статей (ім'я, посада) — `content/authors.ts`, зараз «Інженер INIT ENERGY» (E-E-A-T);
+  - звірити з інженерами: інвертор 1–3 кВт для квартири; пускові струми «у кілька разів»; AGM — «орієнтовно половина» ємності; панелі служать «понад 20 років»;
+  - ціни ринку («Скільки коштує», «Окупність»), умови «зеленого тарифу» й кредиту — з джерел, перевірено 04.12.2026; переглядати раз на квартал або при змінах НКРЕКП / програми;
+  - обкладинок у 9 статтях немає (заглушка 21:9): є лише в `yak-vybraty-invertor` і `yak-rozrakhuvaty-yemnist-akumulyatora`.
+- **Файли:** src/content/blog/*.md (11), src/content/faq.ts, src/lib/blog/{parse,articles,title,placeholders}.ts (+ тести), src/components/faq/FaqAccordion.tsx, src/components/sections/home/faq-section.tsx, src/app/llms.txt/route.ts, messages/{uk,en}.json, docs/blog.md, docs/ai/{CONTEXT,CHANGELOG}.md
+
 ## 2026-12-04 — Обкладинка статті про акумулятор
 - **Агент:** Claude Code
 - **Гілка:** content/blog-battery-cover (статус: змерджено в develop)
