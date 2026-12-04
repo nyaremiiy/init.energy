@@ -1854,7 +1854,6 @@
     "breadcrumbsLabel": "Breadcrumbs",
     "authorFallback": "INIT ENERGY engineer",
     "authorFallbackAbout": "Designs backup power systems and solar plants",
-    "byline": "{author} · Updated {date} · {minutes} min read",
     "authorLine": "{author}. {about}. Updated {date}.",
     "authorLabel": "Author:",
     "toc": "Contents",
@@ -1862,6 +1861,23 @@
     "related": "Read also",
     "leadLink": "Request a quote",
     "published": "Published {date}",
-    "titleSuffix": " | INIT ENERGY"
+    "titleSuffix": " | INIT ENERGY",
+    "extras": {
+      "updated": "Updated {date}",
+      "minutes": "{minutes} min read",
+      "copySection": "Copy the link to the section “{title}”",
+      "sectionCopied": "Link copied",
+      "feedbackTitle": "Was this article helpful?",
+      "yes": "Yes",
+      "no": "No",
+      "thanks": "Thank you for your answer",
+      "shareTitle": "Share this article",
+      "share": "Share",
+      "shareTelegram": "Share on Telegram",
+      "shareViber": "Share on Viber",
+      "shareFacebook": "Share on Facebook",
+      "copyLink": "Copy link",
+      "copied": "Copied"
+    }
   }
 }

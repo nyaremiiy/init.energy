@@ -1855,7 +1855,6 @@
     "breadcrumbsLabel": "Навігаційний ланцюжок",
     "authorFallback": "Інженер INIT ENERGY",
     "authorFallbackAbout": "Проєктує системи резервного живлення й сонячні станції",
-    "byline": "{author} · Оновлено {date} · {minutes} хв читання",
     "authorLine": "{author}. {about}. Оновлено {date}.",
     "authorLabel": "Автор:",
     "toc": "Зміст",
@@ -1863,6 +1862,23 @@
     "related": "Читайте також",
     "leadLink": "Залишити заявку на розрахунок",
     "published": "Опубліковано {date}",
-    "titleSuffix": " | INIT ENERGY"
+    "titleSuffix": " | INIT ENERGY",
+    "extras": {
+      "updated": "Оновлено {date}",
+      "minutes": "{minutes} хв читання",
+      "copySection": "Копіювати посилання на розділ «{title}»",
+      "sectionCopied": "Посилання скопійовано",
+      "feedbackTitle": "Стаття була корисною?",
+      "yes": "Так",
+      "no": "Ні",
+      "thanks": "Дякуємо за відповідь",
+      "shareTitle": "Поділитися статтею",
+      "share": "Поділитися",
+      "shareTelegram": "Поділитися в Telegram",
+      "shareViber": "Поділитися у Viber",
+      "shareFacebook": "Поділитися у Facebook",
+      "copyLink": "Копіювати посилання",
+      "copied": "Скопійовано"
+    }
   }
 }

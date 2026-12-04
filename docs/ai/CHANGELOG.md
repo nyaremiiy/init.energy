@@ -15,6 +15,19 @@
 
 ---
 
+## 2026-12-04 — Стаття блогу: рядок мети з іконками, посилання на розділ, «Корисна?», «Поділитися»
+- **Агент:** Claude Code
+- **Гілка:** feature/blog-extras (статус: змерджено в develop)
+- **Що зроблено** (за `design/blog-extras`, блоки A–L):
+  - **A / L:** `ArticleMeta` — `User` автор · `CalendarDays` «Оновлено {дата}» (`<time>`) · `Clock` «N хв читання», `flex-wrap`; на `/blog/` під кожною статтею — дата й хвилини. Ключ `blog.byline` прибрано.
+  - **B:** кнопка 36 px з `Link` біля кожного H2 статті, крім «Коротко» (розділи, «Підберемо…», FAQ → `#faq`, «Читайте також»): копіює `URL#якір`, ставить якір в адресу, 2 с `Check` і підказка «Посилання скопійовано» праворуч над кнопкою. H2 лишається в серверному HTML, кнопка — поруч (не всередині заголовка, щоб не змінювати його назву для скрінрідера).
+  - **C:** після FAQ — «Стаття була корисною?» (Так / Ні → `article_feedback` з аналітичною згодою, «Дякуємо за відповідь», sessionStorage) і «Поділитися статтею» (Telegram, Viber, Facebook, копіювання; на телефоні — системне меню); лінії зверху, між і знизу; далі рядок автора.
+  - Нове: `ui/circle-styles.ts`, іконки `TelegramIcon`, `ViberIcon`; таблиця подій аналітики в README (`article_feedback`, `share` і наявні).
+  - Попутно: у рядку автора було «2026 р..» — тепер одна крапка.
+- **Відхилення:** «Поділитися» на телефоні — коли є `navigator.share` **і** сенсорний екран (`pointer: coarse`): `navigator.share` є й у Safari / Edge на комп'ютері, там лишаються месенджери. Іконка `Share2` — праворуч від тексту (так `Button` ставить іконки на всьому сайті).
+- **Перевірено** (production, headless Edge): 1440 — рядок мети з іконками, 11 кнопок розділів (прозорі, з'являються при фокусі), копіювання розділу → `…#yaka-potuzhnist-potribna` і підказка, «Копіювати посилання» → canonical і «Скопійовано», «Так» → «Дякуємо за відповідь» + sessionStorage; без згоди `dataLayer` без подій, зі згодою — `article_feedback` і `share` (`method: copy`); кола вирівняні по правому краю. 360 з сенсорним екраном — кнопки розділів видно, «Поділитися» на всю ширину + коло, рядок 48 px, без горизонтального скролу. LCP статті на 360 px (CPU ×4, ~1,6 Мбіт/с) — 1,53–1,69 с, CLS 0; запити лише до власного домену. test, lint з `lint:tokens`, build.
+- **Файли:** src/components/blog/{article-meta,section-link,article-feedback,article-share,copy-text}.tsx/ts, src/components/ui/{circle-styles.ts,social-icons.tsx}, src/components/pages/{blog-article-page,blog-page}.tsx, messages/{uk,en}.json, README.md, docs/ai/{CONTEXT,CHANGELOG}.md
+
 ## 2026-12-04 — Посилання у FAQ головної — лише на статті
 - **Агент:** Claude Code
 - **Гілка:** fix/faq-links-to-articles (статус: змерджено в develop)
