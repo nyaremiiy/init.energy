@@ -15,6 +15,13 @@
 
 ---
 
+## 2026-12-04 — Статті блогу без фото
+- **Агент:** Claude Code
+- **Гілка:** content/blog-no-photos (статус: змерджено в develop)
+- **Що зроблено:** рішення власника — статті завжди без фото, крім тих, де він прямо дасть фото. Шаблон статті без `cover` більше не показує блок обкладинки й заглушку 21:9 (`MediaPlaceholder` прибрано зі статті); з `yak-vybraty-invertor.md` і `yak-rozrakhuvaty-yemnist-akumulyatora.md` видалено `cover`, `coverAlt`, `coverCaption` (текст без змін). Поле `cover` лишилось у форматі — для фото, які дасть власник. BlogPosting JSON-LD без `image`, LCP статей — текст.
+- **Перевірено:** test, lint, build; у HTML статей немає `<figure>` і заглушки.
+- **Файли:** src/components/pages/blog-article-page.tsx, src/content/blog/{yak-vybraty-invertor,yak-rozrakhuvaty-yemnist-akumulyatora}.md, docs/blog.md, docs/ai/{CONTEXT,CHANGELOG}.md
+
 ## 2026-12-04 — Посилання між новими статтями в dev
 - **Агент:** Claude Code
 - **Гілка:** fix/blog-dev-links (статус: змерджено в develop)

@@ -5,9 +5,6 @@ section: rezervne-zhyvlennya
 author: TODO
 published: 2026-12-03
 updated: 2026-12-03
-cover: /images/rezervne-zhyvlennya/hero-1920.avif
-coverAlt: Гібридний інвертор, батарея й щиток на стіні гаража
-coverCaption: Інвертор з батареєю на стіні гаража: коли зникає світло, будинок перемикається на них сам.
 queries: як вибрати інвертор для квартири; як вибрати інвертор для будинку; інвертор для дому з акумулятором
 related: yak-rozrakhuvaty-yemnist-akumulyatora; generator-chy-zaryadna-stanciya; na-skilky-vystachyt-zaryadnoyi-stanciyi
 ---
