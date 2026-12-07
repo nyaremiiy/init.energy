@@ -115,6 +115,22 @@ const homeOrder = [
   "coverage",
 ];
 
+/** Order of the 9 /cec/ questions (owner's brief 2026-12-07, search suggestions). */
+const solarOrder = [
+  "ses-choose-panels",
+  "ses-grid-vs-hybrid",
+  "ses-panels-per-inverter",
+  "ses-installation",
+  "ses-permit",
+  "ses-lifespan",
+  "ses-cleaning",
+  "ses-supplier",
+  "turnkey-price",
+];
+
+/** Pages with a curated question order. */
+const pageOrder: Partial<Record<FaqPage, string[]>> = { home: homeOrder, solar: solarOrder };
+
 export type FaqTopic = "backup" | "solar" | "products" | "warranty";
 
 /** Pages where an entry is shown; the home page has a curated question order. */
@@ -380,32 +396,6 @@ export const faqList: Faq[] = [
     },
   },
   {
-    id: "solar-sizing",
-    topic: "solar",
-    pages: ["solar"],
-    question: {
-      uk: "Як підібрати потужність сонячної електростанції?",
-      en: "How do I choose the size of a solar power plant?",
-    },
-    answer: {
-      uk: "Потужність рахують від річного споживання і регіону: від області залежить, скільки енергії дасть 1 кВт панелей. Попередню цифру покаже калькулятор, а точну конфігурацію інженер INIT ENERGY підтвердить після розмови.",
-      en: "The size follows from your annual consumption and region: the oblast sets how much energy 1 kW of panels produces. The calculator gives a first estimate, and an INIT ENERGY engineer confirms the exact configuration after a call.",
-    },
-  },
-  {
-    id: "backup-then-solar",
-    topic: "solar",
-    pages: ["solar"],
-    question: {
-      uk: "Чи можна почати з резервного живлення, а панелі додати пізніше?",
-      en: "Can I start with backup power and add panels later?",
-    },
-    answer: {
-      uk: "Так. Якщо плануєте СЕС, скажіть про це інженеру одразу — він підбере обладнання, до якого пізніше можна буде підключити сонячні панелі.",
-      en: "Yes. If you plan a solar plant, tell the engineer up front — they will choose equipment that solar panels can be connected to later.",
-    },
-  },
-  {
     id: "warranty",
     topic: "warranty",
     pages: ["products"],
@@ -552,6 +542,120 @@ export const faqList: Faq[] = [
     },
     link: { href: blogArticlePath("kredyt-na-soniachni-paneli"), label: { uk: "Кредит на сонячні панелі: умови державної програми", en: "Loan for solar panels: terms of the state programme" }, locales: ["uk"] },
   },
+  // /cec/ questions as people type them into Google (search suggestions, owner's brief 2026-12-07).
+  // First sentence — a direct answer; the line under it leads to the blog article (Ukrainian only).
+  {
+    id: "ses-choose-panels",
+    topic: "solar",
+    pages: ["solar"],
+    question: {
+      uk: "Як вибрати сонячні панелі для дому?",
+      en: "How do I choose solar panels for a house?",
+    },
+    answer: {
+      uk: "Для дому зазвичай беруть монокристалічні панелі 550–570 Вт, бажано N-type, від виробника з гарантією потужності 25–30 років і сертифікатами IEC 61215 та IEC 61730. На скатний дах — односторонні, на землю чи плоский дах варто порахувати двосторонні.",
+      en: "For a house people usually choose monocrystalline panels of 550–570 W, preferably N-type, from a manufacturer with a 25–30-year power warranty and IEC 61215 and IEC 61730 certificates. Single-sided panels suit a pitched roof; for the ground or a flat roof, bifacial panels are worth calculating.",
+    },
+    link: { href: blogArticlePath("yak-vybraty-soniachni-paneli"), label: { uk: "Як вибрати сонячні панелі: технологія, гарантія, сертифікати", en: "How to choose solar panels: technology, warranty, certificates" }, locales: ["uk"] },
+  },
+  {
+    id: "ses-grid-vs-hybrid",
+    topic: "solar",
+    pages: ["solar"],
+    question: {
+      uk: "Мережева, гібридна чи автономна СЕС: що обрати?",
+      en: "Grid-tied, hybrid or off-grid solar plant: which to choose?",
+    },
+    answer: {
+      uk: "Для будинку з відключеннями світла — гібридну: вона економить і продає надлишок, як мережева, і живить будинок, коли мережі немає, — удень від сонця, а з батареєю й уночі. Мережева під час відключень вимикається, автономна потрібна лише там, де мережі немає.",
+      en: "For a house with power outages, a hybrid one: like a grid-tied plant it saves money and sells surplus, and it powers the house when the grid is down — from the sun by day and, with a battery, at night too. A grid-tied plant switches off during outages; an off-grid one is only needed where there is no grid.",
+    },
+    link: { href: `${blogArticlePath("ses-pid-chas-vidkliuchennia")}#merezheva-hibrydna-chy-avtonomna`, label: { uk: "Мережева, гібридна й автономна станція: порівняння", en: "Grid-tied, hybrid and off-grid plants: a comparison" }, locales: ["uk"] },
+  },
+  {
+    id: "ses-panels-per-inverter",
+    topic: "solar",
+    pages: ["solar"],
+    question: {
+      uk: "Скільки панелей можна підключити до інвертора?",
+      en: "How many panels can be connected to an inverter?",
+    },
+    answer: {
+      uk: "Це визначають три параметри з паспорта інвертора: максимальна потужність панелей, максимальна вхідна напруга й діапазон MPPT, а також струм на вхід. Напруга ланцюжка не може перевищувати максимум інвертора навіть у морози, тому розрахунок роблять за паспортами конкретних панелей та інвертора.",
+      en: "Three figures from the inverter datasheet decide it: the maximum panel power, the maximum input voltage and MPPT range, and the current per input. The string voltage must not exceed the inverter maximum even in frost, so the calculation is made from the datasheets of the specific panels and inverter.",
+    },
+    link: { href: blogArticlePath("skilky-paneley-do-invertora"), label: { uk: "Як порахувати панелі в ланцюжку: приклад для інвертора 6 кВт", en: "How to count panels in a string: an example for a 6 kW inverter" }, locales: ["uk"] },
+  },
+  {
+    id: "ses-installation",
+    topic: "solar",
+    pages: ["solar"],
+    question: {
+      uk: "Як проходить монтаж сонячних панелей на даху?",
+      en: "How are solar panels installed on a roof?",
+    },
+    answer: {
+      uk: "Монтаж іде в п'ять етапів: огляд, проєкт і комерційна пропозиція, кріплення й панелі, підключення інвертора й батареї, запуск і налаштування. Кріплення підбирають під покрівлю, а найкраще панелі працюють на південному схилі з нахилом 20–40° без тіні. Строки інженер називає після огляду.",
+      en: "Installation goes in five stages: survey, design and quote, mounting and panels, connecting the inverter and battery, commissioning and setup. The mounting is chosen for the roofing, and panels work best on a south-facing slope tilted 20–40° with no shade. An engineer gives the timing after the survey.",
+    },
+    link: { href: blogArticlePath("montazh-soniachnykh-paneley"), label: { uk: "Монтаж на даху і на землі: етапи, кріплення, кут нахилу", en: "Roof and ground installation: stages, mounting, tilt angle" }, locales: ["uk"] },
+  },
+  {
+    id: "ses-permit",
+    topic: "solar",
+    pages: ["solar"],
+    question: {
+      uk: "Чи потрібен дозвіл на встановлення сонячних панелей?",
+      en: "Do I need a permit to install solar panels?",
+    },
+    answer: {
+      uk: "Для станції на даху чи фасаді — ні: з 2026 року такі роботи звільнені від дозвільних і реєстраційних процедур у будівництві. Монтаж виконують на підставі звіту про технічне обстеження будівлі, а для продажу надлишку станцію оформлюють в обленерго. Допомагаємо з документами.",
+      en: "Not for a plant on a roof or facade: since 2026 such work has been exempt from construction permit and registration procedures. Installation is done on the basis of a technical survey report of the building, and to sell surplus the plant is registered with the regional grid operator. We help with the documents.",
+    },
+    link: { href: blogArticlePath("dozvil-na-soniachni-paneli"), label: { uk: "Дозвіл, технічне обстеження й обленерго: що потрібно у 2026 році", en: "Permit, technical survey and the grid operator: what is needed in 2026" }, locales: ["uk"] },
+  },
+  {
+    id: "ses-lifespan",
+    topic: "solar",
+    pages: ["solar"],
+    question: {
+      uk: "Скільки років служать сонячні панелі?",
+      en: "How many years do solar panels last?",
+    },
+    answer: {
+      uk: "25–30 років і довше: на такий строк виробники зазвичай дають гарантію потужності, а після неї панелі працюють далі з дещо меншою потужністю. Інвертор служить менше за панелі, а літій-залізо-фосфатні батареї розраховані на тисячі циклів заряду.",
+      en: "25–30 years and longer: manufacturers usually give a power warranty for that term, and after it the panels keep working at slightly lower output. The inverter lasts less than the panels, and lithium iron phosphate batteries are rated for thousands of charge cycles.",
+    },
+    link: { href: blogArticlePath("skilky-sluzhat-soniachni-paneli"), label: { uk: "Строк служби панелей, інвертора й батареї та дві гарантії", en: "Service life of panels, inverter and battery, and the two warranties" }, locales: ["uk"] },
+  },
+  {
+    id: "ses-cleaning",
+    topic: "solar",
+    pages: ["solar"],
+    question: {
+      uk: "Чи потрібно мити сонячні панелі?",
+      en: "Do solar panels need washing?",
+    },
+    answer: {
+      uk: "На похилому даху здебільшого ні — дощ змиває пил сам. Мити варто, коли бруд не сходить (пилок, послід, пил біля доріг) і генерація в ясні дні помітно впала: м'якою щіткою й чистою водою, без мийки високого тиску. Після запуску INIT ENERGY супроводжує станцію до кінця її служби.",
+      en: "On a sloped roof mostly not — rain washes the dust off. Washing is worth it when dirt stays (pollen, bird droppings, road dust) and output on clear days has dropped noticeably: with a soft brush and clean water, without a pressure washer. After commissioning INIT ENERGY supports the plant for its whole service life.",
+    },
+    link: { href: blogArticlePath("chy-potribno-myty-soniachni-paneli"), label: { uk: "Як мити панелі й що перевіряти в станції раз на рік", en: "How to wash panels and what to check in the plant once a year" }, locales: ["uk"] },
+  },
+  {
+    id: "ses-supplier",
+    topic: "solar",
+    pages: ["solar"],
+    question: {
+      uk: "Де краще купити сонячні панелі?",
+      en: "Where is the best place to buy solar panels?",
+    },
+    answer: {
+      uk: "У компанії, яка робить станцію під ключ: огляд, проєкт, обладнання, монтаж, запуск і сервіс — тоді за весь результат відповідає один підрядник. Перевірте, чи є власні інженери, офіційне обладнання з гарантією в Україні, договір і реальні об'єкти.",
+      en: "From a company that builds the plant turnkey: survey, design, equipment, installation, commissioning and service — then one contractor is responsible for the whole result. Check that it has its own engineers, official equipment with a warranty in Ukraine, a contract and real completed sites.",
+    },
+    link: { href: blogArticlePath("de-kupyty-soniachni-paneli"), label: { uk: "Як обрати постачальника: що перевірити й які документи вимагати", en: "How to choose a supplier: what to check and which documents to ask for" }, locales: ["uk"] },
+  },
   {
     id: "turnkey-price",
     topic: "warranty",
@@ -564,71 +668,7 @@ export const faqList: Faq[] = [
       uk: "Вартість залежить від споживання, потрібних годин резерву і потужності СЕС. Залиште заявку — інженер підбере конфігурацію і назве вартість обладнання, монтажу й запуску однією сумою.",
       en: "The price depends on your consumption, the hours of backup you need and the solar plant size. Leave a request — an engineer will choose the configuration and quote equipment, installation and commissioning as one sum.",
     },
-  },
-  {
-    id: "ses-grid-vs-hybrid",
-    topic: "solar",
-    pages: ["solar"],
-    question: {
-      uk: "Чим мережева СЕС відрізняється від гібридної?",
-      en: "How is a grid-tied solar plant different from a hybrid one?",
-    },
-    answer: {
-      uk: "Мережева СЕС віддає енергію в мережу й не працює під час відключень, бо без мережі вона відключається. Гібридна має накопичувач SVIT: вона запасає надлишок сонячної енергії на вечір і живить будинок під час відключень.",
-      en: "A grid-tied plant feeds energy into the grid and stops working during outages. A hybrid plant has a SVIT battery: it stores surplus solar energy for the evening and keeps the house powered during outages.",
-    },
-  },
-  {
-    id: "ses-off-grid",
-    topic: "solar",
-    pages: ["solar"],
-    question: {
-      uk: "Чи можна мати СЕС без підключення до мережі?",
-      en: "Can I have a solar plant without a grid connection?",
-    },
-    answer: {
-      uk: "Так. Автономна станція працює без мережі: панелі заряджають накопичувач, а від нього живиться будинок або об'єкт. Такий варіант підходить для ділянок, куди електрику ще не провели.",
-      en: "Yes. An off-grid plant runs without the grid: the panels charge the battery, and the battery powers the house or site. This suits plots where electricity has not been connected.",
-    },
-  },
-  {
-    id: "ses-hybrid-how",
-    topic: "solar",
-    pages: ["solar"],
-    question: {
-      uk: "Як працює гібридна СЕС?",
-      en: "How does a hybrid solar plant work?",
-    },
-    answer: {
-      uk: "Сонячні панелі виробляють струм, поки є сонце. Інвертор розподіляє його між будинком, накопичувачем і мережею, а надлишок запасається в батареї на вечір і на час відключень.",
-      en: "Solar panels generate power while the sun shines. The inverter distributes it between the house, the battery and the grid, and surplus is stored in the battery for the evening and for outages.",
-    },
-  },
-  {
-    id: "ses-steps",
-    topic: "solar",
-    pages: ["solar"],
-    question: {
-      uk: "Які етапи створення СЕС під ключ?",
-      en: "What are the stages of building a turnkey solar plant?",
-    },
-    answer: {
-      uk: "Спочатку рахуємо споживання, далі розробляємо проєкт і конфігурацію, називаємо кошторис під ключ, потім монтуємо й запускаємо станцію. Після запуску супроводжуємо її сервісом. Тривалість кожного етапу інженер уточнює для вашого об'єкта.",
-      en: "First we estimate consumption, then design the project and configuration, quote the turnkey price, then install and commission the plant. After commissioning we support it with service. An engineer confirms the duration of each stage for your site.",
-    },
-  },
-  {
-    id: "ses-service",
-    topic: "warranty",
-    pages: ["solar"],
-    question: {
-      uk: "Чи потрібне обслуговування СЕС після запуску?",
-      en: "Does a solar plant need servicing after commissioning?",
-    },
-    answer: {
-      uk: "Так, станцію варто регулярно перевіряти. INIT ENERGY супроводжує її після запуску, а умови гарантії визначаються для кожного обладнання окремо. Їх уточнить інженер ще до укладення договору.",
-      en: "Yes, the plant should be checked regularly. INIT ENERGY supports it after commissioning, and warranty terms are set for each piece of equipment separately. An engineer will clarify them before the contract is signed.",
-    },
+    link: { href: blogArticlePath("skilky-koshtuye-ses"), label: { uk: "Скільки коштує сонячна станція: ціни ринку й з чого вони складаються", en: "How much a solar plant costs: market prices and what they are made of" }, locales: ["uk"] },
   },
   {
     id: "svit-plus-5000-lifetime",
@@ -1015,6 +1055,7 @@ export const faqList: Faq[] = [
 
 export function faqForPage(page: FaqPage): Faq[] {
   const list = faqList.filter((faq) => faq.pages.includes(page));
-  if (page !== "home") return list;
-  return homeOrder.map((id) => list.find((faq) => faq.id === id)).filter((faq): faq is Faq => Boolean(faq));
+  const order = pageOrder[page];
+  if (!order) return list;
+  return order.map((id) => list.find((faq) => faq.id === id)).filter((faq): faq is Faq => Boolean(faq));
 }
