@@ -15,6 +15,20 @@
 
 ---
 
+## 2026-12-07 — FAQ сторінки /cec/ за пошуковими запитами і 7 нових статей
+- **Агент:** Claude Code
+- **Гілка:** feature/cec-faq-articles (статус: змерджено в develop)
+- **Що зроблено** (за `design/cec-faq`):
+  - **Статті** (розділ `ses`, текст без змін): yak-vybraty-soniachni-paneli, skilky-paneley-do-invertora, montazh-soniachnykh-paneley, dozvil-na-soniachni-paneli, skilky-sluzhat-soniachni-paneli, chy-potribno-myty-soniachni-paneli, de-kupyty-soniachni-paneli. Усього статей — 18 (14 — СЕС, 4 — резерв).
+  - **FAQ `/cec/`** — 9 питань у порядку `solarOrder` (`faqForPage` бере порядок з `pageOrder`, як `homeOrder`): вибір панелей, мережева / гібридна / автономна (переписано, без «накопичувач SVIT»), скільки панелей до інвертора, монтаж, дозвіл, строк служби, миття, де купити, ціна під ключ. Під кожною відповіддю — `link` на статтю (`locales: ["uk"]`); англійські питання й відповіді — повні, без посилань. Видалено записи `solar-sizing`, `backup-then-solar`, `ses-off-grid`, `ses-hybrid-how`, `ses-steps`, `ses-service` (ніде більше не використовувались). JSON-LD FAQPage — з тих самих даних, без посилань; окремого розділу FAQ `/cec/` у `llms.txt` немає.
+- **Відхилення:** у `skilky-paneley-do-invertora.md` у посиланні на паспорт Deye дужки в URL (`sun-(3-6)k`) закодовано як `%28` / `%29` — парсер блогу обриває посилання на `)`. Видимий текст і адреса ті самі.
+- **Перевірено:** `npm test`, lint з `lint:tokens`, build. Production: 18 статей — 200, один H1, title 45–59, description 141–160, плейсхолдерів немає; 32 внутрішні адреси зі статей — 200, крім `/polityka-konfidentsiinosti/` (запланована, посилання форми заявки — як раніше); `/cec/` — 9 питань у новому порядку, 9 посилань на статті, якір `#merezheva-hibrydna-chy-avtonomna` є в статті; `/en/cec/` — 9 англійських питань без посилань на статті; `/blog/` — 18 статей; 360 px без горизонтального скролу (`/cec/`, `/en/cec/`, `/blog/`, 7 нових статей).
+- **TODO(content) для власника:**
+  - автор статей (`content/authors.ts`, зараз «Інженер INIT ENERGY»);
+  - звірити з інженерами: «у морози Voc +10–15 %» і приклад «≈ 8 панелей у ланцюжку» (умовні, позначені як приклад); «інвертор служить менше за панелі»; кріплення для різних покрівель; що раз на рік перевіряє сервіс;
+  - дані про дозволи — рішення уряду від 29.01.2026 (постанова № 406 зі змінами); переглянути при змінах.
+- **Файли:** src/content/blog/*.md (7 нових, 1 правка URL), src/content/faq.ts, docs/ai/{CONTEXT,CHANGELOG}.md
+
 ## 2026-12-04 — Відгуки й поширення статей у файл на сервері і звіт
 - **Агент:** Claude Code
 - **Гілка:** feature/blog-feedback-storage (статус: змерджено в develop)
