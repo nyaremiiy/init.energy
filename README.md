@@ -26,7 +26,8 @@
 
 | Змінна | Для чого |
 |---|---|
-| `LEAD_STORAGE_FILE` | Шлях до файлу заявок (за замовчуванням `storage/leads.jsonl`). Каталог має бути доступний для запису й не очищатися під час деплою. |
+| `LEAD_STORAGE_FILE` | Шлях до файлу заявок (за замовчуванням `storage/leads.jsonl`). Каталог має бути доступний для запису й не очищатися під час деплою. Поруч пишеться `leads-sent.jsonl` (результати відправки в Odoo; інший шлях — `LEAD_SENT_FILE`). |
+| `ODOO_LEADS_URL`, `ODOO_LEADS_KEY` | Адреса й ключ модуля Odoo «Website Leads Gateway» (видає адміністратор Odoo: кнопка «Сайти» → «Додати сайт»). Лише на сервері, без `NEXT_PUBLIC_`, не в Git. Порожні — заявки пишуться тільки у файл. |
 | `GOOGLE_SITE_VERIFICATION` | Код підтвердження Google Search Console (мета-тег `google-site-verification`). |
 | `BING_SITE_VERIFICATION` | Код підтвердження Bing Webmaster Tools (`msvalidate.01`). |
 | `NEXT_PUBLIC_GTM_ID`, `NEXT_PUBLIC_GA4_ID`, `NEXT_PUBLIC_GADS_ID`, `NEXT_PUBLIC_META_PIXEL_ID`, `NEXT_PUBLIC_TIKTOK_PIXEL_ID` | ID тегів аналітики й реклами. Завантажуються лише після згоди на cookie (аналітика → GA4, маркетинг → Google Ads, Meta, TikTok; GTM — після будь-якої згоди). Порожня змінна — тег не підключається. Вбудовуються під час `npm run build`, тож після зміни потрібна перезбірка. |
@@ -52,8 +53,21 @@ npm run deploy     # оновити develop, змерджити його в main
 
 Перед першим запуском:
 1. Задати змінні середовища (див. вище).
-2. Переконатися, що `storage/` (або `LEAD_STORAGE_FILE`) доступний для запису. Заявки поки зберігаються у файл, CRM ще не підключена.
+2. Переконатися, що `storage/` (або `LEAD_STORAGE_FILE`) доступний для запису.
 3. Після публікації: додати сайт у Google Search Console і Bing Webmaster, надіслати `https://init.energy/sitemap.xml`, перевірити сторінки в Rich Results Test.
+
+## Заявки: файл і Odoo
+
+Кожна заявка з форми (Server Action `src/app/actions/lead.ts`):
+
+1. **Спершу дописується в `storage/leads.jsonl`** — постійна копія всіх заявок, рядки не змінюються й не видаляються.
+2. Потім іде в Odoo (`src/lib/odoo-leads.ts`) з `request_id` = `id` заявки. Результат — рядок у `storage/leads-sent.jsonl`: `{ id, at, ok, leadId | error }`.
+3. Якщо Odoo не прийняв заявку, сервер сам повторює її кожні 10 хв (`src/instrumentation.ts`), до 12 спроб, для заявок не старших за 72 год. Odoo впізнає той самий `request_id`, тож дублів немає.
+4. Відвідувач бачить «Дякуємо», якщо заявка є хоча б у файлі або в Odoo.
+
+Вручну повторити невідправлені: `npm run leads:resend` (бере змінні з `.env.local` / `.env` або з оточення).
+
+Протокол Odoo — `docs/integration.md` у репозиторії модуля `nyaremiiy/init-odoo-site-leads`.
 
 ## Згода на cookie
 

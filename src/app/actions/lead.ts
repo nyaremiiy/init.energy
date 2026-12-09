@@ -1,7 +1,8 @@
 "use server";
 
 import { validateLeadForm, type LeadFieldErrors } from "@/lib/lead-form-schema";
-import { saveLead } from "@/lib/lead-storage";
+import { createStoredLead, saveLead } from "@/lib/lead-storage";
+import { deliverLead } from "@/lib/lead-delivery";
 import { defaultLocale, locales, type Locale } from "@/i18n/config";
 import { getMessagesFor } from "@/i18n/messages";
 
@@ -32,8 +33,19 @@ export async function submitLead(
     return { success: false, errors: result.errors };
   }
 
-  await saveLead(result.data, locale);
-  // TODO(integration): send the validated lead to the CRM.
+  // 1. Local copy first: the lead is kept even if Odoo is down or not configured.
+  const lead = createStoredLead(result.data, locale);
+  const saved = await saveLead(lead).then(
+    () => true,
+    (error) => {
+      console.error("[leads] cannot write leads.jsonl:", error);
+      return false;
+    },
+  );
 
-  return { success: true, errors: {} };
+  // 2. Then Odoo, with the same id: a later resend makes no duplicate.
+  const sent = await deliverLead(lead);
+
+  // The visitor sees «Thank you» if the lead is in the file or in Odoo.
+  return { success: saved || sent.ok, errors: {} };
 }

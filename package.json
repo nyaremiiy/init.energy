@@ -12,6 +12,7 @@
     "deploy": "node scripts/release.mjs",
     "lint": "eslint && node scripts/lint-tokens.mjs",
     "lint:tokens": "node scripts/lint-tokens.mjs",
+    "leads:resend": "node --env-file-if-exists=.env.local --env-file-if-exists=.env --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/resend-leads.mjs",
     "feedback:report": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/feedback-report.mjs",
     "test": "node --test \"src/**/*.test.mjs\""
   },
