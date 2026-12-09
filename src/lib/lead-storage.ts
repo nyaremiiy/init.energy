@@ -1,28 +1,113 @@
-import { appendFile, mkdir } from "node:fs/promises";
+import { appendFile, mkdir, readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 
 import type { Locale } from "@/i18n/config";
 import type { ValidLead } from "@/lib/lead-form-schema";
 
-type StoredLead = ValidLead & {
+/**
+ * Every lead is kept on the site server, whatever happens with the CRM:
+ *
+ * - `leads.jsonl` — one line per lead, written before sending to Odoo, never changed;
+ * - `leads-sent.jsonl` — one line per send attempt: `{ id, at, ok, leadId | error }`.
+ *
+ * A lead without an `ok` line in `leads-sent.jsonl` is sent again later
+ * (`lead-delivery.ts`); Odoo recognises the same `id` and makes no duplicate.
+ */
+
+export type StoredLead = ValidLead & {
   id: string;
   locale: Locale;
   submittedAt: string;
 };
 
-const storageFile =
+export type SendRecord = {
+  id: string;
+  at: string;
+  ok: boolean;
+  leadId?: number;
+  duplicate?: boolean;
+  error?: string;
+};
+
+// Read on every call: tests and the resend script set the paths at run time.
+const storageFile = () =>
   process.env.LEAD_STORAGE_FILE ??
   path.join(process.cwd(), "storage", "leads.jsonl");
 
-export async function saveLead(data: ValidLead, locale: Locale): Promise<void> {
-  const lead: StoredLead = {
+const sentFile = () =>
+  process.env.LEAD_SENT_FILE ??
+  path.join(path.dirname(storageFile()), "leads-sent.jsonl");
+
+async function appendLine(file: string, value: unknown): Promise<void> {
+  await mkdir(path.dirname(file), { recursive: true });
+  await appendFile(file, `${JSON.stringify(value)}\n`, "utf8");
+}
+
+async function readLines<T>(file: string): Promise<T[]> {
+  let text: string;
+  try {
+    text = await readFile(file, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw error;
+  }
+  const items: T[] = [];
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue;
+    try {
+      items.push(JSON.parse(line) as T);
+    } catch {
+      // A broken line (e.g. the disk filled up mid-write) must not hide the others.
+    }
+  }
+  return items;
+}
+
+/** Builds the stored lead: the form data plus id, locale and time. */
+export function createStoredLead(data: ValidLead, locale: Locale): StoredLead {
+  return {
     ...data,
     id: randomUUID(),
     locale,
     submittedAt: new Date().toISOString(),
   };
+}
 
-  await mkdir(path.dirname(storageFile), { recursive: true });
-  await appendFile(storageFile, `${JSON.stringify(lead)}\n`, "utf8");
+export async function saveLead(lead: StoredLead): Promise<void> {
+  await appendLine(storageFile(), lead);
+}
+
+export async function saveSendRecord(record: SendRecord): Promise<void> {
+  await appendLine(sentFile(), record);
+}
+
+/**
+ * Leads to send again: not older than `maxAgeHours`, never accepted by Odoo,
+ * and tried fewer than `maxAttempts` times. Oldest first.
+ */
+export async function readUnsentLeads({
+  maxAgeHours,
+  maxAttempts,
+  now = Date.now(),
+}: {
+  maxAgeHours: number;
+  maxAttempts: number;
+  now?: number;
+}): Promise<StoredLead[]> {
+  const since = now - maxAgeHours * 3600_000;
+  const leads = (await readLines<StoredLead>(storageFile())).filter(
+    (lead) => lead.id && Date.parse(lead.submittedAt) >= since,
+  );
+  if (leads.length === 0) return [];
+
+  const sent = new Set<string>();
+  const attempts = new Map<string, number>();
+  for (const record of await readLines<SendRecord>(sentFile())) {
+    if (record.ok) sent.add(record.id);
+    attempts.set(record.id, (attempts.get(record.id) ?? 0) + 1);
+  }
+  return leads.filter(
+    (lead) => !sent.has(lead.id) && (attempts.get(lead.id) ?? 0) < maxAttempts,
+  );
 }

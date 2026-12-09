@@ -1,13 +1,15 @@
 # Local lead storage
 
-Validated form submissions are appended to `leads.jsonl` by the server action.
-The data file is ignored by Git because it contains personal data.
+Every validated form submission is appended to `leads.jsonl` by the server action,
+before it is sent to Odoo. This is the permanent copy of all leads: lines are never
+changed or removed. The result of each send to Odoo is appended to `leads-sent.jsonl`
+(`{ id, at, ok, leadId | error }`); leads without an `ok` line are resent
+(every 10 minutes by the server, or `npm run leads:resend`).
 
-This is temporary storage for a persistent Node.js server. Replace it with the
-CRM integration before deploying to a serverless or read-only filesystem.
+Both files are ignored by Git because they contain personal data. They need a
+persistent writable disk (not serverless or a read-only filesystem).
 
-Set `LEAD_STORAGE_FILE` to use a different writable path in a deployed Node.js
-environment.
+Set `LEAD_STORAGE_FILE` (and optionally `LEAD_SENT_FILE`) to use other paths.
 
 ## Blog article feedback
 

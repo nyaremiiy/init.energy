@@ -17,6 +17,8 @@ export type ValidLead = {
   objectType: string;
   /** JSON from the quick calculator (inputs + recommendation), empty if unused. */
   calculatorData: string;
+  /** The calculator line shown in the form («Квартира · 260 кВт·год/міс. → SVIT HOME»), empty if unused. */
+  calculatorSummary: string;
   /** Product slug when the form is on a product page. */
   product: string;
   pageUrl: string;
@@ -91,6 +93,7 @@ export function validateLeadForm(
       comment: getText(formData, "comment"),
       objectType: getText(formData, "objectType"),
       calculatorData: getText(formData, "calculatorData"),
+      calculatorSummary: getText(formData, "calculatorSummary"),
       product: getText(formData, "product"),
       // Also on the server: visitors with an older cached page still send `#contacts`.
       pageUrl: stripUrlHash(getText(formData, "pageUrl")),

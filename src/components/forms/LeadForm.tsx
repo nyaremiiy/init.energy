@@ -225,6 +225,7 @@ export function LeadForm({
       ) : null}
       <input type="hidden" name="product" value={product ?? ""} />
       <input type="hidden" name="calculatorData" value={calculatorData} />
+      <input type="hidden" name="calculatorSummary" value={calculator?.summary ?? ""} />
 
       {/* Name and phone side by side from sm. */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
