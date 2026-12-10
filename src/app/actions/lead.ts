@@ -2,7 +2,7 @@
 
 import { validateLeadForm, type LeadFieldErrors } from "@/lib/lead-form-schema";
 import { createStoredLead, saveLead } from "@/lib/lead-storage";
-import { deliverLead, leadAccepted } from "@/lib/lead-delivery";
+import { deliverLead, leadAccepted, resendUnsentLeads } from "@/lib/lead-delivery";
 import { defaultLocale, locales, type Locale } from "@/i18n/config";
 import { getMessagesFor } from "@/i18n/messages";
 
@@ -46,7 +46,10 @@ export async function submitLead(
   // 2. Then Odoo, with the same id: a later resend makes no duplicate.
   const sent = await deliverLead(lead);
 
-  // «Thank you» only when Odoo took the lead (or Odoo is not connected and the
-  // file has it). Otherwise the visitor sees the error and can call or retry.
+  // Odoo answers again: send whatever waited in the queue right away.
+  if (sent.ok) void resendUnsentLeads().catch(() => {});
+
+  // «Thank you» when Odoo took the lead or it waits in the queue (file) for
+  // Odoo. An error only when Odoo refused it or the file could not be written.
   return { success: leadAccepted(saved, sent), errors: {} };
 }

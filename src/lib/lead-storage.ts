@@ -11,8 +11,9 @@ import type { ValidLead } from "@/lib/lead-form-schema";
  * - `leads.jsonl` — one line per lead, written before sending to Odoo, never changed;
  * - `leads-sent.jsonl` — one line per send attempt: `{ id, at, ok, leadId | error }`.
  *
- * A lead without an `ok` line in `leads-sent.jsonl` is sent again later
- * (`lead-delivery.ts`); Odoo recognises the same `id` and makes no duplicate.
+ * A lead without an `ok` line in `leads-sent.jsonl` is the queue: it is sent
+ * again as soon as Odoo answers (`lead-delivery.ts`); Odoo recognises the same
+ * `id` and makes no duplicate.
  */
 
 export type StoredLead = ValidLead & {
@@ -84,17 +85,21 @@ export async function saveSendRecord(record: SendRecord): Promise<void> {
   await appendLine(sentFile(), record);
 }
 
+/** Odoo did not answer: the lead waits in the queue, this attempt does not count. */
+const isUnavailable = (record: SendRecord) => !record.ok && (record.error ?? "").startsWith("unavailable");
+
 /**
- * Leads to send again: not older than `maxAgeHours`, never accepted by Odoo,
- * and tried fewer than `maxAttempts` times. Oldest first.
+ * The queue: leads not older than `maxAgeHours` that Odoo has not accepted and
+ * has not refused `maxRejections` times (a refusal is our key or code, not a
+ * pause in Odoo; «Odoo did not answer» never counts). Oldest first.
  */
 export async function readUnsentLeads({
   maxAgeHours,
-  maxAttempts,
+  maxRejections,
   now = Date.now(),
 }: {
   maxAgeHours: number;
-  maxAttempts: number;
+  maxRejections: number;
   now?: number;
 }): Promise<StoredLead[]> {
   const since = now - maxAgeHours * 3600_000;
@@ -104,12 +109,12 @@ export async function readUnsentLeads({
   if (leads.length === 0) return [];
 
   const sent = new Set<string>();
-  const attempts = new Map<string, number>();
+  const rejections = new Map<string, number>();
   for (const record of await readLines<SendRecord>(sentFile())) {
     if (record.ok) sent.add(record.id);
-    attempts.set(record.id, (attempts.get(record.id) ?? 0) + 1);
+    else if (!isUnavailable(record)) rejections.set(record.id, (rejections.get(record.id) ?? 0) + 1);
   }
   return leads.filter(
-    (lead) => !sent.has(lead.id) && (attempts.get(lead.id) ?? 0) < maxAttempts,
+    (lead) => !sent.has(lead.id) && (rejections.get(lead.id) ?? 0) < maxRejections,
   );
 }
