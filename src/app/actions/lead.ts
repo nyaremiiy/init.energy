@@ -2,7 +2,7 @@
 
 import { validateLeadForm, type LeadFieldErrors } from "@/lib/lead-form-schema";
 import { createStoredLead, saveLead } from "@/lib/lead-storage";
-import { deliverLead } from "@/lib/lead-delivery";
+import { deliverLead, leadAccepted } from "@/lib/lead-delivery";
 import { defaultLocale, locales, type Locale } from "@/i18n/config";
 import { getMessagesFor } from "@/i18n/messages";
 
@@ -46,6 +46,7 @@ export async function submitLead(
   // 2. Then Odoo, with the same id: a later resend makes no duplicate.
   const sent = await deliverLead(lead);
 
-  // The visitor sees «Thank you» if the lead is in the file or in Odoo.
-  return { success: saved || sent.ok, errors: {} };
+  // «Thank you» only when Odoo took the lead (or Odoo is not connected and the
+  // file has it). Otherwise the visitor sees the error and can call or retry.
+  return { success: leadAccepted(saved, sent), errors: {} };
 }
