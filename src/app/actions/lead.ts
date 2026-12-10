@@ -5,6 +5,13 @@ import { createStoredLead, saveLead } from "@/lib/lead-storage";
 import { deliverLead, leadAccepted, resendUnsentLeads } from "@/lib/lead-delivery";
 import { defaultLocale, locales, type Locale } from "@/i18n/config";
 import { getMessagesFor } from "@/i18n/messages";
+import { productList } from "@/content/products";
+
+/** «svit-home» (the page slug the form sends) → «SVIT HOME». */
+function productNameFor(slug: string): string | undefined {
+  if (!slug) return undefined;
+  return productList.find((product) => product.href.replace(/\//g, "") === slug.replace(/\//g, ""))?.name;
+}
 
 function formLocale(formData: FormData): Locale {
   const value = formData.get("locale");
@@ -35,6 +42,8 @@ export async function submitLead(
 
   // 1. Local copy first: the lead is kept even if Odoo is down or not configured.
   const lead = createStoredLead(result.data, locale);
+  const productName = productNameFor(result.data.product);
+  if (productName) lead.productName = productName;
   const saved = await saveLead(lead).then(
     () => true,
     (error) => {

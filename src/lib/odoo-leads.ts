@@ -62,7 +62,7 @@ export function buildOdooPayload(lead: StoredLead): OdooLeadPayload {
     phone: lead.phone,
     object_type: lead.objectType || undefined,
     comment: lead.comment || undefined,
-    product: lead.product || undefined,
+    product: lead.productName || lead.product || undefined,
     page_url: lead.pageUrl || undefined,
     // The form does not submit without the consent checkbox.
     consent: true,

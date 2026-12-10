@@ -158,3 +158,11 @@ test("the visitor sees «Thank you» unless Odoo refused the lead", async () => 
   assert.equal(leadAccepted(true, { ok: false, kind: "disabled", detail: "" }), true, "no Odoo: the file is enough");
   assert.equal(leadAccepted(false, { ok: false, kind: "disabled", detail: "" }), false);
 });
+
+test("the CRM gets the readable product name when the site knows it", async () => {
+  const { buildOdooPayload } = await import("./odoo-leads.ts");
+  const { createStoredLead } = await import("./lead-storage.ts");
+  const lead = createStoredLead(form, "uk");
+  assert.equal(buildOdooPayload(lead).product, "svit-home");
+  assert.equal(buildOdooPayload({ ...lead, productName: "SVIT HOME" }).product, "SVIT HOME");
+});
