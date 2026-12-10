@@ -9,6 +9,7 @@ import { Group, NumberField, RangeField, SelectField } from "@/components/calcul
 import { ProductLink, Stat } from "@/components/calculator/calculator-result-parts";
 import { useSesPayback, type SesField } from "@/components/calculator/ses-payback-state";
 import { ResultSummary } from "@/components/calculator/result-summary";
+import { SesPaybackMobileBar } from "@/components/calculator/ses-payback-mobile-bar";
 import { useLeadAttachment } from "@/components/calculator/use-lead-attachment";
 import { ArrowLink } from "@/components/ui/arrow-link";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,9 @@ const goals: SesGoal[] = ["savings", "backup", "both"];
 const placements: SesPlacement[] = ["roof-south", "roof-east-west", "ground"];
 
 /** Rounds big estimates so they do not look more precise than they are. */
+const formId = "ses-calculator-form";
+const resultId = "ses-calculator-result";
+
 const roundTo = (value: number, step: number) => Math.round(value / step) * step;
 
 let lastChangeAt = 0;
@@ -214,6 +218,7 @@ export function SesPaybackCalculator() {
   return (
     <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
       <form
+        id={formId}
         className="flex min-w-0 flex-col gap-8 rounded-card border border-line bg-white p-card-sm shadow-card lg:col-span-7 lg:p-card"
         onSubmit={(event) => event.preventDefault()}
       >
@@ -412,7 +417,7 @@ export function SesPaybackCalculator() {
         </Step>
       </form>
 
-      <div className="flex flex-col gap-8 rounded-card bg-ink-glow p-card-sm text-white lg:sticky lg:top-28 lg:col-span-5 lg:p-card">
+      <div id={resultId} className="flex scroll-mt-28 flex-col gap-8 rounded-card bg-ink-glow p-card-sm text-white lg:sticky lg:top-28 lg:col-span-5 lg:p-card">
         <ResultSummary text={spokenSummary} />
         <div className="flex flex-col gap-6">
           <div className="flex items-center justify-between gap-4">
@@ -477,6 +482,7 @@ export function SesPaybackCalculator() {
           </p>
         </div>
       </div>
+      <SesPaybackMobileBar formId={formId} resultId={resultId} />
     </div>
   );
 }

@@ -129,7 +129,20 @@ const solarOrder = [
 ];
 
 /** Pages with a curated question order. */
-const pageOrder: Partial<Record<FaqPage, string[]>> = { home: homeOrder, solar: solarOrder };
+/** Calculator page: the calculator's own questions plus two search questions with articles. */
+const calculatorOrder = [
+  "calculator-accuracy",
+  "calculator-consumption",
+  "panels-for-house",
+  "solar-payback",
+  "calculator-winter",
+  "calculator-battery",
+  "calculator-outage-battery",
+  "calculator-data",
+];
+
+/** Pages with a curated question order. */
+const pageOrder: Partial<Record<FaqPage, string[]>> = { home: homeOrder, solar: solarOrder, calculator: calculatorOrder };
 
 export type FaqTopic = "backup" | "solar" | "products" | "warranty";
 
@@ -276,30 +289,34 @@ export const faqList: Faq[] = [
   {
     id: "calculator-accuracy", topic: "solar", pages: ["calculator"],
     question: { uk: "Наскільки точний розрахунок?", en: "How accurate is this estimate?" },
-    answer: { uk: "Калькулятор дає орієнтир за вашим споживанням, виробітком 1 кВт у вашій області за даними PVGIS і характеристиками SVIT. Точну конфігурацію й кошторис підтверджує фахівець після огляду об’єкта.", en: "The calculator provides an estimate based on your consumption, PVGIS yield for your region and SVIT specifications. A specialist confirms the exact configuration and quote after inspecting the site." },
+    answer: { uk: "Калькулятор дає орієнтир за вашим споживанням, виробітком 1 кВт у вашій області за даними PVGIS і характеристиками накопичувачів. Точну конфігурацію й кошторис підтверджує фахівець після огляду об’єкта.", en: "The calculator provides an estimate based on your consumption, PVGIS yield for your region and battery specifications. A specialist confirms the exact configuration and quote after inspecting the site." },
   },
   {
     id: "calculator-consumption", topic: "solar", pages: ["calculator"],
     question: { uk: "Що робити, якщо я не знаю свого споживання?", en: "What if I do not know my electricity use?" },
     answer: { uk: "Подивіться місячне споживання у рахунку за електроенергію або вкажіть суму рахунку — калькулятор перерахує її за тарифом.", en: "Check the monthly usage on your electricity bill or enter the bill amount — the calculator will estimate consumption using your tariff." },
+    link: { href: "/blog/skilky-paneley-dlya-budynku/#yak-porakhuvaty-potuzhnist-stantsii", label: { uk: "Як порахувати потужність станції", en: "How to size a plant" }, locales: ["uk"] },
   },
   {
     id: "calculator-winter", topic: "solar", pages: ["calculator"],
     question: { uk: "Чому взимку станція генерує менше?", en: "Why does a solar plant generate less in winter?" },
     answer: { uk: "Взимку коротший день і нижче сонце: у грудні станція виробляє приблизно в п’ять разів менше, ніж у червні. Тому потужність підбирають за річним виробітком, а взимку частину енергії дає мережа.", en: "Winter days are shorter and the sun is lower: in December, a plant generates roughly five times less than in June. Capacity is sized by annual yield, while the grid supplies part of the energy in winter." },
+    link: { href: "/blog/soniachni-paneli-vzymku/", label: { uk: "Сонячні панелі взимку", en: "Solar panels in winter" }, locales: ["uk"] },
   },
   {
     id: "calculator-battery", topic: "solar", pages: ["calculator"],
     question: { uk: "Чи можна поставити СЕС без накопичувача?", en: "Can I install solar without a battery?" },
-    answer: { uk: "Так. Мережева СЕС працює без батареї, але під час відключень вона вимикається. Щоб мати світло без мережі, потрібна гібридна СЕС з накопичувачем SVIT.", en: "Yes. A grid-tied solar plant can work without a battery, but it shuts down during outages. To keep power when the grid is off, choose a hybrid system with SVIT storage." },
+    answer: { uk: "Так. Мережева СЕС працює без батареї, але під час відключень вона вимикається. Щоб мати світло без мережі, потрібна гібридна СЕС з накопичувачем.", en: "Yes. A grid-tied solar plant can work without a battery, but it shuts down during outages. To keep power when the grid is off, choose a hybrid system with battery storage." },
+    link: { href: "/blog/ses-pid-chas-vidkliuchennia/", label: { uk: "СЕС під час відключення світла", en: "Solar during outages" }, locales: ["uk"] },
   },
   {
     id: "calculator-outage-battery", topic: "backup", pages: ["calculator"],
     question: { uk: "Як розрахувати батарею під свій графік відключень?", en: "How do I size a battery for my outage schedule?" },
     answer: {
-      uk: `Відкрийте вкладку «Автономність під час відключень», позначте прилади, які мають працювати, і вкажіть, скільки годин поспіль немає світла за вашою чергою. Калькулятор порахує їхню потужність і підбере накопичувач SVIT за корисною ємністю (90 % номінальної): наприклад, будинок з котлом, насосом, холодильником, світлом і роутером (${outage.loadUk}) SVIT HOME тримає близько ${outage.hoursUk} год. Якщо відключень кілька на добу, інженер перевірить, чи встигає батарея зарядитися між ними.`,
-      en: `Open the “Autonomy during outages” tab, tick the appliances that must keep running and enter how many hours in a row your group is usually without power. The calculator adds up their power and picks an SVIT battery by usable capacity (90% of nominal): for example, SVIT HOME runs a house with a boiler, pump, fridge, lights and router (${outage.loadEn}) for about ${outage.hoursEn} h. If there are several outages a day, an engineer checks that the battery recharges between them.`,
+      uk: `Відкрийте вкладку «Автономність під час відключень», позначте прилади, які мають працювати, і вкажіть, скільки годин поспіль немає світла за вашою чергою. Калькулятор порахує їхню потужність і підбере накопичувач за корисною ємністю (90 % номінальної): наприклад, будинок з котлом, насосом, холодильником, світлом і роутером (${outage.loadUk}) SVIT HOME тримає близько ${outage.hoursUk} год. Якщо відключень кілька на добу, інженер перевірить, чи встигає батарея зарядитися між ними.`,
+      en: `Open the “Autonomy during outages” tab, tick the appliances that must keep running and enter how many hours in a row your group is usually without power. The calculator adds up their power and picks a battery by usable capacity (90% of nominal): for example, SVIT HOME runs a house with a boiler, pump, fridge, lights and router (${outage.loadEn}) for about ${outage.hoursEn} h. If there are several outages a day, an engineer checks that the battery recharges between them.`,
     },
+    link: { href: "/blog/yak-rozrakhuvaty-yemnist-akumulyatora/", label: { uk: "Як розрахувати акумулятор", en: "Battery sizing" }, locales: ["uk"] },
   },
   {
     id: "calculator-data", topic: "solar", pages: ["calculator"],
@@ -438,7 +455,7 @@ export const faqList: Faq[] = [
   {
     id: "panels-for-house",
     topic: "solar",
-    pages: ["home"],
+    pages: ["home", "calculator"],
     question: { uk: "Скільки сонячних панелей потрібно для будинку?", en: "How many solar panels do I need for a house?" },
     answer: {
       uk: `Для будинку, що споживає ${hf.fitsLow.uk}–${hf.fitsHigh.uk} кВт·год на місяць, достатньо станції 5 кВт — це ${hf.panels5} панелей по ${PANEL_W.min}–${PANEL_W.max} Вт. Станція 10 кВт — ${hf.panels10} панелей і ≈ ${hf.year10.uk} кВт·год на рік.`,
@@ -471,7 +488,7 @@ export const faqList: Faq[] = [
   {
     id: "solar-payback",
     topic: "solar",
-    pages: ["home"],
+    pages: ["home", "calculator"],
     question: { uk: "За скільки окупається сонячна станція?", en: "How long does a solar plant take to pay back?" },
     answer: {
       uk: "Окупність залежить від тарифу, вартості станції і того, скільки енергії ви споживаєте одразу, вдень. Калькулятор окупності на сайті порахує її з вашою областю, споживанням і вартістю з пропозиції.",

@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { useSesPayback } from "@/components/calculator/ses-payback-state";
 import { Container } from "@/components/layout/container";
 import { Reveal } from "@/components/ui/reveal";
@@ -30,6 +32,11 @@ export function SesPaybackYield() {
   // The four sunniest months are dark; the rest are light accent bars.
   const peak = new Set([...months.keys()].sort((a, b) => months[b] - months[a]).slice(0, 4));
   const height = (value: number) => `${Math.max(2, (value / max) * 85)}%`;
+  // The month shown in the detail line: hover / focus / tap; by default the sunniest one.
+  const [picked, setPicked] = useState<number | null>(null);
+  const active = picked ?? result.surplus.monthIndex;
+  const activeGen = roundTo(months[active], 10);
+  const diff = roundTo(months[active] - result.monthlyKwh, 10);
 
   return (
     <section
@@ -57,8 +64,22 @@ export function SesPaybackYield() {
                   {format(t.chartTotal, { value: formatNumber(roundTo(result.generationYear, 10), locale) })}
                 </span>
               </div>
-              <div aria-hidden className="relative flex h-64 items-end gap-1 border-b border-line sm:gap-2">
+              <p className="min-h-12 text-body text-ink sm:min-h-0" aria-live="polite">
+                {format(t.chartMonth, {
+                  month: t.monthNamesFull[active],
+                  gen: formatNumber(activeGen, locale),
+                  use: formatNumber(result.monthlyKwh, locale),
+                })}
+                {" · "}
+                <span className="font-medium">
+                  {diff >= 0
+                    ? format(t.chartSurplus, { value: formatNumber(diff, locale) })
+                    : format(t.chartDeficit, { value: formatNumber(-diff, locale) })}
+                </span>
+              </p>
+              <div className="relative flex h-64 items-end gap-1 border-b border-line sm:gap-2">
                 <div
+                  aria-hidden
                   className="pointer-events-none absolute inset-x-0 z-10 border-t border-dashed border-faint"
                   style={{ bottom: height(result.monthlyKwh) }}
                 >
@@ -67,15 +88,28 @@ export function SesPaybackYield() {
                   </span>
                 </div>
                 {months.map((value, index) => (
-                  <div key={t.monthNames[index]} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
-                    <span className="hidden text-caption text-muted tabular-nums sm:block">
+                  <button
+                    key={t.monthNames[index]}
+                    type="button"
+                    aria-pressed={index === active}
+                    aria-label={format(t.chartBarLabel, { month: t.monthNamesFull[index], gen: formatNumber(roundTo(value, 10), locale) })}
+                    onMouseEnter={() => setPicked(index)}
+                    onFocus={() => setPicked(index)}
+                    onClick={() => setPicked(index)}
+                    className="group/bar flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-end gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  >
+                    <span
+                      className={`hidden text-caption tabular-nums transition-colors duration-150 sm:block ${index === active ? "font-medium text-ink" : "text-muted"}`}
+                    >
                       {formatNumber(roundTo(value, 10), locale)}
                     </span>
                     <span
-                      className={`w-full rounded-t-lg ${peak.has(index) ? "bg-accent-strong" : "bg-accent/35"}`}
+                      className={`w-full rounded-t-lg transition-colors duration-150 ${
+                        index === active ? "bg-ink" : peak.has(index) ? "bg-accent-strong group-hover/bar:bg-navy" : "bg-accent/35 group-hover/bar:bg-accent"
+                      }`}
                       style={{ height: height(value) }}
                     />
-                  </div>
+                  </button>
                 ))}
               </div>
               <div aria-hidden className="-mt-4 flex gap-1 sm:gap-2">
@@ -104,7 +138,10 @@ export function SesPaybackYield() {
                   ))}
                 </tbody>
               </table>
-              <figcaption className="mt-auto text-small text-muted">{t.chartCaption}</figcaption>
+              <figcaption className="mt-auto flex flex-col gap-1 text-small text-muted">
+                <span>{t.chartHint}</span>
+                <span>{t.chartCaption}</span>
+              </figcaption>
             </figure>
           </Reveal>
 

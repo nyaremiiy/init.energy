@@ -15,6 +15,19 @@
 
 ---
 
+## 2026-12-10 — Калькулятор окупності: інтерактивний графік, смужка результату на телефоні, SEO/GEO
+- **Агент:** Claude Code
+- **Гілка:** feature/calculator-polish (статус: змерджено в develop)
+- **Що зроблено** (запит власника: стилізувати, більше взаємодії, SEO/GEO/PageSpeed):
+  - **Графік «По місяцях»:** місяці — кнопки (`aria-pressed`, підпис «Місяць: ≈ N кВт·год»); наведення, фокус або дотик показують над графіком рядок «Місяць: станція ≈ N, споживання M · надлишок +X / дефіцит −X» (`aria-live="polite"`), вибраний стовпчик — `ink`; за замовчуванням — найсонячніший місяць. Під графіком — підказка. `sr-only` таблиця без змін.
+  - **Телефон і планшет (до lg):** `SesPaybackMobileBar` — смужка внизу з поточним результатом («≈ 5 кВт · ≈ 18 000 ₴/рік», для мети «Резерв» — години) і кнопкою «Результат» (скрол до картки). Видно, лише поки на екрані форма, а картки результату немає (IntersectionObserver); кнопка «вгору» в цей час схована (`body[data-result-bar]`, globals.css).
+  - **Hero:** плитки «≈ 1 хв» і «4 моделей SVIT» → «26 областей — виробіток за PVGIS» і «12 місяців на графіку виробітку»; з ліду й підказки надлишку прибрано «SVIT» (правило: SVIT лише поруч з Deye / Victron / Huawei); так само у двох відповідях FAQ.
+  - **FAQ калькулятора:** 8 питань у порядку `calculatorOrder` — додано пошукові «Скільки сонячних панелей потрібно для будинку?» і «За скільки окупається сонячна станція?» (спільні записи з головною); під відповідями — посилання на статті.
+  - **SEO:** англійський title / description під запити Search Console («solar battery backup cost / quote» — покази без кліків): «Solar & Battery Backup Calculator for Ukraine: Payback», опис з «UAH» і «free engineer quote». `dateModified` WebApplication — 2026-12-10.
+- **PageSpeed (production до змін, мобільний):** 100 / 100 / 100 / 100, LCP 1,2 с, CLS 0. Нових залежностей немає.
+- **Перевірено:** `npm test` (90), lint з `lint:tokens`, `tsc`, build (209). Production-збірка, Playwright: 1440 — наведення на місяць змінює рядок і підсвічує стовпчик; 390 — смужка з'являється над формою, «Результат» прокручує до картки й смужка зникає, без горизонтального скролу. У HTML: title uk/en, 6 посилань на статті, `dateModified`.
+- **Файли:** src/components/sections/ses-payback/{ses-payback-yield,ses-payback-hero}.tsx, src/components/calculator/{ses-payback-calculator,ses-payback-mobile-bar}.tsx, src/components/pages/ses-payback-page.tsx, src/content/faq.ts, src/app/globals.css, messages/{uk,en}.json, docs/ai/{CONTEXT,CHANGELOG}.md
+
 ## 2026-12-10 — FAQ сторінки готелю за пошуковими запитами і 5 статей для бізнесу
 - **Агент:** Claude Code
 - **Гілка:** content/hotel-faq (статус: змерджено в develop; за прямою вказівкою власника випущено в main)

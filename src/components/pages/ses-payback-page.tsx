@@ -75,7 +75,7 @@ export function SesPaybackPage({ locale }: { locale: Locale }) {
     provider: { "@id": "https://init.energy/#organization" },
     areaServed: { "@type": "Country", name: serviceArea[locale] },
     inLanguage: locale,
-    dateModified: "2026-11-11",
+    dateModified: "2026-12-10",
   };
 
   return (
