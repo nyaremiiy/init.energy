@@ -18,6 +18,8 @@ import type { ValidLead } from "@/lib/lead-form-schema";
 
 export type StoredLead = ValidLead & {
   id: string;
+  /** Readable product name for the CRM («SVIT HOME»); `product` keeps the page slug. */
+  productName?: string;
   locale: Locale;
   submittedAt: string;
 };
