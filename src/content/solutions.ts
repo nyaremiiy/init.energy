@@ -417,7 +417,7 @@ export const solutionPages: SolutionPage[] = [
     projectSegment: "business",
     faq: {
       title: { uk: "Питання про СЕС для готелю", en: "Hotel solar questions" },
-      lead: { uk: "Про потужність, площу даху, окупність і роботу під час відключень.", en: "About capacity, roof area, payback and running through outages." },
+      lead: { uk: "Про графіки обмеження потужності, генератор, net billing, окупність і кредити.", en: "About power limits, generators, net billing, payback and loans." },
     },
     lead: {
       comment: { uk: "Кількість номерів, є басейн чи SPA, площа даху", en: "Number of rooms, pool or spa, roof area" },
