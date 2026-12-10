@@ -25,7 +25,7 @@ export type OdooLeadPayload = {
 };
 
 export type OdooSendResult =
-  | { ok: true; leadId: number; duplicate: boolean }
+  | { ok: true; leadId: number; duplicate: boolean; repeat: boolean }
   | { ok: false; kind: "disabled" | "validation" | "rejected" | "unavailable"; detail: string };
 
 const TIMEOUT_MS = 10_000;
@@ -110,10 +110,15 @@ export async function sendLeadToOdoo(payload: OdooLeadPayload): Promise<OdooSend
   }
 
   const body = (await response.json().catch(() => null)) as
-    | { ok?: boolean; lead_id?: number; duplicate?: boolean; error?: string; fields?: unknown }
+    | { ok?: boolean; lead_id?: number; duplicate?: boolean; repeat?: boolean; error?: string; fields?: unknown }
     | null;
   if (response.ok && body?.ok && typeof body.lead_id === "number") {
-    return { ok: true, leadId: body.lead_id, duplicate: Boolean(body.duplicate) };
+    return {
+      ok: true,
+      leadId: body.lead_id,
+      duplicate: Boolean(body.duplicate),
+      repeat: Boolean(body.repeat),
+    };
   }
   const detail = `HTTP ${response.status} ${body?.error ?? ""} ${body?.fields ? JSON.stringify(body.fields) : ""}`.trim();
   if (response.status === 422) return { ok: false, kind: "validation", detail };

@@ -15,6 +15,13 @@
 
 ---
 
+## 2026-12-10 — Помилка на сторінці, якщо Odoo не прийняв заявку
+- **Агент:** Claude Code
+- **Гілка:** fix/lead-errors (статус: змерджено в develop)
+- **Що зроблено:** «Дякуємо» — лише коли Odoo прийняв заявку (`leadAccepted` у `lib/lead-delivery.ts`). Якщо Odoo не відповів або відхилив — `success: false`, форма показує «Не вдалося надіслати заявку»; заявка все одно у `leads.jsonl` і піде повтором. Без змінних Odoo — як раніше, файлу достатньо. У `leads-sent.jsonl` з'явилось поле `repeat` (заявка того самого номера додана до наявного ліда). Дедуплікацію виправлено в модулі Odoo (18.0.1.2.0): дубль — лише точна копія за 60 с, інші заявки того самого номера мають своє сповіщення.
+- **Перевірено:** `npm test` (89), lint, `tsc`.
+- **Файли:** src/lib/{lead-delivery,odoo-leads,lead-storage}.ts, src/lib/lead-delivery.test.mjs, src/app/actions/lead.ts, README.md, docs/ai/{CONTEXT,CHANGELOG}.md
+
 ## 2026-12-09 — Заявки: копія у файлі, потім Odoo
 - **Агент:** Claude Code
 - **Гілка:** feature/odoo-leads (статус: змерджено в develop)

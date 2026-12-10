@@ -27,6 +27,8 @@ export type SendRecord = {
   ok: boolean;
   leadId?: number;
   duplicate?: boolean;
+  /** Another request from a contact Odoo already has a lead for (it notified the manager). */
+  repeat?: boolean;
   error?: string;
 };
 

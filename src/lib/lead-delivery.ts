@@ -14,7 +14,7 @@ export async function deliverLead(lead: StoredLead): Promise<OdooSendResult> {
       at: new Date().toISOString(),
       ok: result.ok,
       ...(result.ok
-        ? { leadId: result.leadId, duplicate: result.duplicate }
+        ? { leadId: result.leadId, duplicate: result.duplicate, repeat: result.repeat }
         : { error: `${result.kind}: ${result.detail}` }),
     }).catch((error) => console.error("[leads] cannot write leads-sent.jsonl:", error));
   }
@@ -22,6 +22,17 @@ export async function deliverLead(lead: StoredLead): Promise<OdooSendResult> {
     console.error(`[leads] lead ${lead.id} not sent to Odoo (${result.kind}): ${result.detail}`);
   }
   return result;
+}
+
+/**
+ * What the visitor is told. When Odoo is connected, only its answer counts: a
+ * failed send is an error on the page, even though the lead stays in the file
+ * (and the timer resends it). Without Odoo the file is the only place, so
+ * saving it there is enough.
+ */
+export function leadAccepted(saved: boolean, sent: OdooSendResult): boolean {
+  if (sent.ok) return true;
+  return sent.kind === "disabled" && saved;
 }
 
 let resending = false;

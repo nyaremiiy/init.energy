@@ -80,7 +80,7 @@ test("records the result and resends only what Odoo did not accept", async () =>
       return Response.json({ ok: true, lead_id: bodies.length, duplicate: false }, { status: 201 });
     };
 
-    assert.deepEqual(await deliverLead(first), { ok: true, leadId: 1, duplicate: false });
+    assert.deepEqual(await deliverLead(first), { ok: true, leadId: 1, duplicate: false, repeat: false });
     odooUp = false;
     const failed = await deliverLead(second);
     assert.equal(failed.ok, false);
@@ -126,4 +126,17 @@ test("old and much-retried leads are not resent", async () => {
     const unsent = await readUnsentLeads({ maxAgeHours: 72, maxAttempts: 3 });
     assert.deepEqual(unsent.map((lead) => lead.id), [fresh.id]);
   });
+});
+
+test("the visitor sees an error when Odoo is connected but did not take the lead", async () => {
+  const { leadAccepted } = await import("./lead-delivery.ts");
+  const sent = { ok: true, leadId: 1, duplicate: false, repeat: false };
+  assert.equal(leadAccepted(true, sent), true);
+  assert.equal(leadAccepted(false, sent), true, "in Odoo even if the file failed");
+  assert.equal(leadAccepted(true, { ok: true, leadId: 1, duplicate: true, repeat: false }), true, "a double click is fine");
+  for (const kind of ["unavailable", "rejected", "validation"]) {
+    assert.equal(leadAccepted(true, { ok: false, kind, detail: "" }), false, kind);
+  }
+  assert.equal(leadAccepted(true, { ok: false, kind: "disabled", detail: "" }), true, "no Odoo: the file is enough");
+  assert.equal(leadAccepted(false, { ok: false, kind: "disabled", detail: "" }), false);
 });
