@@ -1298,13 +1298,13 @@
   },
   "sesPayback": {
     "meta": {
-      "title": "Solar panel calculator: payback and battery backup time",
-      "description": "Estimate solar plant size, savings and payback — and how many hours a battery lasts during power outages. PVGIS yield data for every region of Ukraine."
+      "title": "Solar & Battery Backup Calculator for Ukraine: Payback",
+      "description": "Free solar and battery backup calculator for Ukraine: plant size, yearly savings, payback and outage hours by region, in UAH. Get a free engineer quote."
     },
     "home": "Home",
     "eyebrow": "Payback calculator",
     "title": "Solar panel and solar plant calculator",
-    "lead": "Enter your electricity use, region and the appliances that should stay on during an outage. The calculator estimates solar capacity and SVIT storage, potential savings and how many hours the battery lasts without power, in about a minute.",
+    "lead": "Enter your electricity use, region and the appliances that should stay on during an outage. The calculator estimates solar capacity and battery storage, potential savings and how many hours the battery lasts without power, in about a minute.",
     "steps": [
       "Property and goal",
       "Consumption",
@@ -1426,9 +1426,9 @@
       "grid": "grid-tied solar plant",
       "hybrid": "hybrid solar plant"
     },
-    "minuteValue": "≈ 1 min",
-    "minutes": "to calculate",
-    "models": "SVIT models compared",
+    "minuteValue": "26",
+    "minutes": "regions with PVGIS yield",
+    "models": "months on the yield chart",
     "noRegistration": "No sign-up",
     "registration": "instant result",
     "open": "Open",
@@ -1444,7 +1444,7 @@
     "chartLegend": "Generation, kWh / month",
     "chartTotal": "per year ≈ {value} kWh",
     "surplusText": "{month}: generation exceeds consumption",
-    "surplusHint": "The surplus charges the SVIT battery and goes to the grid.",
+    "surplusHint": "The surplus charges the battery and goes to the grid.",
     "deficitText": "{month}: generation falls short",
     "deficitHint": "The grid covers the shortfall, and the battery covers it during outages.",
     "perMonth": "kWh/mo",
@@ -1487,7 +1487,17 @@
       "payback": "payback in about {years} years",
       "battery": "battery {product}"
     },
-    "powerLink": "More about a {kw} kW plant"
+    "powerLink": "More about a {kw} kW plant",
+    "modelsValue": "12",
+    "chartHint": "Hover or tap a month to see the details.",
+    "chartMonth": "{month}: plant ≈ {gen} kWh, use {use} kWh",
+    "chartSurplus": "surplus +{value}",
+    "chartDeficit": "deficit −{value}",
+    "chartBarLabel": "{month}: ≈ {gen} kWh",
+    "mobileBar": "≈ {kw} kW · ≈ UAH {savings}/yr",
+    "mobileBarBackup": "≈ {kw} kW · backup ≈ {hours} h",
+    "mobileBarButton": "Result",
+    "mobileBarLabel": "Current calculation result"
   },
   "notFound": {
     "metaTitle": "Page in progress — INIT ENERGY",

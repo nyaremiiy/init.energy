@@ -364,8 +364,9 @@ button:not(:disabled) {
   opacity: 0.35;
 }
 
-/* Mobile menu open (mobile-menu.tsx sets the attribute): floating buttons would cover the white sheet. */
-body[data-menu-open] [data-floating] {
+/* Mobile menu open (mobile-menu.tsx) or the calculator result bar shown (ses-payback-mobile-bar.tsx): floating buttons would cover them. */
+body[data-menu-open] [data-floating],
+body[data-result-bar] [data-floating] {
   display: none;
 }
 
