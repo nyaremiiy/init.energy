@@ -131,14 +131,14 @@ const solarOrder = [
 /** Pages with a curated question order. */
 /** Calculator page: the calculator's own questions plus two search questions with articles. */
 const calculatorOrder = [
-  "calculator-accuracy",
+  "calculator-how",
   "calculator-consumption",
+  "calculator-generation",
   "panels-for-house",
-  "solar-payback",
+  "ses-panels-per-inverter",
   "calculator-winter",
-  "calculator-battery",
+  "solar-payback",
   "calculator-outage-battery",
-  "calculator-data",
 ];
 
 /** Pages with a curated question order. */
@@ -286,29 +286,42 @@ export const faqList: Faq[] = [
       en: "For an apartment, a battery: a generator can't be used indoors, while a battery system is quiet, needs no fuel, gives off no fumes and switches over by itself. The table on this page compares a generator, a UPS and a battery system.",
     },
   },
+
   {
-    id: "calculator-accuracy", topic: "solar", pages: ["calculator"],
-    question: { uk: "Наскільки точний розрахунок?", en: "How accurate is this estimate?" },
-    answer: { uk: "Калькулятор дає орієнтир за вашим споживанням, виробітком 1 кВт у вашій області за даними PVGIS і характеристиками накопичувачів. Точну конфігурацію й кошторис підтверджує фахівець після огляду об’єкта.", en: "The calculator provides an estimate based on your consumption, PVGIS yield for your region and battery specifications. A specialist confirms the exact configuration and quote after inspecting the site." },
+    id: "calculator-how", topic: "solar", pages: ["calculator"],
+    question: { uk: "Як розрахувати сонячну електростанцію для будинку?", en: "How do I size a solar plant for a house?" },
+    answer: {
+      uk: `Поділіть річне споживання будинку на виробіток 1 кВт панелей у вашій області — отримаєте потужність станції. Наприклад, 450 кВт·год на місяць у Львівській області — це 5 400 ÷ 1 080 ≈ 5 кВт, ${hf.panels5} панелей. Калькулятор рахує так само за даними PVGIS і дає орієнтир; точну станцію з урахуванням даху й тіні інженер рахує після огляду.`,
+      en: `Divide the house's yearly consumption by what 1 kW of panels gives in your region — that is the plant size. For example, 450 kWh a month in the Lviv region is 5,400 ÷ 1,080 ≈ 5 kW, ${hf.panels5} panels. The calculator works the same way with PVGIS data and gives an estimate; an engineer sizes the exact plant, with the roof and shading, after a survey.`,
+    },
+    link: { href: blogArticlePath("yak-rozrakhuvaty-soniachnu-stanciyu"), label: { uk: "Як розрахувати сонячну станцію: 5 кроків з прикладом", en: "How to size a solar plant: 5 steps with an example" }, locales: ["uk"] },
   },
   {
     id: "calculator-consumption", topic: "solar", pages: ["calculator"],
-    question: { uk: "Що робити, якщо я не знаю свого споживання?", en: "What if I do not know my electricity use?" },
-    answer: { uk: "Подивіться місячне споживання у рахунку за електроенергію або вкажіть суму рахунку — калькулятор перерахує її за тарифом.", en: "Check the monthly usage on your electricity bill or enter the bill amount — the calculator will estimate consumption using your tariff." },
-    link: { href: "/blog/skilky-paneley-dlya-budynku/#yak-porakhuvaty-potuzhnist-stantsii", label: { uk: "Як порахувати потужність станції", en: "How to size a plant" }, locales: ["uk"] },
+    question: { uk: "Скільки електроенергії споживає приватний будинок?", en: "How much electricity does a private house use?" },
+    answer: {
+      uk: "Середнє домогосподарство в Україні споживало 169 кВт·год на місяць (НКРЕКП, 2020), але будинок з бойлером, насосом і кондиціонером споживає помітно більше, а з електроопаленням у холодні місяці — понад 1 000 кВт·год. Своє споживання дивіться в рахунках за рік або вкажіть суму рахунку — калькулятор перерахує її за тарифом.",
+      en: "An average Ukrainian household used 169 kWh a month (NEURC, 2020), but a house with a water heater, pump and air conditioner uses noticeably more, and one with electric heating over 1,000 kWh in the cold months. Take your figure from a year of bills, or enter the bill amount — the calculator converts it at your tariff.",
+    },
+    link: { href: blogArticlePath("skilky-elektroenerhiyi-spozhyvaye-budynok"), label: { uk: "Скільки споживає будинок і кожен прилад", en: "How much a house and each appliance uses" }, locales: ["uk"] },
   },
+  {
+    id: "calculator-generation", topic: "solar", pages: ["calculator"],
+    question: { uk: "Скільки генерує сонячна панель?", en: "How much does a solar panel generate?" },
+    answer: {
+      uk: `Панель 550–570 Вт дає в середньому по Україні ≈ 650–670 кВт·год на рік: ≈ 3 кВт·год за червневий день і ≈ 0,6 за грудневий. 1 кВт панелей — ≈ 1 180 кВт·год на рік, станція 10 кВт — ≈ ${hf.year10.uk} кВт·год, від ≈ ${hf.least10.uk} до ≈ ${hf.most10.uk} залежно від області.`,
+      en: `A 550–570 W panel gives ≈ 650–670 kWh a year on average in Ukraine: ≈ 3 kWh on a June day and ≈ 0.6 on a December day. 1 kW of panels gives ≈ 1,180 kWh a year, a 10 kW plant ≈ ${hf.year10.en} kWh, from ≈ ${hf.least10.en} to ≈ ${hf.most10.en} depending on the region.`,
+    },
+    link: { href: blogArticlePath("skilky-heneruye-soniachna-panel"), label: { uk: "Генерація панелі й 1 кВт по областях і місяцях", en: "Panel and 1 kW yield by region and month" }, locales: ["uk"] },
+  },
+
   {
     id: "calculator-winter", topic: "solar", pages: ["calculator"],
     question: { uk: "Чому взимку станція генерує менше?", en: "Why does a solar plant generate less in winter?" },
     answer: { uk: "Взимку коротший день і нижче сонце: у грудні станція виробляє приблизно в п’ять разів менше, ніж у червні. Тому потужність підбирають за річним виробітком, а взимку частину енергії дає мережа.", en: "Winter days are shorter and the sun is lower: in December, a plant generates roughly five times less than in June. Capacity is sized by annual yield, while the grid supplies part of the energy in winter." },
     link: { href: "/blog/soniachni-paneli-vzymku/", label: { uk: "Сонячні панелі взимку", en: "Solar panels in winter" }, locales: ["uk"] },
   },
-  {
-    id: "calculator-battery", topic: "solar", pages: ["calculator"],
-    question: { uk: "Чи можна поставити СЕС без накопичувача?", en: "Can I install solar without a battery?" },
-    answer: { uk: "Так. Мережева СЕС працює без батареї, але під час відключень вона вимикається. Щоб мати світло без мережі, потрібна гібридна СЕС з накопичувачем.", en: "Yes. A grid-tied solar plant can work without a battery, but it shuts down during outages. To keep power when the grid is off, choose a hybrid system with battery storage." },
-    link: { href: "/blog/ses-pid-chas-vidkliuchennia/", label: { uk: "СЕС під час відключення світла", en: "Solar during outages" }, locales: ["uk"] },
-  },
+
   {
     id: "calculator-outage-battery", topic: "backup", pages: ["calculator"],
     question: { uk: "Як розрахувати батарею під свій графік відключень?", en: "How do I size a battery for my outage schedule?" },
@@ -318,11 +331,7 @@ export const faqList: Faq[] = [
     },
     link: { href: "/blog/yak-rozrakhuvaty-yemnist-akumulyatora/", label: { uk: "Як розрахувати акумулятор", en: "Battery sizing" }, locales: ["uk"] },
   },
-  {
-    id: "calculator-data", topic: "solar", pages: ["calculator"],
-    question: { uk: "Що відбувається з даними після розрахунку?", en: "What happens to my data after the calculation?" },
-    answer: { uk: "Розрахунок виконується у вашому браузері. Параметри передаються нам лише разом із заявкою, щоб фахівець не перепитував їх повторно.", en: "The calculation runs in your browser. Your settings are sent to us only with a request, so a specialist does not need to ask for them again." },
-  },
+
   {
     id: "svit-600-runtime",
     topic: "products",
@@ -592,7 +601,7 @@ export const faqList: Faq[] = [
   {
     id: "ses-panels-per-inverter",
     topic: "solar",
-    pages: ["solar"],
+    pages: ["solar", "calculator"],
     question: {
       uk: "Скільки панелей можна підключити до інвертора?",
       en: "How many panels can be connected to an inverter?",
