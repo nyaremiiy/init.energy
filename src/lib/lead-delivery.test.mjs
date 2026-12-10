@@ -72,7 +72,13 @@ test("records the result and resends only what Odoo did not accept", async () =>
 
     const bodies = [];
     let odooUp = true;
-    globalThis.fetch = async (_url, init) => {
+    let pings = 0;
+    globalThis.fetch = async (url, init) => {
+      if (String(url).endsWith("/ping")) {
+        pings += 1;
+        if (!odooUp) throw new TypeError("fetch failed");
+        return Response.json({ ok: true, site: "init.energy" });
+      }
       const body = JSON.parse(init.body);
       bodies.push(body);
       assert.equal(init.headers.Authorization, "Bearer isl_test");
@@ -80,7 +86,7 @@ test("records the result and resends only what Odoo did not accept", async () =>
       return Response.json({ ok: true, lead_id: bodies.length, duplicate: false }, { status: 201 });
     };
 
-    assert.deepEqual(await deliverLead(first), { ok: true, leadId: 1, duplicate: false });
+    assert.deepEqual(await deliverLead(first), { ok: true, leadId: 1, duplicate: false, repeat: false });
     odooUp = false;
     const failed = await deliverLead(second);
     assert.equal(failed.ok, false);
@@ -89,10 +95,15 @@ test("records the result and resends only what Odoo did not accept", async () =>
     const records = await readJsonl(sentFile);
     assert.deepEqual(records.map((r) => [r.id, r.ok]), [[first.id, true], [second.id, false]]);
 
+    // Odoo still down: the lead waits, nothing new is written to leads-sent.jsonl.
+    for (let i = 0; i < 20; i += 1) assert.deepEqual(await resendUnsentLeads(), { queued: 1, sent: 0 });
+    assert.equal((await readJsonl(sentFile)).length, 2);
+    assert.equal(pings, 20);
+
     odooUp = true;
-    assert.deepEqual(await resendUnsentLeads(), { tried: 1, sent: 1 });
+    assert.deepEqual(await resendUnsentLeads(), { queued: 1, sent: 1 });
     assert.equal(bodies.at(-1).request_id, second.id, "resend keeps the same request_id");
-    assert.deepEqual(await resendUnsentLeads(), { tried: 0, sent: 0 });
+    assert.deepEqual(await resendUnsentLeads(), { queued: 0, sent: 0 });
   });
 });
 
@@ -107,23 +118,43 @@ test("without Odoo settings the lead stays in the file only", async () => {
 
     const result = await deliverLead(lead);
     assert.equal(result.kind, "disabled");
-    assert.deepEqual(await resendUnsentLeads(), { tried: 0, sent: 0 });
+    assert.deepEqual(await resendUnsentLeads(), { queued: 0, sent: 0 });
     assert.equal((await readJsonl(process.env.LEAD_STORAGE_FILE)).length, 1);
     await assert.rejects(readFile(path.join(directory, "leads-sent.jsonl")));
   });
 });
 
-test("old and much-retried leads are not resent", async () => {
+test("the queue: Odoo pauses never drop a lead, refusals and old leads do", async () => {
   await withStorage(async () => {
     const { createStoredLead, saveLead, saveSendRecord, readUnsentLeads } = await import("./lead-storage.ts");
-    const old = { ...createStoredLead(form, "uk"), submittedAt: new Date(Date.now() - 80 * 3600_000).toISOString() };
-    const tried = createStoredLead(form, "uk");
+    const old = { ...createStoredLead(form, "uk"), submittedAt: new Date(Date.now() - 8 * 24 * 3600_000).toISOString() };
+    const refused = createStoredLead(form, "uk");
+    const waited = createStoredLead(form, "uk");
     const fresh = createStoredLead(form, "uk");
-    for (const lead of [old, tried, fresh]) await saveLead(lead);
+    for (const lead of [old, refused, waited, fresh]) await saveLead(lead);
+    const at = new Date().toISOString();
     for (let i = 0; i < 3; i += 1) {
-      await saveSendRecord({ id: tried.id, at: new Date().toISOString(), ok: false, error: "unavailable" });
+      await saveSendRecord({ id: refused.id, at, ok: false, error: "rejected: HTTP 401 invalid_key" });
     }
-    const unsent = await readUnsentLeads({ maxAgeHours: 72, maxAttempts: 3 });
-    assert.deepEqual(unsent.map((lead) => lead.id), [fresh.id]);
+    for (let i = 0; i < 50; i += 1) {
+      await saveSendRecord({ id: waited.id, at, ok: false, error: "unavailable: TypeError: fetch failed" });
+    }
+    const queue = await readUnsentLeads({ maxAgeHours: 7 * 24, maxRejections: 3 });
+    assert.deepEqual(queue.map((lead) => lead.id), [waited.id, fresh.id]);
   });
+});
+
+test("the visitor sees «Thank you» unless Odoo refused the lead", async () => {
+  const { leadAccepted } = await import("./lead-delivery.ts");
+  const sent = { ok: true, leadId: 1, duplicate: false, repeat: false };
+  assert.equal(leadAccepted(true, sent), true);
+  assert.equal(leadAccepted(false, sent), true, "in Odoo even if the file failed");
+  assert.equal(leadAccepted(true, { ok: true, leadId: 1, duplicate: true, repeat: false }), true, "a double click is fine");
+  assert.equal(leadAccepted(true, { ok: false, kind: "unavailable", detail: "" }), true, "Odoo down: queued");
+  assert.equal(leadAccepted(false, { ok: false, kind: "unavailable", detail: "" }), false, "not even in the file");
+  for (const kind of ["rejected", "validation"]) {
+    assert.equal(leadAccepted(true, { ok: false, kind, detail: "" }), false, kind);
+  }
+  assert.equal(leadAccepted(true, { ok: false, kind: "disabled", detail: "" }), true, "no Odoo: the file is enough");
+  assert.equal(leadAccepted(false, { ok: false, kind: "disabled", detail: "" }), false);
 });

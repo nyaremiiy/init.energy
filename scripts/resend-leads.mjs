@@ -1,5 +1,5 @@
-// Sends again the leads from storage/leads.jsonl that Odoo has not accepted yet
-// (not older than 72 hours). The server also does this by itself every 10 minutes.
+// Sends the queue: leads from storage/leads.jsonl that Odoo has not accepted yet
+// (not older than 7 days). The server also does this by itself every minute.
 //
 //   ODOO_LEADS_URL=… ODOO_LEADS_KEY=… npm run leads:resend
 //
@@ -12,6 +12,6 @@ if (!isOdooConfigured()) {
   process.exit(1);
 }
 
-const { tried, sent } = await resendUnsentLeads();
-console.log(`Unsent leads: ${tried}, sent now: ${sent}.`);
-process.exit(sent === tried ? 0 : 2);
+const { queued, sent } = await resendUnsentLeads();
+console.log(`Queued leads: ${queued}, sent now: ${sent}.`);
+process.exit(sent === queued ? 0 : 2);
