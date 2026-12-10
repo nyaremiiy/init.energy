@@ -1,9 +1,10 @@
 import { readUnsentLeads, saveSendRecord, type StoredLead } from "./lead-storage.ts";
-import { buildOdooPayload, isOdooConfigured, sendLeadToOdoo, type OdooSendResult } from "./odoo-leads.ts";
+import { buildOdooPayload, isOdooConfigured, pingOdoo, sendLeadToOdoo, type OdooSendResult } from "./odoo-leads.ts";
 
-/** Resend window: older leads stay only in the file (handle them by hand). */
-export const RESEND_MAX_AGE_HOURS = 72;
-export const RESEND_MAX_ATTEMPTS = 12;
+/** Queue window: older leads stay only in the file (handle them by hand). */
+export const RESEND_MAX_AGE_HOURS = 7 * 24;
+/** Odoo refused the lead this many times (key or code problem): stop retrying it. */
+export const RESEND_MAX_REJECTIONS = 3;
 
 /** Sends one stored lead to Odoo and writes the outcome to `leads-sent.jsonl`. */
 export async function deliverLead(lead: StoredLead): Promise<OdooSendResult> {
@@ -25,34 +26,38 @@ export async function deliverLead(lead: StoredLead): Promise<OdooSendResult> {
 }
 
 /**
- * What the visitor is told. When Odoo is connected, only its answer counts: a
- * failed send is an error on the page, even though the lead stays in the file
- * (and the timer resends it). Without Odoo the file is the only place, so
- * saving it there is enough.
+ * What the visitor is told. «Thank you» when Odoo took the lead, or when it is
+ * safely in the file and waits for Odoo (Odoo down or not connected). An error
+ * only when Odoo refused it (key or code problem) or the lead was not saved.
  */
 export function leadAccepted(saved: boolean, sent: OdooSendResult): boolean {
   if (sent.ok) return true;
-  return sent.kind === "disabled" && saved;
+  return saved && (sent.kind === "unavailable" || sent.kind === "disabled");
 }
 
 let resending = false;
 
-/** Sends again the recent leads that Odoo has not accepted yet. Returns how many got through. */
-export async function resendUnsentLeads(): Promise<{ tried: number; sent: number }> {
-  if (resending || !isOdooConfigured()) return { tried: 0, sent: 0 };
+/**
+ * Sends the queue (leads Odoo has not accepted yet) if Odoo answers. While Odoo
+ * is down nothing is written: the leads just wait. Returns how many were waiting
+ * and how many got through.
+ */
+export async function resendUnsentLeads(): Promise<{ queued: number; sent: number }> {
+  if (resending || !isOdooConfigured()) return { queued: 0, sent: 0 };
   resending = true;
   try {
     const leads = await readUnsentLeads({
       maxAgeHours: RESEND_MAX_AGE_HOURS,
-      maxAttempts: RESEND_MAX_ATTEMPTS,
+      maxRejections: RESEND_MAX_REJECTIONS,
     });
+    if (leads.length === 0 || !(await pingOdoo())) return { queued: leads.length, sent: 0 };
     let sent = 0;
     for (const lead of leads) {
       const result = await deliverLead(lead);
       if (result.ok) sent += 1;
-      else if (result.kind === "unavailable") break; // Odoo is down: try the rest next time
+      else if (result.kind === "unavailable") break; // Odoo went down again: the rest next time
     }
-    return { tried: leads.length, sent };
+    return { queued: leads.length, sent };
   } finally {
     resending = false;
   }

@@ -4,7 +4,7 @@ Every validated form submission is appended to `leads.jsonl` by the server actio
 before it is sent to Odoo. This is the permanent copy of all leads: lines are never
 changed or removed. The result of each send to Odoo is appended to `leads-sent.jsonl`
 (`{ id, at, ok, leadId | error }`); leads without an `ok` line are resent
-(every 10 minutes by the server, or `npm run leads:resend`).
+(the queue: every minute as soon as Odoo answers, or `npm run leads:resend`).
 
 Both files are ignored by Git because they contain personal data. They need a
 persistent writable disk (not serverless or a read-only filesystem).
