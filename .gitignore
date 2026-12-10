@@ -23,6 +23,7 @@
 
 # local lead storage (contains personal data)
 /storage/leads.jsonl
+/storage/leads-sent.jsonl
 # blog article feedback and shares (no personal data, but server state)
 /storage/article-feedback.jsonl
 

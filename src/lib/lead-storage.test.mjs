@@ -10,20 +10,21 @@ test("appends a validated lead to JSONL storage", async () => {
   process.env.LEAD_STORAGE_FILE = testFile;
 
   try {
-    const { saveLead } = await import("./lead-storage.ts");
-    await saveLead(
+    const { createStoredLead, saveLead } = await import("./lead-storage.ts");
+    await saveLead(createStoredLead(
       {
         name: "Test User",
         phone: "+12025550123",
         comment: "Test lead",
         objectType: "house",
         calculatorData: "",
+        calculatorSummary: "",
         product: "",
         pageUrl: "https://example.com/",
         tracking: {},
       },
       "en",
-    );
+    ));
 
     const lines = (await readFile(testFile, "utf8")).trim().split("\n");
     assert.equal(lines.length, 1);

@@ -15,6 +15,18 @@
 
 ---
 
+## 2026-12-09 — Заявки: копія у файлі, потім Odoo
+- **Агент:** Claude Code
+- **Гілка:** feature/odoo-leads (статус: змерджено в develop)
+- **Що зроблено** (рішення власника: будь-яка заявка з форми завжди пишеться у файл на сервері):
+  - Server Action: спершу `storage/leads.jsonl` (як і було), потім відправка в модуль Odoo `init_site_leads` (`lib/odoo-leads.ts`) з `request_id` = `id` заявки; результат — `storage/leads-sent.jsonl` (`lib/lead-delivery.ts`). «Дякуємо» — якщо заявка у файлі або в Odoo; помилка — лише коли ні там, ні там.
+  - Повтор невідправлених: `src/instrumentation.ts` (ping Odoo при старті й кожні 10 хв — `resendUnsentLeads`, до 12 спроб, до 72 год), вручну — `npm run leads:resend` (`scripts/resend-leads.mjs`).
+  - У форму додано приховане поле `calculatorSummary` (рядок калькулятора, який бачить відвідувач) — йде в Odoo разом із JSON калькулятора.
+  - Без `ODOO_LEADS_URL` / `ODOO_LEADS_KEY` — лише файл, як раніше.
+- **Перевірено:** `npm test` (88), lint з `lint:tokens`, `tsc`. `npm run build` у пісочниці падає лише на завантаженні Google Fonts (немає мережі) — зібрано `next build --webpack` з підставленими шрифтами, 204 сторінки. Наживо з локальним Odoo 18 + модулем: форма на `/svit-home/?utm_…&gclid=…` → рядок у `leads.jsonl` і `leads-sent.jsonl` (`ok`), лід в Odoo з телефоном `+380…`, продуктом, UTM Term, gclid, згодою й мовою; з вимкненим Odoo — «Дякуємо», рядок `ok: false`, після запуску Odoo `npm run leads:resend` доставив заявку з тим самим `request_id`.
+- **Що далі (власнику):** на сервері сайту прописати `ODOO_LEADS_URL` і `ODOO_LEADS_KEY` (Odoo: «Сайти» → «Додати сайт» → init.energy) у `.env.local` або systemd, перезапустити; у Odoo статус сайту стане «Працює».
+- **Файли:** src/app/actions/lead.ts, src/lib/{lead-storage,odoo-leads,lead-delivery,lead-resend-timer,lead-form-schema}.ts, src/lib/{lead-storage,lead-delivery}.test.mjs, src/instrumentation.ts, src/components/forms/LeadForm.tsx, scripts/resend-leads.mjs, package.json, .gitignore, storage/README.md, README.md, docs/ai/{CONTEXT,CHANGELOG}.md
+
 ## 2026-12-07 — FAQ сторінки /cec/ за пошуковими запитами і 7 нових статей
 - **Агент:** Claude Code
 - **Гілка:** feature/cec-faq-articles (статус: змерджено в develop)
