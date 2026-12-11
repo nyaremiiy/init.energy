@@ -20,6 +20,8 @@ function blogIndex(): { slug: string; en: boolean }[] {
 const nextConfig: NextConfig = {
   // Match init.energy URLs (/cec/, /svit-600/ ...) to preserve indexed pages.
   trailingSlash: true,
+  // No «x-powered-by: Next.js» header.
+  poweredByHeader: false,
   env: { BLOG_INDEX: JSON.stringify(blogIndex()) },
   allowedDevOrigins: ['192.168.0.24'],
   images: {
@@ -56,6 +58,24 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/ses/", destination: "/cec/", permanent: true },
+      // Old site (WooCommerce) URLs still in Google's index (site:init.energy, 2026-12-11): 301 to the new pages
+      // instead of 404, so their links and ranking carry over. Specific products first, then the rest of the shop.
+      { source: "/product/svit-home/", destination: "/svit-home/", permanent: true },
+      { source: "/product/svit-plus/", destination: "/svit-plus-5000/", permanent: true },
+      { source: "/product/svit-plus-5000/", destination: "/svit-plus-5000/", permanent: true },
+      { source: "/product/svit-plus-16000/", destination: "/svit-plus-16000/", permanent: true },
+      { source: "/product/svit-600/", destination: "/svit-600/", permanent: true },
+      { source: "/en/product/svit-home/", destination: "/en/svit-home/", permanent: true },
+      { source: "/en/product/svit-plus/", destination: "/en/svit-plus-5000/", permanent: true },
+      { source: "/en/product/svit-600/", destination: "/en/svit-600/", permanent: true },
+      // SVIT PLUS 1300 is not on the new site: the storage section of the home page.
+      { source: "/en/svit-plus-1300-2/", destination: "/en/#products", permanent: true },
+      { source: "/svit-plus-1300/", destination: "/#products", permanent: true },
+      { source: "/product/:slug/", destination: "/#products", permanent: true },
+      { source: "/en/product/:slug/", destination: "/en/#products", permanent: true },
+      { source: "/product-category/:path*/", destination: "/#products", permanent: true },
+      { source: "/en/product-category/:path*/", destination: "/en/#products", permanent: true },
+      { source: "/shop/", destination: "/#products", permanent: true },
     ];
   },
   turbopack: {

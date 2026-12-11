@@ -22,7 +22,7 @@ import { InlineLink } from "@/components/ui/inline-link";
 import { useToast } from "@/components/ui/toast";
 import { mainPhone } from "@/content/company";
 import { objectTypeIcons } from "@/content/segments";
-import { routes } from "@/content/routes";
+import { linkablePath, routes } from "@/content/routes";
 import { formatPhone } from "@/lib/format";
 import {
   CALCULATOR_APPLY_EVENT,
@@ -251,7 +251,8 @@ export function LeadForm({
       <div className="flex flex-col gap-2">
         <Checkbox name="consent" required invalid={Boolean(errors.consent)} aria-describedby={errors.consent ? "lead-consent-error" : undefined}>
           {t.consentBefore}{" "}
-          <InlineLink href={routes.privacy}>{t.privacyPolicy}</InlineLink>{" "}
+          {/* TODO(content): the privacy policy page is planned; plain text until it exists. */}
+          {linkablePath(routes.privacy) ? <InlineLink href={routes.privacy}>{t.privacyPolicy}</InlineLink> : t.privacyPolicy}{" "}
           {t.consentAfter}
         </Checkbox>
         <p id="lead-consent-error" className={`min-h-5 text-small text-ink ${errors.consent ? "opacity-100" : "opacity-0"}`}>

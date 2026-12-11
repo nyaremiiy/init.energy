@@ -112,13 +112,17 @@ export const routes = {
   home: toPath(),
   /** Internal screen used by proxy while maintenance mode is enabled. */
   maintenance: toPath("maintenance"),
-  catalog: toPath(slugs.catalog),
-  about: toPath(slugs.about),
-  projects: toPath(slugs.projects),
+  // Planned pages are not linked (a link to a 404 wastes crawl budget): until a page exists,
+  // its route points to the closest built place. Switch to `plannedRoutes.*` once it is created.
+  catalog: toAnchor(anchors.products),
+  about: toAnchor(anchors.aboutUs),
+  projects: toAnchor(anchors.projects),
+  /** Planned: link only through `linkablePath` (hidden while the page is not built). */
   privacy: toPath(slugs.privacy),
   cookies: toPath(slugs.cookies),
   /** Blog: /blog/ and /blog/{slug}/ (articles — src/content/blog/*.md). */
   blog: blogRoot,
+  /** Planned: link only through `linkablePath` (hidden while the page is not built). */
   terms: toPath(slugs.terms),
   /** Rewrite target for planned pages (src/proxy.ts); not linked, never indexed. */
   inProgress: toPath("v-rozrobtsi"),
@@ -133,14 +137,15 @@ export const routes = {
   },
   services: {
     turnkeySes: toPath(slugs.services.turnkeySes),
-    house: toPath(slugs.services.turnkeySes, slugs.services.house),
-    business: toPath(slugs.services.turnkeySes, slugs.services.business),
+    // Planned segment page (`plannedRoutes.sesBusiness`): until it exists — the segment cards on /cec/.
+    business: `${toPath(slugs.services.turnkeySes)}#${anchors.sesSegments}`,
   },
   backup: {
     hub: toPath(slugs.backup.hub),
-    apartment: toPath(slugs.backup.hub, slugs.backup.apartment),
-    house: toPath(slugs.backup.hub, slugs.backup.house),
-    business: toPath(slugs.backup.hub, slugs.backup.business),
+    // Planned segment pages: until they exist — «Скільки протримається» on the hub.
+    apartment: `${toPath(slugs.backup.hub)}#${anchors.backupRuntime}`,
+    house: `${toPath(slugs.backup.hub)}#${anchors.backupRuntime}`,
+    business: `${toPath(slugs.backup.hub)}#${anchors.backupRuntime}`,
   },
   solutions: {
     hotel: toPath(slugs.solutions.hub, slugs.solutions.hotel),
@@ -160,22 +165,31 @@ export const routes = {
 } as const;
 
 /**
- * Pages that are linked from the site but not built yet. They render the
- * «page in progress» screen (still a 404 with noindex) instead of a bare 404.
- * Remove a path from here when its page is created.
+ * Pages planned by the owner but not built yet: their future URLs. src/proxy.ts
+ * answers them with the «page in progress» screen (404, noindex). The site does
+ * not link to them: `routes.*` point to the closest built place, and
+ * `linkablePath` hides links that have none. When a page is created, remove it
+ * from here and point its route back to the page.
  */
-export const plannedPaths: readonly string[] = [
-  routes.catalog,
-  routes.about,
-  routes.projects,
-  routes.privacy,
-  routes.terms,
-  routes.backup.apartment,
-  routes.backup.house,
-  routes.backup.business,
-  routes.services.house,
-  routes.services.business,
-];
+export const plannedRoutes = {
+  catalog: toPath(slugs.catalog),
+  about: toPath(slugs.about),
+  projects: toPath(slugs.projects),
+  privacy: routes.privacy,
+  terms: routes.terms,
+  backupApartment: toPath(slugs.backup.hub, slugs.backup.apartment),
+  backupHouse: toPath(slugs.backup.hub, slugs.backup.house),
+  backupBusiness: toPath(slugs.backup.hub, slugs.backup.business),
+  sesHouse: toPath(slugs.services.turnkeySes, slugs.services.house),
+  sesBusiness: toPath(slugs.services.turnkeySes, slugs.services.business),
+} as const;
+
+export const plannedPaths: readonly string[] = Object.values(plannedRoutes);
+
+/** `path` if its page exists, otherwise null: callers hide the link (privacy, terms). */
+export function linkablePath(path: string): string | null {
+  return plannedPaths.includes(path) ? null : path;
+}
 
 /**
  * A home-page anchor in a locale: "/#contacts" on Ukrainian pages,
