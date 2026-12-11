@@ -10,7 +10,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { chipClasses } from "@/components/ui/chip-styles";
 
 import { featuredProjects, visibleProjects, type ProjectSegment } from "@/content/projects";
-import { anchors, routes } from "@/content/routes";
+import { anchors, linkablePath, plannedRoutes } from "@/content/routes";
 import { getMessages } from "@/i18n/server";
 
 const titleId = "projects-showcase-title";
@@ -62,8 +62,11 @@ export function ProjectsShowcase({ segment }: { segment?: ProjectSegment } = {})
             title={t.title}
             titleId={titleId}
             lead={t.lead}
+            // The projects page is planned: the link appears once it exists.
             aside={
-              <ArrowLink href={routes.projects}>{t.allProjects}</ArrowLink>
+              linkablePath(plannedRoutes.projects) ? (
+                <ArrowLink href={plannedRoutes.projects}>{t.allProjects}</ArrowLink>
+              ) : undefined
             }
           />
         </Reveal>
@@ -73,7 +76,8 @@ export function ProjectsShowcase({ segment }: { segment?: ProjectSegment } = {})
             <nav aria-label={t.filterLabel} className="flex flex-wrap gap-2">
               {filterSegments.map((segment) => {
                 const isActive = segment.id === "all";
-                const href = `${routes.projects}?segment=${segment.id}`;
+                // Until /proekty/ exists, the filters stay on this section (no links to a planned 404).
+                const href = linkablePath(plannedRoutes.projects) ? `${plannedRoutes.projects}?segment=${segment.id}` : `#${anchors.projects}`;
 
                 const chip = (
                   // Only "all" is active while there are few projects; other filters stay greyed out.

@@ -28,12 +28,22 @@ import { blogPostingSchema, breadcrumbSchema, faqPageSchema, organizationSchema 
 
 export function blogArticleMetadata(article: Article): Metadata {
   const t = getMessagesFor(article.locale).blog;
-  return buildMetadata({
+  const metadata = buildMetadata({
     title: blogTitle(article.meta.title, t.titleSuffix),
     description: article.meta.description,
     path: blogArticlePath(article.slug),
     locale: article.locale,
   });
+  // Shares and search read the page as an article with its dates (og:type article).
+  return {
+    ...metadata,
+    openGraph: {
+      ...metadata.openGraph,
+      type: "article",
+      publishedTime: article.meta.published,
+      modifiedTime: article.meta.updated,
+    },
+  };
 }
 
 /** Author shown on the page: a known engineer, or the neutral «Інженер INIT ENERGY» while `author: TODO`. */

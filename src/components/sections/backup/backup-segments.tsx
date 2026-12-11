@@ -10,7 +10,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { SectionWatermark } from "@/components/ui/section-watermark";
 import { backupSegments, type SegmentCheck } from "@/content/backup";
 import { products } from "@/content/products";
-import { anchors } from "@/content/routes";
+import { anchors, linkablePath } from "@/content/routes";
 import { segmentIcons } from "@/content/segments";
 import { localizePath, type Locale } from "@/i18n/config";
 import { getLocale, getMessages } from "@/i18n/server";
@@ -76,15 +76,18 @@ export function BackupSegments({ title, lead, regional = false }: { title?: stri
                         </li>
                       ))}
                     </ul>
-                    <Button
-                      href={localizePath(segment.href, locale)}
-                      variant="primary"
-                      className="self-start"
-                      icon={<ArrowUpRight aria-hidden className="size-4.5" />}
-                      aria-label={`${t.cta}: ${segment.title[locale]}`}
-                    >
-                      {t.cta}
-                    </Button>
+                    {/* Segment page link only once the page is built (no links to planned 404s). */}
+                    {linkablePath(segment.href) ? (
+                      <Button
+                        href={localizePath(segment.href, locale)}
+                        variant="primary"
+                        className="self-start"
+                        icon={<ArrowUpRight aria-hidden className="size-4.5" />}
+                        aria-label={`${t.cta}: ${segment.title[locale]}`}
+                      >
+                        {t.cta}
+                      </Button>
+                    ) : null}
                   </div>
                 </article>
               </Reveal>

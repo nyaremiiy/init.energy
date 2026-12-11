@@ -1,6 +1,7 @@
 import { TrustBlock } from "@/components/sections/trust-block";
 import { trust } from "@/content/company";
 import { anchors, routes } from "@/content/routes";
+import { localizePath } from "@/i18n/config";
 import { getLocale, getMessages } from "@/i18n/server";
 
 /** «Про компанію» with the company facts; the same block on every page. */
@@ -15,7 +16,8 @@ export function TrustSection() {
       eyebrow={t.eyebrow}
       title={t.title}
       lead={t.lead}
-      link={{ href: routes.about, label: t.aboutLink }}
+      // TODO(content): /pro-nas/ is planned; until then the link leads to this block on the home page.
+      link={{ href: localizePath(routes.about, locale), label: t.aboutLink }}
       stats={trust.stats.map((stat) => ({
         id: stat.id,
         value: stat.value[locale],

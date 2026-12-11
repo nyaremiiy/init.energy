@@ -74,8 +74,7 @@ export function NichePage({ page, locale }: { page: SolutionPage; locale: Locale
           breadcrumbs={[
             { label: t.crumbs.home, href: localizePath(routes.home, locale) },
             { label: t.crumbs.ses, href: localizePath(routes.services.turnkeySes, locale) },
-            // Parent segment page (planned: shows «page in progress» until it is built).
-            { label: t.crumbs.business, href: routes.services.business },
+            // TODO(content): add the parent crumb «Для бізнесу» (`plannedRoutes.sesBusiness`) once that page is built.
             { label: page.breadcrumb[locale] },
           ]}
         />
@@ -94,7 +93,7 @@ export function NichePage({ page, locale }: { page: SolutionPage; locale: Locale
           links={{
             title: t.faqLinksTitle,
             items: [
-              { label: t.faqLinks.business, href: routes.services.business },
+              { label: t.faqLinks.business, href: localizePath(routes.services.business, locale) },
               { label: t.faqLinks.calculator, href: calculator },
               // TODO(content): article «Мережева чи гібридна СЕС» and hotel/business articles — link here once they exist.
             ],
