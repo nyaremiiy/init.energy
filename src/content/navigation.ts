@@ -288,7 +288,7 @@ export function getSiteSections(locale: Locale): NavEntry[] {
           } as const,
         ]
       : []),
-    { href: routes.about, labelKey: "about" },
+    { href: localizePath(routes.about, locale), labelKey: "about" },
     { href: sectionHref(anchors.contacts, locale), labelKey: "contacts" },
     // TODO(content): «База знань» — add when the knowledge base enters the site structure.
   ];

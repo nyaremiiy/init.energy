@@ -1,5 +1,6 @@
 import type { Locale, Localized } from "@/i18n/config";
 import { anchors, routes, sectionHref } from "@/content/routes";
+import { localizePath } from "@/i18n/config";
 import type { HeroImage } from "@/components/sections/hero/hero-picture";
 
 export type HeroSlide = {
@@ -295,7 +296,7 @@ function mapSlides(list: SlideSource[], locale: Locale): HeroSlide[] {
       href:
         "anchor" in action.target
           ? sectionHref(action.target.anchor, locale)
-          : action.target.href,
+          : localizePath(action.target.href, locale),
       label: action.label[locale],
       variant: action.variant,
     })),

@@ -9,7 +9,7 @@ import { NavLink } from "@/components/ui/nav-link";
 import { Panel } from "@/components/ui/panel";
 import { Reveal } from "@/components/ui/reveal";
 import { SocialLinks } from "@/components/ui/social-links";
-import { routes } from "@/content/routes";
+import { linkablePath, routes } from "@/content/routes";
 import { localizePath } from "@/i18n/config";
 import { getLocale, getMessages } from "@/i18n/server";
 import { format } from "@/lib/messages";
@@ -46,11 +46,12 @@ export function Footer() {
     </div>
   );
 
+  // Privacy and terms are planned: shown once their pages exist (no links to 404s).
   const legalLinks = [
-    { href: localizePath(routes.privacy, locale), short: t.legalShort.privacy, full: t.legal.privacy },
-    { href: localizePath(routes.cookies, locale), short: t.legalShort.cookies, full: t.legal.cookies },
-    { href: localizePath(routes.terms, locale), short: t.legalShort.terms, full: t.legal.terms },
-  ];
+    { path: routes.privacy, short: t.legalShort.privacy, full: t.legal.privacy },
+    { path: routes.cookies, short: t.legalShort.cookies, full: t.legal.cookies },
+    { path: routes.terms, short: t.legalShort.terms, full: t.legal.terms },
+  ].flatMap(({ path, ...link }) => (linkablePath(path) ? [{ ...link, href: localizePath(path, locale) }] : []));
 
   return (
     <Panel as="footer" aria-label={t.label} variant="dark" panelClassName="bg-ink-glow" className="bg-white pb-panel-sm sm:pb-panel">

@@ -20,7 +20,7 @@ import { loadSetById, loadSetHours, loadSetPowerW, outageExample } from "@/conte
 import { productList, products, type Product, type ProductId } from "@/content/products";
 import { segmentIcons } from "@/content/segments";
 import { usableShare } from "@/content/storage";
-import { anchors, routes, sectionHref } from "@/content/routes";
+import { anchors, linkablePath, plannedRoutes, routes, sectionHref } from "@/content/routes";
 import { localizePath, type Locale } from "@/i18n/config";
 import { lineupRange, logPosition, specQuantity, toKwh } from "@/lib/capacity-scale";
 import { formatNumber, formatQuantity } from "@/lib/format";
@@ -156,7 +156,7 @@ export function ProductLine() {
   const focusProducts: FocusProduct[] = productList.map((product) => ({
     id: product.id,
     name: product.name,
-    href: product.href,
+    href: localizePath(product.href, locale),
     segment: product.segment[locale],
     segmentIcon: product.segmentIcon,
     description: product.focusDescription[locale],
@@ -214,8 +214,11 @@ export function ProductLine() {
                 big: formatQuantity({ value: products.lithiumvalley.capacity.value, unit: products.lithiumvalley.capacity.unit }, locale),
                 brands: brandList,
               })}
+              // The catalog /svit/ is planned: the link appears once the page exists.
               aside={
-                <ArrowLink href={routes.catalog}>{t.catalogLink}</ArrowLink>
+                linkablePath(plannedRoutes.catalog) ? (
+                  <ArrowLink href={localizePath(plannedRoutes.catalog, locale)}>{t.catalogLink}</ArrowLink>
+                ) : undefined
               }
             />
           </Reveal>

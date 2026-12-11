@@ -4,7 +4,7 @@ import { exceedsOutput, roundHours, runtimeHours } from "@/lib/calc/backup-runti
 
 import { appliances } from "./appliances";
 import type { ProductId } from "./products";
-import { routes } from "./routes";
+import { plannedRoutes } from "./routes";
 import { capacityWh, outputLimitW, usableShare } from "./storage";
 import type { SegmentIconId } from "./segments";
 
@@ -78,7 +78,7 @@ export const backupSegments: BackupSegment[] = [
       { text: { uk: "Зарядна станція SVIT 600 — без монтажу", en: "SVIT 600 power station — no installation" } },
       { text: { uk: "Або інвертор з батареєю: SVIT HOME чи інших брендів", en: "Or an inverter with a battery: SVIT HOME or other brands" } },
     ],
-    href: routes.backup.apartment,
+    href: plannedRoutes.backupApartment,
     image: {
       src: "/images/rezervne-zhyvlennya/segment-apartment-1280.avif",
       alt: {
@@ -106,7 +106,7 @@ export const backupSegments: BackupSegment[] = [
       { text: { uk: "SVIT HOME або гібридний інвертор Deye, Victron, Huawei", en: "SVIT HOME or a Deye, Victron, Huawei hybrid inverter" } },
       { text: { uk: "Можна додати сонячні панелі", en: "Solar panels can be added" } },
     ],
-    href: routes.backup.house,
+    href: plannedRoutes.backupHouse,
     image: {
       src: "/images/home/promo/ses-roof-1920.avif",
       alt: {
@@ -136,7 +136,7 @@ export const backupSegments: BackupSegment[] = [
       { text: { uk: "Або системи Deye, Victron, Huawei", en: "Or Deye, Victron, Huawei systems" } },
       { text: { uk: "Працює під час ГОП — графіків обмеження потужності", en: "Runs during power limitation schedules for businesses" } },
     ],
-    href: routes.backup.business,
+    href: plannedRoutes.backupBusiness,
     image: {
       src: "/images/rezervne-zhyvlennya/segment-business-1280.avif",
       alt: {
