@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 
 import { ArrowLink } from "./arrow-link";
 import { CardLabel } from "./card-label";
+import { CapacityScale } from "./capacity-scale";
 
 export type CompareRow = {
   id: string;
@@ -42,22 +43,6 @@ function Amount({ text, muted = false }: { text: string; muted?: boolean }) {
   );
 }
 
-/** Mini capacity scale: a dot, or a segment for a range. Decorative — the numbers are in the cell. */
-function CapacityScale({ from, to }: { from: number; to?: number }) {
-  const left = `${from * 100}%`;
-  return (
-    <span aria-hidden className="relative mt-2 block h-3 w-full">
-      <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-line" />
-      {to !== undefined ? (
-        <span className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-accent" style={{ left, width: `${(to - from) * 100}%` }} />
-      ) : null}
-      <span className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent" style={{ left }} />
-      {to !== undefined ? (
-        <span className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent" style={{ left: `${to * 100}%` }} />
-      ) : null}
-    </span>
-  );
-}
 
 /** Visible only on mobile, where each row is a block; screen readers use the column headers. */
 function MobileLabel({ children }: { children: string }) {
