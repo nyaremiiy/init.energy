@@ -15,6 +15,13 @@
 
 ---
 
+## 2026-12-11 — Спокійніші картки «Що вам потрібно живити?» на головній
+- **Агент:** Claude Code
+- **Гілка:** feature/solutions-redesign (статус: змерджено в develop; за прямою вказівкою власника випущено в main)
+- **Що зроблено** (власник: секція «виглядає надто дешево»; дизайн погоджено на локальному запуску): фото-картки на весь фон зі scrim, hover-розкриттям і білими кнопками замінено світлими картками `bg-surface`: фото 3:2 угорі, сегмент, H3, опис, ємність + логарифмічна шкала лінійки (`CapacityScale`, винесено з `product-compare-table.tsx`, позначки 1–1 000 кВт·год), рядок «що живить», рядки рекомендованих продуктів і `ArrowLink` на хаб резерву. Рядки трьох карток вирівняні subgrid-ом. Прибрано рядок ключових слів (`solutionsBySegment.keywords` uk/en), поле `index`, класи `.scrim-solution(-active)`. Нове: `getSolutionScale`, `getScaleTicks` у `content/solutions.ts`.
+- **Перевірено:** lint з `lint:tokens`, `npm test`, build; 1440 / 1024 / 390 px без горизонтального скролу.
+- **Файли:** src/components/ui/{capacity-scale,solution-photo-card,product-compare-table}.tsx, src/components/sections/home/solutions-by-segment.tsx, src/content/solutions.ts, src/app/globals.css, messages/{uk,en}.json, docs/ai/{CONTEXT,CHANGELOG}.md
+
 ## 2026-12-11 — SEO-аудит: редиректи старих URL, без посилань на 404, англійські посилання
 - **Агент:** Claude Code
 - **Гілка:** fix/seo-audit (статус: змерджено в develop)

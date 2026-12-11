@@ -9,8 +9,10 @@ import { anchors, routes } from "@/content/routes";
 import { localizePath } from "@/i18n/config";
 import { loadIcons, segmentIcons } from "@/content/segments";
 import {
+  getScaleTicks,
   getSolutionCapacity,
   getSolutionLinks,
+  getSolutionScale,
   solutions,
 } from "@/content/solutions";
 import { getLocale, getMessages } from "@/i18n/server";
@@ -22,6 +24,7 @@ export function SolutionsBySegment() {
   const messages = getMessages();
   const locale = getLocale();
   const t = messages.solutionsBySegment;
+  const scaleTicks = getScaleTicks(locale);
 
   return (
     <section
@@ -47,15 +50,16 @@ export function SolutionsBySegment() {
 
         <ul className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {solutions.map((solution, cardIndex) => (
-            <li key={solution.id}>
-              <Reveal delay={cardIndex * 0.12} className="h-full">
+            <li key={solution.id} className="lg:row-span-5 lg:grid lg:grid-rows-subgrid">
+              <Reveal delay={cardIndex * 0.12} className="lg:row-span-5 lg:grid lg:grid-rows-subgrid">
                 <SolutionPhotoCard
-                  index={solution.index}
                   segment={solution.segment[locale]}
                   segmentIcon={segmentIcons[solution.segmentIcon]}
                   image={{ src: solution.image.src, alt: solution.image.alt[locale] }}
                   capacity={getSolutionCapacity(solution, locale)}
                   capacityLabel={t.capacityLabels[solution.id]}
+                  scale={getSolutionScale(solution)}
+                  scaleTicks={scaleTicks}
                   title={solution.title[locale]}
                   description={solution.description[locale]}
                   loads={solution.loads.map((load) => ({
@@ -75,21 +79,6 @@ export function SolutionsBySegment() {
           ))}
         </ul>
 
-        <Reveal delay={0.08} distance={12}>
-          <p className="hidden flex-wrap items-center justify-center sm:flex gap-x-3 gap-y-2 font-heading text-eyebrow font-medium tracking-eyebrow text-muted uppercase">
-            {t.keywords.map((keyword, index) => (
-              <span key={keyword} className="inline-flex items-center gap-3">
-                {index > 0 ? (
-                  <span
-                    aria-hidden
-                    className="size-1.5 shrink-0 rounded-full bg-current"
-                  />
-                ) : null}
-                {keyword}
-              </span>
-            ))}
-          </p>
-        </Reveal>
       </Container>
     </section>
   );
