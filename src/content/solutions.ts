@@ -1,5 +1,6 @@
 import { localizePath, type Locale, type Localized } from "@/i18n/config";
 import { getMessagesFor } from "@/i18n/messages";
+import { lineupRange, logPosition, specQuantity, toKwh } from "@/lib/capacity-scale";
 import { formatNumber, formatQuantity } from "@/lib/format";
 
 import { products, type ProductId } from "./products";
@@ -17,7 +18,6 @@ type ProductRef = { product: ProductId; count?: number };
 
 export type Solution = {
   id: "apartment" | "house" | "business";
-  index: string;
   segment: Localized;
   segmentIcon: SegmentIconId;
   title: Localized;
@@ -37,7 +37,6 @@ export type Solution = {
 export const solutions: Solution[] = [
   {
     id: "apartment",
-    index: "01",
     segment: { uk: "Квартира", en: "Apartment" },
     segmentIcon: "apartment",
     title: {
@@ -68,7 +67,6 @@ export const solutions: Solution[] = [
   },
   {
     id: "house",
-    index: "02",
     segment: { uk: "Приватний будинок", en: "Private house" },
     segmentIcon: "house",
     title: {
@@ -102,7 +100,6 @@ export const solutions: Solution[] = [
   },
   {
     id: "business",
-    index: "03",
     segment: { uk: "Бізнес", en: "Business" },
     segmentIcon: "business",
     title: {
@@ -185,6 +182,29 @@ export function getSolutionCapacity(
     value: `${formatNumber(Math.round(minimum), locale)}–${formatNumber(Math.round(maximum), locale)}`,
     unit,
   };
+}
+
+/** Where the card sits on the line-up capacity scale (same axis as the product tabs and comparison table). */
+export function getSolutionScale(solution: Solution): { from: number; to?: number } {
+  const range = lineupRange();
+  const kwh = solution.capacityProducts.map((id) => toKwh(products[id].capacity));
+  const maxima = solution.capacityProducts.map((id) => specQuantity(products[id], "maxCapacity"));
+  const top = Math.max(...kwh, ...maxima.flatMap((quantity) => (quantity ? [toKwh(quantity)] : [])));
+  const bottom = Math.min(...kwh);
+  return top > bottom
+    ? { from: logPosition(bottom, range), to: logPosition(top, range) }
+    : { from: logPosition(bottom, range) };
+}
+
+/** Reference marks under the scale: 1 kWh · 10 · 100 · 1 000 (the first one carries the unit). */
+export function getScaleTicks(locale: Locale): Array<{ position: number; label: string; unit?: string }> {
+  const range = lineupRange();
+  const unit = getMessagesFor(locale).units.kWh;
+  return [1, 10, 100, 1000].map((kwh, index) => ({
+    position: logPosition(kwh, range),
+    label: formatNumber(kwh, locale),
+    ...(index === 0 ? { unit } : {}),
+  }));
 }
 
 /* ------------------------------------------------------------------ */
