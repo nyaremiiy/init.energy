@@ -8,7 +8,7 @@ import { MediaPlaceholder } from "@/components/ui/media-placeholder";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeader } from "@/components/ui/section-header";
 import { products } from "@/content/products";
-import { anchors, routes } from "@/content/routes";
+import { anchors, linkablePath, plannedRoutes, routes } from "@/content/routes";
 import { segmentIcons } from "@/content/segments";
 import { cecBusinessPowerKws, sesPowerPages, sesPowerPath, type SesPowerSegment } from "@/content/ses-power";
 import { solutions } from "@/content/solutions";
@@ -32,11 +32,11 @@ export function SesSegments() {
       .toSorted((a, b) => a.kw - b.kw)
       .map((page) => ({ label: formatPower(page.kw, locale), href: sesPowerPath(page) }));
   const cards = [
-    { solution: solutions.find((item) => item.id === "house"), href: routes.services.house, niches: [], powers: powerLinks("home") },
+    { solution: solutions.find((item) => item.id === "house"), href: plannedRoutes.sesHouse, niches: [], powers: powerLinks("home") },
     // Industry and size pages under the business segment (SILO: hub → niche).
     {
       solution: solutions.find((item) => item.id === "business"),
-      href: routes.services.business,
+      href: plannedRoutes.sesBusiness,
       niches: [{ label: t.segments.hotel, href: routes.solutions.hotel }],
       powers: powerLinks("business"),
     },
@@ -110,12 +110,15 @@ export function SesSegments() {
                       </div>
 
                       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                        <Button
-                          href={localizePath(href, locale)}
-                          variant="primary"
-                        >
-                          {t.segments.cta}
-                        </Button>
+                        {/* Segment page link only once the page is built (no links to planned 404s). */}
+                        {linkablePath(href) ? (
+                          <Button
+                            href={localizePath(href, locale)}
+                            variant="primary"
+                          >
+                            {t.segments.cta}
+                          </Button>
+                        ) : null}
                         {niches.map((niche) => (
                           <ArrowLink key={niche.href} href={localizePath(niche.href, locale)} tone="dark">
                             {niche.label}

@@ -8,7 +8,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SectionWatermark } from "@/components/ui/section-watermark";
 import { products } from "@/content/products";
-import { routes } from "@/content/routes";
+import { linkablePath, plannedRoutes } from "@/content/routes";
 import { sesCalculatorConfig, typicalPlans } from "@/content/ses-calculator";
 import { householdTariff } from "@/content/tariffs";
 import { localizePath } from "@/i18n/config";
@@ -41,7 +41,8 @@ export function SesPaybackPlans() {
             title={t.plansTitle}
             titleId={titleId}
             lead={t.plansLead}
-            aside={<ArrowLink href={routes.projects}>{t.plansAll}</ArrowLink>}
+            // The projects page is planned: the link appears once it exists.
+            aside={linkablePath(plannedRoutes.projects) ? <ArrowLink href={plannedRoutes.projects}>{t.plansAll}</ArrowLink> : undefined}
           />
         </Reveal>
 

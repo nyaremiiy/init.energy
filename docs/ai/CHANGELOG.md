@@ -15,6 +15,19 @@
 
 ---
 
+## 2026-12-11 — SEO-аудит: редиректи старих URL, без посилань на 404, англійські посилання
+- **Агент:** Claude Code
+- **Гілка:** fix/seo-audit (статус: змерджено в develop)
+- **Що зроблено** (за SEO-аудитом 2026-12-11, на прохання власника «фікси ці проблеми»):
+  - **301 (308) зі старого сайту** (`next.config.ts`): у `site:init.energy` досі є адреси WooCommerce — `/product/svit-home/` → `/svit-home/`, `/product/svit-plus/` → `/svit-plus-5000/`, решта `/product/…`, `/en/product/…`, `/product-category/…`, `/shop/`, `/en/svit-plus-1300-2/` → секція накопичувачів головної. Раніше — 404.
+  - **Жодних посилань на заплановані сторінки** (раніше з кожної сторінки — `/svit/`, `/pro-nas/`, `/polityka-konfidentsiinosti/`, `/umovy-vykorystannya/`, з `/cec/` і хабу — сторінки сегментів, усі 404): майбутні адреси тепер у `plannedRoutes` (`routes.ts`, з них `plannedPaths` для proxy), а `routes.*` до появи сторінки ведуть на найближче наявне місце: каталог → `/#products`, про нас → `/#about-us`, проєкти → `/#projects`, резерв для квартири / будинку / бізнесу → `/rezervne-zhyvlennya/#backup-runtime`, СЕС для бізнесу → `/cec/#ses-segments`. Де замінника немає, посилання сховане через `linkablePath`: політика конфіденційності й умови у футері, «Детальніше» в картках сегментів на `/cec/` і хабі резерву, «Усі накопичувачі» на головній, «Усі проєкти»; у згоді форми заявки «політикою конфіденційності» — текст без посилання. Крихта «Для бізнесу» на сторінці готелю прибрана. Коли сторінку створено — прибрати її з `plannedRoutes`, і приховані посилання з'являться самі.
+  - **Англійські сторінки:** продукти й «Сонячні електростанції» на `/en/` вели на українські адреси — `product-line.tsx` (`focusProducts.href`) і `hero-slides.ts` тепер через `localizePath`; так само «Про нас» у футері й блоці «Про компанію».
+  - **Блог:** `og:type` статті — `article` з `article:published_time` / `modified_time`.
+  - `poweredByHeader: false` — без заголовка `x-powered-by`.
+- **Перевірено:** `npm test`, lint з `lint:tokens`, build. Production-збірка: редиректи вище — 308 на правильні адреси; 199 внутрішніх посилань з 17 сторінок (uk і en) — усі 200; на `/en/` українські лише перемикач мови й «Блог» (блог лише українською); у статті `og:type` = `article`.
+- **TODO(content) для власника:** сторінки «Політика конфіденційності» (потрібна для форми заявки) і «Про нас»; автор статей; повний список старих URL — з Search Console («Не знайдено (404)»), щоб додати редиректи для решти.
+- **Файли:** next.config.ts, src/content/{routes,backup,navigation}.ts, src/components/{forms/LeadForm,layout/footer/footer,pages/blog-article-page,pages/niche-page}.tsx, src/components/sections/{trust-section,projects-showcase,backup/backup-segments,ses/ses-segments,ses-payback/ses-payback-plans,home/product-line}.tsx, src/components/sections/home/hero-slides.ts, docs/ai/{CONTEXT,CHANGELOG}.md
+
 ## 2026-12-10 — FAQ калькулятора за пошуковими запитами і 3 нові статті
 - **Агент:** Claude Code
 - **Гілка:** content/calculator-faq (статус: змерджено в develop; за прямою вказівкою власника випущено в main)
