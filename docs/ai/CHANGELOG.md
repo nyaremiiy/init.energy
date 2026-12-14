@@ -15,6 +15,13 @@
 
 ---
 
+## 2026-12-14 — Захист форми заявки від спаму на сервері
+- **Агент:** Claude Code
+- **Гілка:** fix/spam-guard (статус: змерджено в develop)
+- **Що зроблено** (власник: після підключення Odoo часто приходять спам-заявки, як «пишите в WhatsApp +7…» з поштою mail.ru): `lib/spam-guard.ts` (той самий модуль, що в komar.company) — підписаний токен часу відкриття форми (`actions/form-token.ts`, LeadForm бере його при монтуванні), мінімум 3 с на заповнення, +7 і `.ru` у телефоні, +7 / `.ru` / посилання в імені чи коментарі, понад 5 заявок з IP за 10 хв. Відсіяне — `storage/spam.jsonl` з `spamReason` (`saveSpam` у `lead-storage.ts`), в Odoo не йде, відвідувач бачить «Дякуємо», тож справжню заявку, яку зачепило, можна знайти у файлі.
+- **Перевірено:** `npm test` (95, нові тести `spam-guard.test.mjs`), lint з `lint:tokens`, build. Production-збірка, Chrome: форма на головній з +380… через 4 с → `leads.jsonl`; з +7… → `spam.jsonl` (`ru-contact`), обидва раз «Дякуємо».
+- **Файли:** src/lib/{spam-guard.ts,spam-guard.test.mjs,lead-storage.ts}, src/app/actions/{lead,form-token}.ts, src/components/forms/LeadForm.tsx, docs/ai/{CONTEXT,CHANGELOG}.md
+
 ## 2026-12-11 — Спокійніші картки «Що вам потрібно живити?» на головній
 - **Агент:** Claude Code
 - **Гілка:** feature/solutions-redesign (статус: змерджено в develop; за прямою вказівкою власника випущено в main)
