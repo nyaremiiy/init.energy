@@ -10,6 +10,7 @@ import type { ValidLead } from "@/lib/lead-form-schema";
  *
  * - `leads.jsonl` — one line per lead, written before sending to Odoo, never changed;
  * - `leads-sent.jsonl` — one line per send attempt: `{ id, at, ok, leadId | error }`.
+ * - `spam.jsonl` — requests the spam checks stopped, with `spamReason`; not sent to Odoo.
  *
  * A lead without an `ok` line in `leads-sent.jsonl` is the queue: it is sent
  * again as soon as Odoo answers (`lead-delivery.ts`); Odoo recognises the same
@@ -77,6 +78,15 @@ export function createStoredLead(data: ValidLead, locale: Locale): StoredLead {
     locale,
     submittedAt: new Date().toISOString(),
   };
+}
+
+const spamFile = () =>
+  process.env.LEAD_SPAM_FILE ??
+  path.join(path.dirname(storageFile()), "spam.jsonl");
+
+/** A request the spam checks stopped (`spam-guard.ts`): kept with the reason, never sent to Odoo. */
+export async function saveSpam(lead: StoredLead, reason: string): Promise<void> {
+  await appendLine(spamFile(), { ...lead, spamReason: reason });
 }
 
 export async function saveLead(lead: StoredLead): Promise<void> {

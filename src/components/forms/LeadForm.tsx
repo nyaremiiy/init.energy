@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 
+import { getFormToken } from "@/app/actions/form-token";
 import { submitLead } from "@/app/actions/lead";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/form/checkbox";
@@ -78,6 +79,18 @@ export function LeadForm({
   const [calculator, setCalculator] = useState<CalculatorApplyDetail>();
   // Once the visitor picks the object type here, calculator updates no longer change it.
   const typePickedInForm = useRef(false);
+  // Signed «form opened at» time (spam-guard.ts): without it the server treats
+  // the request as a bot's and keeps it in spam.jsonl instead of Odoo.
+  const formToken = useRef("");
+
+  useEffect(() => {
+    getFormToken().then(
+      (token) => {
+        formToken.current = token;
+      },
+      () => {},
+    );
+  }, []);
 
   useEffect(() => {
     function onApply(event: Event) {
@@ -126,6 +139,7 @@ export function LeadForm({
     url.hash = "";
 
     formData.set("pageUrl", url.href);
+    formData.set("formToken", formToken.current);
     // UTM / click IDs: this URL, the landing page of the session, or the consented cookie.
     const tracking = storedTracking();
     trackingKeys.forEach((key) => {
