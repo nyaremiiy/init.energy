@@ -1,7 +1,10 @@
 "use server";
 
 import { validateLeadForm, type LeadFieldErrors } from "@/lib/lead-form-schema";
-import { createStoredLead, saveLead } from "@/lib/lead-storage";
+import { headers } from "next/headers";
+
+import { createStoredLead, saveLead, saveSpam } from "@/lib/lead-storage";
+import { clientIp, findSpamReason } from "@/lib/spam-guard";
 import { deliverLead, leadAccepted, resendUnsentLeads } from "@/lib/lead-delivery";
 import { defaultLocale, locales, type Locale } from "@/i18n/config";
 import { getMessagesFor } from "@/i18n/messages";
@@ -44,6 +47,20 @@ export async function submitLead(
   const lead = createStoredLead(result.data, locale);
   const productName = productNameFor(result.data.product);
   if (productName) lead.productName = productName;
+
+  // Spam checks (spam-guard.ts): kept in spam.jsonl with the reason, not sent to Odoo.
+  const spamReason = findSpamReason({
+    token: formData.get("formToken") ?? undefined,
+    contacts: [result.data.phone],
+    texts: [result.data.name, result.data.comment],
+    ip: clientIp(await headers()),
+  });
+  if (spamReason) {
+    await saveSpam(lead, spamReason).catch((error) => {
+      console.error("[leads] cannot write spam.jsonl:", error);
+    });
+    return { success: true, errors: {} };
+  }
   const saved = await saveLead(lead).then(
     () => true,
     (error) => {
