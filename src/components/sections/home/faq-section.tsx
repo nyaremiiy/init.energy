@@ -12,6 +12,7 @@ import { SectionWatermark } from "@/components/ui/section-watermark";
 import { mainPhone } from "@/content/company";
 import {
   faqForPage,
+  faqLinkPath,
   faqTopics,
   type FaqPage,
   type FaqTopic,
@@ -65,8 +66,8 @@ export function FaqSection({
         answer: faq.answer[locale],
         // A line under the answer to the article or page on the question (not in the JSON-LD).
         link:
-          faq.link && (!faq.link.locales || faq.link.locales.includes(locale))
-            ? { href: localizePath(faq.link.href, locale), label: faq.link.label[locale] }
+          faq.link
+            ? { href: localizePath(faqLinkPath(faq.link, locale), locale), label: faq.link.label[locale] }
             : undefined,
       }));
 

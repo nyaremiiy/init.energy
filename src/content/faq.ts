@@ -244,10 +244,10 @@ export type Faq = {
   answer: Record<Locale, string>;
   /**
    * A line under the answer: the blog article that covers the question (owner 2026-12-04: links lead to articles,
-   * not to commercial pages). `locales` limits where it shows — articles exist only in Ukrainian.
+   * not to commercial pages). Every article has an English version; `anchor` is a section id per language.
    * Not in FAQPage JSON-LD; listed in llms.txt.
    */
-  link?: { href: string; label: Record<Locale, string>; locales?: Locale[] };
+  link?: { href: string; label: Record<Locale, string>; anchor?: Record<Locale, string> };
 };
 
 export const faqTopics: FaqTopic[] = [
@@ -378,7 +378,7 @@ export const faqList: Faq[] = [
       uk: `Поділіть річне споживання будинку на виробіток 1 кВт панелей у вашій області — отримаєте потужність станції. Наприклад, 450 кВт·год на місяць у Львівській області — це 5 400 ÷ 1 080 ≈ 5 кВт, ${hf.panels5} панелей. Калькулятор рахує так само за даними PVGIS і дає орієнтир; точну станцію з урахуванням даху й тіні інженер рахує після огляду.`,
       en: `Divide the house's yearly consumption by what 1 kW of panels gives in your region — that is the plant size. For example, 450 kWh a month in the Lviv region is 5,400 ÷ 1,080 ≈ 5 kW, ${hf.panels5} panels. The calculator works the same way with PVGIS data and gives an estimate; an engineer sizes the exact plant, with the roof and shading, after a survey.`,
     },
-    link: { href: blogArticlePath("yak-rozrakhuvaty-soniachnu-stanciyu"), label: { uk: "Як розрахувати сонячну станцію: 5 кроків з прикладом", en: "How to size a solar plant: 5 steps with an example" }, locales: ["uk"] },
+    link: { href: blogArticlePath("yak-rozrakhuvaty-soniachnu-stanciyu"), label: { uk: "Як розрахувати сонячну станцію: 5 кроків з прикладом", en: "How to size a solar plant: 5 steps with an example" } },
   },
   {
     id: "calculator-consumption", topic: "solar", pages: ["calculator"],
@@ -387,7 +387,7 @@ export const faqList: Faq[] = [
       uk: "Середнє домогосподарство в Україні споживало 169 кВт·год на місяць (НКРЕКП, 2020), але будинок з бойлером, насосом і кондиціонером споживає помітно більше, а з електроопаленням у холодні місяці — понад 1 000 кВт·год. Своє споживання дивіться в рахунках за рік або вкажіть суму рахунку — калькулятор перерахує її за тарифом.",
       en: "An average Ukrainian household used 169 kWh a month (NEURC, 2020), but a house with a water heater, pump and air conditioner uses noticeably more, and one with electric heating over 1,000 kWh in the cold months. Take your figure from a year of bills, or enter the bill amount — the calculator converts it at your tariff.",
     },
-    link: { href: blogArticlePath("skilky-elektroenerhiyi-spozhyvaye-budynok"), label: { uk: "Скільки споживає будинок і кожен прилад", en: "How much a house and each appliance uses" }, locales: ["uk"] },
+    link: { href: blogArticlePath("skilky-elektroenerhiyi-spozhyvaye-budynok"), label: { uk: "Скільки споживає будинок і кожен прилад", en: "How much a house and each appliance uses" } },
   },
   {
     id: "calculator-generation", topic: "solar", pages: ["calculator"],
@@ -396,14 +396,14 @@ export const faqList: Faq[] = [
       uk: `Панель 550–570 Вт дає в середньому по Україні ≈ 650–670 кВт·год на рік: ≈ 3 кВт·год за червневий день і ≈ 0,6 за грудневий. 1 кВт панелей — ≈ 1 180 кВт·год на рік, станція 10 кВт — ≈ ${hf.year10.uk} кВт·год, від ≈ ${hf.least10.uk} до ≈ ${hf.most10.uk} залежно від області.`,
       en: `A 550–570 W panel gives ≈ 650–670 kWh a year on average in Ukraine: ≈ 3 kWh on a June day and ≈ 0.6 on a December day. 1 kW of panels gives ≈ 1,180 kWh a year, a 10 kW plant ≈ ${hf.year10.en} kWh, from ≈ ${hf.least10.en} to ≈ ${hf.most10.en} depending on the region.`,
     },
-    link: { href: blogArticlePath("skilky-heneruye-soniachna-panel"), label: { uk: "Генерація панелі й 1 кВт по областях і місяцях", en: "Panel and 1 kW yield by region and month" }, locales: ["uk"] },
+    link: { href: blogArticlePath("skilky-heneruye-soniachna-panel"), label: { uk: "Генерація панелі й 1 кВт по областях і місяцях", en: "Panel and 1 kW yield by region and month" } },
   },
 
   {
     id: "calculator-winter", topic: "solar", pages: ["calculator"],
     question: { uk: "Чому взимку станція генерує менше?", en: "Why does a solar plant generate less in winter?" },
     answer: { uk: "Взимку коротший день і нижче сонце: у грудні станція виробляє приблизно в п’ять разів менше, ніж у червні. Тому потужність підбирають за річним виробітком, а взимку частину енергії дає мережа.", en: "Winter days are shorter and the sun is lower: in December, a plant generates roughly five times less than in June. Capacity is sized by annual yield, while the grid supplies part of the energy in winter." },
-    link: { href: "/blog/soniachni-paneli-vzymku/", label: { uk: "Сонячні панелі взимку", en: "Solar panels in winter" }, locales: ["uk"] },
+    link: { href: "/blog/soniachni-paneli-vzymku/", label: { uk: "Сонячні панелі взимку", en: "Solar panels in winter" } },
   },
 
   {
@@ -413,7 +413,7 @@ export const faqList: Faq[] = [
       uk: `Відкрийте вкладку «Автономність під час відключень», позначте прилади, які мають працювати, і вкажіть, скільки годин поспіль немає світла за вашою чергою. Калькулятор порахує їхню потужність і підбере накопичувач за корисною ємністю (90 % номінальної): наприклад, будинок з котлом, насосом, холодильником, світлом і роутером (${outage.loadUk}) SVIT HOME тримає близько ${outage.hoursUk} год. Якщо відключень кілька на добу, інженер перевірить, чи встигає батарея зарядитися між ними.`,
       en: `Open the “Autonomy during outages” tab, tick the appliances that must keep running and enter how many hours in a row your group is usually without power. The calculator adds up their power and picks a battery by usable capacity (90% of nominal): for example, SVIT HOME runs a house with a boiler, pump, fridge, lights and router (${outage.loadEn}) for about ${outage.hoursEn} h. If there are several outages a day, an engineer checks that the battery recharges between them.`,
     },
-    link: { href: "/blog/yak-rozrakhuvaty-yemnist-akumulyatora/", label: { uk: "Як розрахувати акумулятор", en: "Battery sizing" }, locales: ["uk"] },
+    link: { href: "/blog/yak-rozrakhuvaty-yemnist-akumulyatora/", label: { uk: "Як розрахувати акумулятор", en: "Battery sizing" } },
   },
 
   {
@@ -422,7 +422,7 @@ export const faqList: Faq[] = [
     pages: ["svit-600"],
     question: { uk: "На скільки годин вистачить SVIT 600 під час відключення світла?", en: "How many hours does SVIT 600 last during a power outage?" },
     answer: { uk: `Роутер, світло й ноутбук (${rt.w("basic", "uk")}) SVIT 600 живить близько ${rt.h("basic", "svit600", "uk")} год, а разом з холодильником (${rt.w("fridge", "uk")}) — близько ${rt.h("fridge", "svit600", "uk")} год; холодильник працює циклами, тож на практиці довше. Свердловинний насос станція не потягне: він потужніший за її вихід 600 Вт — для будинку з насосом потрібен SVIT HOME.`, en: `SVIT 600 runs the router, lights and a laptop (${rt.w("basic", "en")}) for about ${rt.h("basic", "svit600", "en")} h, and with a fridge (${rt.w("fridge", "en")}) for about ${rt.h("fridge", "svit600", "en")} h; the fridge runs in cycles, so in practice it lasts longer. A well pump is too much for the station's 600 W output — a house with a pump needs SVIT HOME.` },
-    link: { href: blogArticlePath("na-skilky-vystachyt-zaryadnoyi-stanciyi"), label: { uk: "На скільки вистачить зарядної станції: таблиця годин", en: "How long a power station lasts: runtime table" }, locales: ["uk"] },
+    link: { href: blogArticlePath("na-skilky-vystachyt-zaryadnoyi-stanciyi"), label: { uk: "На скільки вистачить зарядної станції: таблиця годин", en: "How long a power station lasts: runtime table" } },
   },
   {
     id: "svit-600-choose",
@@ -433,7 +433,7 @@ export const faqList: Faq[] = [
       uk: `Складіть список приладів і порахуйте їхню потужність: станція має бути потужнішою за суму, а ємність — покривати найдовше відключення. Для роутера, світла й ноутбука (${rt.w("basic", "uk")}) вистачить станції на 600 Вт і близько 1 кВт·год — SVIT 600 тримає їх близько ${rt.h("basic", "svit600", "uk")} год. Для котла, холодильника й ноутбука потрібна чиста синусоїда; для насоса, бойлера чи всього будинку — вже інвертор з батареєю у щитку.`,
       en: `List your appliances and add up their power: the station must deliver more than the total, and its capacity must cover your longest outage. For a router, lights and a laptop (${rt.w("basic", "en")}) a 600 W station of about 1 kWh is enough — SVIT 600 runs them for about ${rt.h("basic", "svit600", "en")} h. A boiler, fridge and laptop need a pure sine wave; a pump, water heater or a whole house needs an inverter with a battery in the switchboard.`,
     },
-    link: { href: blogArticlePath("yak-vybraty-zaryadnu-stanciyu"), label: { uk: "Як вибрати зарядну станцію для квартири", en: "How to choose a power station for an apartment" }, locales: ["uk"] },
+    link: { href: blogArticlePath("yak-vybraty-zaryadnu-stanciyu"), label: { uk: "Як вибрати зарядну станцію для квартири", en: "How to choose a power station for an apartment" } },
   },
   {
     id: "svit-600-boiler",
@@ -444,7 +444,7 @@ export const faqList: Faq[] = [
       uk: `Так. Газовий котел споживає близько ${svit600Boiler.wUk}, а SVIT 600 видає чисту синусоїду, яку вимагають плата й циркуляційний насос котла. Сам котел станція живить близько ${svit600Boiler.hUk} год. Котел вмикають у розетку станції вручну; щоб будинок перемикався сам, потрібен інвертор у щитку, як у SVIT HOME.`,
       en: `Yes. A gas boiler draws about ${svit600Boiler.wEn}, and SVIT 600 delivers the pure sine wave the boiler's control board and circulation pump require. The station runs the boiler alone for about ${svit600Boiler.hEn} h. The boiler is plugged into the station by hand; for the house to switch over by itself, you need an inverter in the switchboard, as in SVIT HOME.`,
     },
-    link: { href: blogArticlePath("yak-rozrakhuvaty-yemnist-akumulyatora"), label: { uk: "Як розрахувати акумулятор для котла", en: "Sizing a battery for a boiler" }, locales: ["uk"] },
+    link: { href: blogArticlePath("yak-rozrakhuvaty-yemnist-akumulyatora"), label: { uk: "Як розрахувати акумулятор для котла", en: "Sizing a battery for a boiler" } },
   },
   {
     id: "svit-600-sensitive-electronics",
@@ -452,7 +452,7 @@ export const faqList: Faq[] = [
     pages: ["svit-600"],
     question: { uk: "Що таке чиста синусоїда і чи безпечна SVIT 600 для техніки?", en: "What is a pure sine wave and is SVIT 600 safe for electronics?" },
     answer: { uk: "Чиста синусоїда — напруга такої самої форми, як у розетці. SVIT 600 видає саме її, тому підходить для ноутбуків, роутерів, котла, холодильника та іншої чутливої техніки в межах 600 Вт. Станції з модифікованою синусоїдою дешевші, але двигуни на них гріються, а котел може не запуститися.", en: "A pure sine wave is voltage of the same shape as in a wall socket. SVIT 600 delivers exactly that, so it suits laptops, routers, a boiler, a fridge and other sensitive devices within 600 W. Stations with a modified sine wave are cheaper, but motors run hot on them and a boiler may not start." },
-    link: { href: blogArticlePath("chysta-synusoyida"), label: { uk: "Чиста синусоїда: що це і навіщо вона", en: "Pure sine wave explained" }, locales: ["uk"] },
+    link: { href: blogArticlePath("chysta-synusoyida"), label: { uk: "Чиста синусоїда: що це і навіщо вона", en: "Pure sine wave explained" } },
   },
   {
     id: "svit-600-solar",
@@ -460,7 +460,7 @@ export const faqList: Faq[] = [
     pages: ["svit-600"],
     question: { uk: "Чи можна заряджати SVIT 600 від сонячної панелі?", en: "Can SVIT 600 charge from a solar panel?" },
     answer: { uk: "Так, через сонячний вхід 24 В / 20 А. Напруга холостого ходу панелі має вкладатися в діапазон входу, а реально панель опівдні дає 60–75 % своєї потужності: панель на 200 Вт заряджає станцію приблизно за 6 годин ясного сонця. Сумісну панель підкаже менеджер.", en: "Yes, through its 24 V / 20 A solar input. The panel's open-circuit voltage must fit the input range, and at noon a panel actually gives 60–75% of its rating: a 200 W panel charges the station in about 6 hours of clear sun. A manager will suggest a compatible panel." },
-    link: { href: blogArticlePath("soniachna-panel-dlya-zaryadnoyi-stanciyi"), label: { uk: "Сонячна панель для зарядної станції: як підібрати", en: "Choosing a solar panel for a power station" }, locales: ["uk"] },
+    link: { href: blogArticlePath("soniachna-panel-dlya-zaryadnoyi-stanciyi"), label: { uk: "Сонячна панель для зарядної станції: як підібрати", en: "Choosing a solar panel for a power station" } },
   },
   {
     id: "svit-600-charge-time",
@@ -482,7 +482,7 @@ export const faqList: Faq[] = [
     pages: ["svit-600"],
     question: { uk: "Що краще для квартири: генератор чи зарядна станція?", en: "Which is better for an apartment: a generator or a power station?" },
     answer: { uk: "Зарядна станція: генератор у квартирі ставити не можна через вихлопні гази й пальне, а станція працює тихо (SVIT 600 — менше 40 дБ), стоїть у кімнаті й заряджається від розетки. Генератор виправданий там, де відключення тривають добами або треба живити потужні прилади.", en: "A power station: a generator can't be used in an apartment because of fumes and fuel, while a station is quiet (SVIT 600 is below 40 dB), stays in the room and charges from a socket. A generator makes sense where outages last for days or powerful appliances must run." },
-    link: { href: blogArticlePath("generator-chy-zaryadna-stanciya"), label: { uk: "Що краще: генератор чи зарядна станція", en: "Generator or power station" }, locales: ["uk"] },
+    link: { href: blogArticlePath("generator-chy-zaryadna-stanciya"), label: { uk: "Що краще: генератор чи зарядна станція", en: "Generator or power station" } },
   },
   {
     id: "svit-600-cycles",
@@ -503,7 +503,7 @@ export const faqList: Faq[] = [
       uk: "Портативну зарядну станцію — вона не потребує монтажу й заряджається від розетки; наприклад, SVIT 600 (865 Вт·год, 600 Вт) живить роутер, світло, ноутбук і телефони. Для більшого навантаження — інвертор з батареєю.",
       en: "A portable power station — it needs no installation and charges from a socket; for example, SVIT 600 (865 Wh, 600 W) runs a router, lights, a laptop and phones. For a bigger load, an inverter with a battery.",
     },
-    link: { href: `${blogArticlePath("yak-vybraty-invertor")}#shcho-braty-dlia-kvartyry-a-shcho-dlia-budynku`, label: { uk: "Що взяти для квартири: зарядну станцію чи інвертор з батареєю", en: "What to get for an apartment: a power station or an inverter with a battery" }, locales: ["uk"] },
+    link: { href: blogArticlePath("yak-vybraty-invertor"), anchor: { uk: "shcho-braty-dlia-kvartyry-a-shcho-dlia-budynku", en: "what-to-choose-for-an-apartment-and-what-for-a-house" }, label: { uk: "Що взяти для квартири: зарядну станцію чи інвертор з батареєю", en: "What to get for an apartment: a power station or an inverter with a battery" } },
   },
   {
     id: "lifepo4",
@@ -543,7 +543,7 @@ export const faqList: Faq[] = [
       uk: `Так. Офіси — у Львові та Києві, а СЕС і резервне живлення робимо по всій Україні; на сайті є розрахунок генерації для кожної з ${hf.regions} областей.`,
       en: `Yes. Our offices are in Lviv and Kyiv, and we build solar plants and backup power across Ukraine; the site has a generation estimate for each of the ${hf.regions} regions.`,
     },
-    link: { href: `${blogArticlePath("skilky-paneley-dlya-budynku")}#yak-porakhuvaty-potuzhnist-stantsii`, label: { uk: "Скільки дає 1 кВт панелей у різних областях", en: "How much 1 kW of panels gives in different regions" }, locales: ["uk"] },
+    link: { href: blogArticlePath("skilky-paneley-dlya-budynku"), anchor: { uk: "yak-porakhuvaty-potuzhnist-stantsii", en: "how-to-calculate-the-plant-power" }, label: { uk: "Скільки дає 1 кВт панелей у різних областях", en: "How much 1 kW of panels gives in different regions" } },
   },
   // Home page: questions as people search them (owner 2026-11-30). First sentence — the direct answer;
   // no prices, no warranty years for works; every figure computed (homeFacts above).
@@ -556,7 +556,7 @@ export const faqList: Faq[] = [
       uk: "Ціна залежить від потужності, типу станції (мережева, гібридна, з батареєю), обладнання й даху, тому ми рахуємо її під об'єкт. Після огляду інженер готує комерційну пропозицію з кількома варіантами — обладнання, монтаж і запуск однією сумою.",
       en: "The price depends on the plant's size, its type (grid-tied, hybrid, with a battery), the equipment and the roof, so we calculate it for your site. After a survey an engineer prepares a quote with several options — equipment, installation and commissioning as one sum.",
     },
-    link: { href: blogArticlePath("skilky-koshtuye-ses"), label: { uk: "Скільки коштує сонячна станція: ціни й з чого вони складаються", en: "How much a solar plant costs: prices and what they are made of" }, locales: ["uk"] },
+    link: { href: blogArticlePath("skilky-koshtuye-ses"), label: { uk: "Скільки коштує сонячна станція: ціни й з чого вони складаються", en: "How much a solar plant costs: prices and what they are made of" } },
   },
   {
     id: "panels-for-house",
@@ -567,7 +567,7 @@ export const faqList: Faq[] = [
       uk: `Для будинку, що споживає ${hf.fitsLow.uk}–${hf.fitsHigh.uk} кВт·год на місяць, достатньо станції 5 кВт — це ${hf.panels5} панелей по ${PANEL_W.min}–${PANEL_W.max} Вт. Станція 10 кВт — ${hf.panels10} панелей і ≈ ${hf.year10.uk} кВт·год на рік.`,
       en: `For a house that uses ${hf.fitsLow.en}–${hf.fitsHigh.en} kWh a month, a 5 kW plant is enough — that is ${hf.panels5} panels of ${PANEL_W.min}–${PANEL_W.max} W. A 10 kW plant takes ${hf.panels10} panels and gives ≈ ${hf.year10.en} kWh a year.`,
     },
-    link: { href: blogArticlePath("skilky-paneley-dlya-budynku"), label: { uk: "Як порахувати кількість панелей для будинку", en: "How to work out the number of panels for a house" }, locales: ["uk"] },
+    link: { href: blogArticlePath("skilky-paneley-dlya-budynku"), label: { uk: "Як порахувати кількість панелей для будинку", en: "How to work out the number of panels for a house" } },
   },
   {
     id: "solar-outage",
@@ -578,7 +578,7 @@ export const faqList: Faq[] = [
       uk: "Мережева — ні: вона вимикається разом з мережею. Гібридна працює вдень, поки світить сонце, а з батареєю — ще й увечері й уночі.",
       en: "A grid-tied plant does not: it shuts down with the grid. A hybrid plant works in the daytime while the sun shines, and with a battery in the evening and at night too.",
     },
-    link: { href: blogArticlePath("ses-pid-chas-vidkliuchennia"), label: { uk: "Мережева, гібридна й автономна станція під час відключень", en: "Grid-tied, hybrid and off-grid plants during outages" }, locales: ["uk"] },
+    link: { href: blogArticlePath("ses-pid-chas-vidkliuchennia"), label: { uk: "Мережева, гібридна й автономна станція під час відключень", en: "Grid-tied, hybrid and off-grid plants during outages" } },
   },
   {
     id: "solar-10kw-yield",
@@ -589,7 +589,7 @@ export const faqList: Faq[] = [
       uk: `У середньому по Україні — ≈ ${hf.year10.uk} кВт·год на рік: ≈ ${hf.june10.uk} у червні й ≈ ${hf.dec10.uk} у грудні. Залежно від області — від ≈ ${hf.least10.uk} до ≈ ${hf.most10.uk} кВт·год.`,
       en: `On average in Ukraine, ≈ ${hf.year10.en} kWh a year: ≈ ${hf.june10.en} in June and ≈ ${hf.dec10.en} in December. Depending on the region, from ≈ ${hf.least10.en} to ≈ ${hf.most10.en} kWh.`,
     },
-    link: { href: `${blogArticlePath("soniachni-paneli-vzymku")}#skilky-daie-stantsiia-vzymku-i-vlitku`, label: { uk: "Скільки дає станція 10 кВт улітку й узимку", en: "How much a 10 kW plant gives in summer and winter" }, locales: ["uk"] },
+    link: { href: blogArticlePath("soniachni-paneli-vzymku"), anchor: { uk: "skilky-daie-stantsiia-vzymku-i-vlitku", en: "how-much-a-plant-gives-in-winter-and-summer" }, label: { uk: "Скільки дає станція 10 кВт улітку й узимку", en: "How much a 10 kW plant gives in summer and winter" } },
   },
   {
     id: "solar-payback",
@@ -600,7 +600,7 @@ export const faqList: Faq[] = [
       uk: "Окупність залежить від тарифу, вартості станції і того, скільки енергії ви споживаєте одразу, вдень. Калькулятор окупності на сайті порахує її з вашою областю, споживанням і вартістю з пропозиції.",
       en: "Payback depends on your tariff, the plant's cost and how much of the energy you use straight away, in the daytime. The payback calculator on the site works it out from your region, consumption and the cost from the quote.",
     },
-    link: { href: blogArticlePath("za-skilky-okupayetsya-ses"), label: { uk: "Як рахують окупність: приклади для 5 і 10 кВт", en: "How payback is calculated: examples for 5 and 10 kW" }, locales: ["uk"] },
+    link: { href: blogArticlePath("za-skilky-okupayetsya-ses"), label: { uk: "Як рахують окупність: приклади для 5 і 10 кВт", en: "How payback is calculated: examples for 5 and 10 kW" } },
   },
   {
     id: "solar-winter",
@@ -611,7 +611,7 @@ export const faqList: Faq[] = [
       uk: `Працюють, але дають менше: у грудні станція виробляє приблизно в ${hf.ratio} разів менше, ніж у червні. Тому взимку частину енергії беремо з мережі або батареї, а літній надлишок можна продати.`,
       en: `They do, but they give less: in December a plant produces about ${hf.ratio} times less than in June. So in winter part of the energy comes from the grid or a battery, and the summer surplus can be sold.`,
     },
-    link: { href: blogArticlePath("soniachni-paneli-vzymku"), label: { uk: "Скільки дають панелі взимку і що роблять сніг і мороз", en: "How much panels give in winter and what snow and frost do" }, locales: ["uk"] },
+    link: { href: blogArticlePath("soniachni-paneli-vzymku"), label: { uk: "Скільки дають панелі взимку і що роблять сніг і мороз", en: "How much panels give in winter and what snow and frost do" } },
   },
   {
     id: "generator-or-battery",
@@ -622,7 +622,7 @@ export const faqList: Faq[] = [
       uk: "Для дому й квартири зручніший накопичувач: працює тихо, без пального й вихлопу, сам перемикається при відключенні й заряджається від мережі або сонячних панелей. Генератор потрібен там, де відключення тривають добами, — його часто ставлять разом з батареєю.",
       en: "For a home or an apartment a battery is more convenient: it is quiet, needs no fuel, gives off no fumes, switches over by itself in an outage and charges from the grid or solar panels. A generator is needed where outages last for days — it is often installed together with a battery.",
     },
-    link: { href: blogArticlePath("generator-chy-zaryadna-stanciya"), label: { uk: "Генератор чи зарядна станція: порівняння", en: "Generator or power station: a comparison" }, locales: ["uk"] },
+    link: { href: blogArticlePath("generator-chy-zaryadna-stanciya"), label: { uk: "Генератор чи зарядна станція: порівняння", en: "Generator or power station: a comparison" } },
   },
   {
     id: "battery-hours",
@@ -633,7 +633,7 @@ export const faqList: Faq[] = [
       uk: `Залежить від приладів і ємності. З батареєю ≈ ${hf.smallKwh} кВт·год роутер, світло й ноутбук (${hf.basicW.uk}) працюватимуть ≈ ${hf.basicH.uk} год, а весь будинок з котлом і насосом (${hf.houseW.uk}) — ≈ ${hf.houseH.uk} год. Точний час під ваші прилади покаже калькулятор.`,
       en: `It depends on the appliances and the capacity. With a ≈ ${hf.smallKwh} kWh battery a router, lights and a laptop (${hf.basicW.en}) run for ≈ ${hf.basicH.en} h, and a whole house with a boiler and a pump (${hf.houseW.en}) for ≈ ${hf.houseH.en} h. The calculator shows the exact time for your appliances.`,
     },
-    link: { href: blogArticlePath("na-skilky-vystachyt-zaryadnoyi-stanciyi"), label: { uk: "Таблиця годин для станцій різної ємності", en: "Hours table for power stations of different capacity" }, locales: ["uk"] },
+    link: { href: blogArticlePath("na-skilky-vystachyt-zaryadnoyi-stanciyi"), label: { uk: "Таблиця годин для станцій різної ємності", en: "Hours table for power stations of different capacity" } },
   },
   // Source: NEURC resolution No. 1613 of 29.09.2026, paragraphs 1 and 3:
   // https://www.nerc.gov.ua/acts/pro-vstanovlennia-zelenykh-taryfiv-na-elektrychnu-enerhiiu-vyroblenu-heneruiuchymy-ustanovkamy-pryvatnykh-domohospodarstv-2
@@ -648,7 +648,7 @@ export const faqList: Faq[] = [
       uk: "Так. Приватні домогосподарства можуть продавати надлишок за «зеленим тарифом» із сонячних станцій до 30 кВт. Для станцій на даху чи фасаді, введених в експлуатацію у 2019 році, передбачено межу до 50 кВт. Ставку встановлює НКРЕКП залежно від дати введення станції; умови продажу перевіряємо перед оформленням. Допомагаємо оформити документи.",
       en: "Yes. Private households can sell surplus electricity at the green tariff from solar plants up to 30 kW. Rooftop or facade plants commissioned in 2019 have a limit of up to 50 kW. NEURC sets the rate according to the commissioning date; we check the sale terms before you apply. We help with the paperwork.",
     },
-    link: { href: blogArticlePath("zelenyi-taryf-2026"), label: { uk: "Зелений тариф 2026: ставки, нічні години, як підключити", en: "Green tariff 2026: rates, night hours, how to connect" }, locales: ["uk"] },
+    link: { href: blogArticlePath("zelenyi-taryf-2026"), label: { uk: "Зелений тариф 2026: ставки, нічні години, як підключити", en: "Green tariff 2026: rates, night hours, how to connect" } },
   },
   // Source: the official household energy loan programme and the 2026 update:
   // https://energycredit.bdf.gov.ua/for-houses/
@@ -663,7 +663,7 @@ export const faqList: Faq[] = [
       uk: "Так. Для домогосподарств діє державна програма пільгових кредитів на сонячні станції з накопичувачем через банки-учасники; умови змінюються, тому актуальні перевіряємо на момент оформлення. Допомагаємо підібрати кредит у банках, з якими працюємо.",
       en: "Yes. Households can use the state programme of preferential loans for solar plants with a battery through participating banks; the terms change, so we check the current ones when you apply. We help you choose a loan from the banks we work with.",
     },
-    link: { href: blogArticlePath("kredyt-na-soniachni-paneli"), label: { uk: "Кредит на сонячні панелі: умови державної програми", en: "Loan for solar panels: terms of the state programme" }, locales: ["uk"] },
+    link: { href: blogArticlePath("kredyt-na-soniachni-paneli"), label: { uk: "Кредит на сонячні панелі: умови державної програми", en: "Loan for solar panels: terms of the state programme" } },
   },
   // /cec/ questions as people type them into Google (search suggestions, owner's brief 2026-12-07).
   // First sentence — a direct answer; the line under it leads to the blog article (Ukrainian only).
@@ -679,7 +679,7 @@ export const faqList: Faq[] = [
       uk: "Для дому зазвичай беруть монокристалічні панелі 550–570 Вт, бажано N-type, від виробника з гарантією потужності 25–30 років і сертифікатами IEC 61215 та IEC 61730. На скатний дах — односторонні, на землю чи плоский дах варто порахувати двосторонні.",
       en: "For a house people usually choose monocrystalline panels of 550–570 W, preferably N-type, from a manufacturer with a 25–30-year power warranty and IEC 61215 and IEC 61730 certificates. Single-sided panels suit a pitched roof; for the ground or a flat roof, bifacial panels are worth calculating.",
     },
-    link: { href: blogArticlePath("yak-vybraty-soniachni-paneli"), label: { uk: "Як вибрати сонячні панелі: технологія, гарантія, сертифікати", en: "How to choose solar panels: technology, warranty, certificates" }, locales: ["uk"] },
+    link: { href: blogArticlePath("yak-vybraty-soniachni-paneli"), label: { uk: "Як вибрати сонячні панелі: технологія, гарантія, сертифікати", en: "How to choose solar panels: technology, warranty, certificates" } },
   },
   {
     id: "ses-grid-vs-hybrid",
@@ -693,7 +693,7 @@ export const faqList: Faq[] = [
       uk: "Для будинку з відключеннями світла — гібридну: вона економить і продає надлишок, як мережева, і живить будинок, коли мережі немає, — удень від сонця, а з батареєю й уночі. Мережева під час відключень вимикається, автономна потрібна лише там, де мережі немає.",
       en: "For a house with power outages, a hybrid one: like a grid-tied plant it saves money and sells surplus, and it powers the house when the grid is down — from the sun by day and, with a battery, at night too. A grid-tied plant switches off during outages; an off-grid one is only needed where there is no grid.",
     },
-    link: { href: `${blogArticlePath("ses-pid-chas-vidkliuchennia")}#merezheva-hibrydna-chy-avtonomna`, label: { uk: "Мережева, гібридна й автономна станція: порівняння", en: "Grid-tied, hybrid and off-grid plants: a comparison" }, locales: ["uk"] },
+    link: { href: blogArticlePath("ses-pid-chas-vidkliuchennia"), anchor: { uk: "merezheva-hibrydna-chy-avtonomna", en: "grid-tied-hybrid-or-off-grid" }, label: { uk: "Мережева, гібридна й автономна станція: порівняння", en: "Grid-tied, hybrid and off-grid plants: a comparison" } },
   },
   {
     id: "ses-panels-per-inverter",
@@ -707,7 +707,7 @@ export const faqList: Faq[] = [
       uk: "Це визначають три параметри з паспорта інвертора: максимальна потужність панелей, максимальна вхідна напруга й діапазон MPPT, а також струм на вхід. Напруга ланцюжка не може перевищувати максимум інвертора навіть у морози, тому розрахунок роблять за паспортами конкретних панелей та інвертора.",
       en: "Three figures from the inverter datasheet decide it: the maximum panel power, the maximum input voltage and MPPT range, and the current per input. The string voltage must not exceed the inverter maximum even in frost, so the calculation is made from the datasheets of the specific panels and inverter.",
     },
-    link: { href: blogArticlePath("skilky-paneley-do-invertora"), label: { uk: "Як порахувати панелі в ланцюжку: приклад для інвертора 6 кВт", en: "How to count panels in a string: an example for a 6 kW inverter" }, locales: ["uk"] },
+    link: { href: blogArticlePath("skilky-paneley-do-invertora"), label: { uk: "Як порахувати панелі в ланцюжку: приклад для інвертора 6 кВт", en: "How to count panels in a string: an example for a 6 kW inverter" } },
   },
   {
     id: "ses-installation",
@@ -721,7 +721,7 @@ export const faqList: Faq[] = [
       uk: "Монтаж іде в п'ять етапів: огляд, проєкт і комерційна пропозиція, кріплення й панелі, підключення інвертора й батареї, запуск і налаштування. Кріплення підбирають під покрівлю, а найкраще панелі працюють на південному схилі з нахилом 20–40° без тіні. Строки інженер називає після огляду.",
       en: "Installation goes in five stages: survey, design and quote, mounting and panels, connecting the inverter and battery, commissioning and setup. The mounting is chosen for the roofing, and panels work best on a south-facing slope tilted 20–40° with no shade. An engineer gives the timing after the survey.",
     },
-    link: { href: blogArticlePath("montazh-soniachnykh-paneley"), label: { uk: "Монтаж на даху і на землі: етапи, кріплення, кут нахилу", en: "Roof and ground installation: stages, mounting, tilt angle" }, locales: ["uk"] },
+    link: { href: blogArticlePath("montazh-soniachnykh-paneley"), label: { uk: "Монтаж на даху і на землі: етапи, кріплення, кут нахилу", en: "Roof and ground installation: stages, mounting, tilt angle" } },
   },
   {
     id: "ses-permit",
@@ -735,7 +735,7 @@ export const faqList: Faq[] = [
       uk: "Для станції на даху чи фасаді — ні: з 2026 року такі роботи звільнені від дозвільних і реєстраційних процедур у будівництві. Монтаж виконують на підставі звіту про технічне обстеження будівлі, а для продажу надлишку станцію оформлюють в обленерго. Допомагаємо з документами.",
       en: "Not for a plant on a roof or facade: since 2026 such work has been exempt from construction permit and registration procedures. Installation is done on the basis of a technical survey report of the building, and to sell surplus the plant is registered with the regional grid operator. We help with the documents.",
     },
-    link: { href: blogArticlePath("dozvil-na-soniachni-paneli"), label: { uk: "Дозвіл, технічне обстеження й обленерго: що потрібно у 2026 році", en: "Permit, technical survey and the grid operator: what is needed in 2026" }, locales: ["uk"] },
+    link: { href: blogArticlePath("dozvil-na-soniachni-paneli"), label: { uk: "Дозвіл, технічне обстеження й обленерго: що потрібно у 2026 році", en: "Permit, technical survey and the grid operator: what is needed in 2026" } },
   },
   {
     id: "ses-lifespan",
@@ -749,7 +749,7 @@ export const faqList: Faq[] = [
       uk: "25–30 років і довше: на такий строк виробники зазвичай дають гарантію потужності, а після неї панелі працюють далі з дещо меншою потужністю. Інвертор служить менше за панелі, а літій-залізо-фосфатні батареї розраховані на тисячі циклів заряду.",
       en: "25–30 years and longer: manufacturers usually give a power warranty for that term, and after it the panels keep working at slightly lower output. The inverter lasts less than the panels, and lithium iron phosphate batteries are rated for thousands of charge cycles.",
     },
-    link: { href: blogArticlePath("skilky-sluzhat-soniachni-paneli"), label: { uk: "Строк служби панелей, інвертора й батареї та дві гарантії", en: "Service life of panels, inverter and battery, and the two warranties" }, locales: ["uk"] },
+    link: { href: blogArticlePath("skilky-sluzhat-soniachni-paneli"), label: { uk: "Строк служби панелей, інвертора й батареї та дві гарантії", en: "Service life of panels, inverter and battery, and the two warranties" } },
   },
   {
     id: "ses-cleaning",
@@ -763,7 +763,7 @@ export const faqList: Faq[] = [
       uk: "На похилому даху здебільшого ні — дощ змиває пил сам. Мити варто, коли бруд не сходить (пилок, послід, пил біля доріг) і генерація в ясні дні помітно впала: м'якою щіткою й чистою водою, без мийки високого тиску. Після запуску INIT ENERGY супроводжує станцію до кінця її служби.",
       en: "On a sloped roof mostly not — rain washes the dust off. Washing is worth it when dirt stays (pollen, bird droppings, road dust) and output on clear days has dropped noticeably: with a soft brush and clean water, without a pressure washer. After commissioning INIT ENERGY supports the plant for its whole service life.",
     },
-    link: { href: blogArticlePath("chy-potribno-myty-soniachni-paneli"), label: { uk: "Як мити панелі й що перевіряти в станції раз на рік", en: "How to wash panels and what to check in the plant once a year" }, locales: ["uk"] },
+    link: { href: blogArticlePath("chy-potribno-myty-soniachni-paneli"), label: { uk: "Як мити панелі й що перевіряти в станції раз на рік", en: "How to wash panels and what to check in the plant once a year" } },
   },
   {
     id: "ses-supplier",
@@ -777,7 +777,7 @@ export const faqList: Faq[] = [
       uk: "У компанії, яка робить станцію під ключ: огляд, проєкт, обладнання, монтаж, запуск і сервіс — тоді за весь результат відповідає один підрядник. Перевірте, чи є власні інженери, офіційне обладнання з гарантією в Україні, договір і реальні об'єкти.",
       en: "From a company that builds the plant turnkey: survey, design, equipment, installation, commissioning and service — then one contractor is responsible for the whole result. Check that it has its own engineers, official equipment with a warranty in Ukraine, a contract and real completed sites.",
     },
-    link: { href: blogArticlePath("de-kupyty-soniachni-paneli"), label: { uk: "Як обрати постачальника: що перевірити й які документи вимагати", en: "How to choose a supplier: what to check and which documents to ask for" }, locales: ["uk"] },
+    link: { href: blogArticlePath("de-kupyty-soniachni-paneli"), label: { uk: "Як обрати постачальника: що перевірити й які документи вимагати", en: "How to choose a supplier: what to check and which documents to ask for" } },
   },
   {
     id: "turnkey-price",
@@ -791,7 +791,7 @@ export const faqList: Faq[] = [
       uk: "Вартість залежить від споживання, потрібних годин резерву і потужності СЕС. Залиште заявку — інженер підбере конфігурацію і назве вартість обладнання, монтажу й запуску однією сумою.",
       en: "The price depends on your consumption, the hours of backup you need and the solar plant size. Leave a request — an engineer will choose the configuration and quote equipment, installation and commissioning as one sum.",
     },
-    link: { href: blogArticlePath("skilky-koshtuye-ses"), label: { uk: "Скільки коштує сонячна станція: ціни ринку й з чого вони складаються", en: "How much a solar plant costs: market prices and what they are made of" }, locales: ["uk"] },
+    link: { href: blogArticlePath("skilky-koshtuye-ses"), label: { uk: "Скільки коштує сонячна станція: ціни ринку й з чого вони складаються", en: "How much a solar plant costs: market prices and what they are made of" } },
   },
   // Product pages (2026-12-15): search-style questions, each with an article where one exists.
   {
@@ -803,7 +803,7 @@ export const faqList: Faq[] = [
       uk: `Так. Котел, насос, холодильник, світло й роутер разом споживають ${rt.w("house", "uk")} — це в межах інвертора 6,2 кВт. Батарея 5,12 кВт·год тримає такий набір близько ${rt.h("house", "svitHome", "uk")} год, а коли світло зникає, комплект сам перемикає будинок на батарею. Для довших відключень додають ще одну батарею SVIT PLUS 5000; точний час під ваші прилади розрахує інженер INIT ENERGY.`,
       en: `Yes. A boiler, pump, fridge, lights and router draw ${rt.w("house", "en")} together — within the 6.2 kW inverter. The 5.12 kWh battery runs this set for about ${rt.h("house", "svitHome", "en")} h, and when the power goes off the kit switches the house to the battery by itself. For longer outages another SVIT PLUS 5000 battery is added; an INIT ENERGY engineer will calculate the exact time for your appliances.`,
     },
-    link: { href: blogArticlePath("yak-rozrakhuvaty-yemnist-akumulyatora"), label: { uk: "Як розрахувати акумулятор для інвертора", en: "Sizing a battery for an inverter" }, locales: ["uk"] },
+    link: { href: blogArticlePath("yak-rozrakhuvaty-yemnist-akumulyatora"), label: { uk: "Як розрахувати акумулятор для інвертора", en: "Sizing a battery for an inverter" } },
   },
   {
     id: "svit-home-outage",
@@ -814,7 +814,7 @@ export const faqList: Faq[] = [
       uk: "Так. Гібридний інвертор комплекту має режим UPS: він стежить за мережею і, щойно напруга зникає, перемикає підключені до нього лінії щитка на батарею — нічого вмикати не треба. Коли світло повертається, інвертор переходить на мережу й заряджає батарею.",
       en: "Yes. The kit's hybrid inverter has a UPS mode: it watches the grid and, as soon as the voltage is gone, switches the switchboard circuits connected to it to the battery — nothing to switch on. When the power returns, it goes back to the grid and recharges the battery.",
     },
-    link: { href: blogArticlePath("hibrydnyi-invertor"), label: { uk: "Гібридний інвертор: що це і як він працює", en: "How a hybrid inverter works" }, locales: ["uk"] },
+    link: { href: blogArticlePath("hibrydnyi-invertor"), label: { uk: "Гібридний інвертор: що це і як він працює", en: "How a hybrid inverter works" } },
   },
   {
     id: "svit-home-inverter",
@@ -825,7 +825,7 @@ export const faqList: Faq[] = [
       uk: "Гібридний інвертор VICTOR NM-ECO-6.2 kW PLUS (6,2 кВт, 48 В, контролер заряду 120 А, режим UPS) і батарея SVIT PLUS 5000 LiFePO₄ (48 В, 100 Аг, 5,12 кВт·год, понад 10 000 циклів). Обидва змонтовані на металевій стійці на ніжках.",
       en: "A VICTOR NM-ECO-6.2 kW PLUS hybrid inverter (6.2 kW, 48 V, 120 A charge controller, UPS mode) and an SVIT PLUS 5000 LiFePO₄ battery (48 V, 100 Ah, 5.12 kWh, over 10,000 cycles), both on a metal rack on legs.",
     },
-    link: { href: blogArticlePath("yak-vybraty-invertor"), label: { uk: "Як вибрати інвертор для квартири й будинку", en: "How to choose an inverter" }, locales: ["uk"] },
+    link: { href: blogArticlePath("yak-vybraty-invertor"), label: { uk: "Як вибрати інвертор для квартири й будинку", en: "How to choose an inverter" } },
   },
   {
     id: "svit-home-vs-svit-plus-5000",
@@ -846,7 +846,7 @@ export const faqList: Faq[] = [
       uk: "Так, і зараз, і пізніше. Гібридний інвертор комплекту підтримує сонячні панелі: вдень вони живлять будинок і заряджають батарею, у тому числі під час відключення, — комплект стає гібридною сонячною станцією без заміни інвертора. Скільки панелей підключити, інженер рахує під вхід інвертора.",
       en: "Yes, now or later. The kit's hybrid inverter supports solar panels: during the day they power the house and charge the battery, including during an outage — the kit becomes a hybrid solar plant without replacing the inverter. An engineer sizes the panels for the inverter's input.",
     },
-    link: { href: blogArticlePath("ses-pid-chas-vidkliuchennia"), label: { uk: "Чи працює сонячна станція під час відключення", en: "Solar during outages" }, locales: ["uk"] },
+    link: { href: blogArticlePath("ses-pid-chas-vidkliuchennia"), label: { uk: "Чи працює сонячна станція під час відключення", en: "Solar during outages" } },
   },
   {
     id: "svit-home-more-battery",
@@ -857,7 +857,7 @@ export const faqList: Faq[] = [
       uk: `Так. До комплекту паралельно додають батареї SVIT PLUS 5000: кожна наступна дає ще 5,12 кВт·год і ще близько ${rt.h("house", "svitHome", "uk")} год роботи будинку з котлом і насосом. Потужність при цьому лишається 6,2 кВт — її обмежує інвертор.`,
       en: `Yes. SVIT PLUS 5000 batteries are added in parallel: each one adds 5.12 kWh and about ${rt.h("house", "svitHome", "en")} more hours for a house with a boiler and pump. The power stays at 6.2 kW — the inverter sets that limit.`,
     },
-    link: { href: blogArticlePath("paralelne-pidkliuchennya-akumulyatoriv"), label: { uk: "Паралельне підключення акумуляторів", en: "Connecting batteries in parallel" }, locales: ["uk"] },
+    link: { href: blogArticlePath("paralelne-pidkliuchennya-akumulyatoriv"), label: { uk: "Паралельне підключення акумуляторів", en: "Connecting batteries in parallel" } },
   },
   {
     id: "svit-home-no-wall-mounting",
@@ -878,7 +878,7 @@ export const faqList: Faq[] = [
       uk: "Батарея розрахована на −10 … +50 °C, але заряджати LiFePO₄ на морозі не можна. Тому краще опалюване приміщення; у гаражі чи неопалюваній котельні потрібен мінімальний захист від морозу.",
       en: "The battery is rated for −10 … +50 °C, but LiFePO₄ must not be charged below freezing. A heated room is better; in a garage or unheated boiler room basic frost protection is needed.",
     },
-    link: { href: blogArticlePath("akumulyator-vzymku"), label: { uk: "Акумулятор для інвертора взимку", en: "Inverter batteries in winter" }, locales: ["uk"] },
+    link: { href: blogArticlePath("akumulyator-vzymku"), label: { uk: "Акумулятор для інвертора взимку", en: "Inverter batteries in winter" } },
   },
   {
     id: "svit-home-lifetime",
@@ -889,7 +889,7 @@ export const faqList: Faq[] = [
       uk: "Батарея SVIT PLUS 5000 у комплекті розрахована на понад 10 000 циклів заряду й розряду. Це хімія LiFePO₄: спеціального обслуговування вона не потребує — достатньо періодичної діагностики.",
       en: "The kit's SVIT PLUS 5000 battery is rated for over 10,000 charge and discharge cycles. It is LiFePO₄ chemistry: no special maintenance is needed, just periodic diagnostics.",
     },
-    link: { href: blogArticlePath("akumulyator-lifepo4"), label: { uk: "Акумулятор LiFePO₄: що це, плюси й мінуси", en: "LiFePO₄ batteries explained" }, locales: ["uk"] },
+    link: { href: blogArticlePath("akumulyator-lifepo4"), label: { uk: "Акумулятор LiFePO₄: що це, плюси й мінуси", en: "LiFePO₄ batteries explained" } },
   },
   {
     id: "svit-home-warranty",
@@ -911,7 +911,7 @@ export const faqList: Faq[] = [
       uk: `Залежить від навантаження. З інвертором одна батарея 5,12 кВт·год під час відключення тримає роутер, світло, ноутбук і холодильник (${rt.w("fridge", "uk")}) близько ${rt.h("fridge", "svitPlus5000", "uk")} год, а будинок з котлом і насосом (${rt.w("house", "uk")}) — близько ${rt.h("house", "svitPlus5000", "uk")} год. Щоб протримати довше відключення, модулі з'єднують паралельно — до 16 штук, до 81,9 кВт·год.`,
       en: `It depends on the load. With an inverter, one 5.12 kWh battery runs the router, lights, laptop and fridge (${rt.w("fridge", "en")}) for about ${rt.h("fridge", "svitPlus5000", "en")} h during an outage, and a house with a boiler and pump (${rt.w("house", "en")}) for about ${rt.h("house", "svitPlus5000", "en")} h. To ride out a longer outage, connect modules in parallel — up to 16, up to 81.9 kWh.`,
     },
-    link: { href: blogArticlePath("yak-rozrakhuvaty-yemnist-akumulyatora"), label: { uk: "Як розрахувати акумулятор для інвертора", en: "Sizing a battery for an inverter" }, locales: ["uk"] },
+    link: { href: blogArticlePath("yak-rozrakhuvaty-yemnist-akumulyatora"), label: { uk: "Як розрахувати акумулятор для інвертора", en: "Sizing a battery for an inverter" } },
   },
   {
     id: "svit-plus-5000-inverters",
@@ -922,7 +922,7 @@ export const faqList: Faq[] = [
       uk: "До гібридних і сонячних інверторів на 48 В: батарея обмінюється даними з інвертором через RS485 або CAN. У комплекті SVIT HOME її поєднують з гібридним інвертором VICTOR NM-ECO-6.2 kW PLUS. Сумісність саме з вашим інвертором підтвердить інженер.",
       en: "48 V hybrid and solar inverters: the battery talks to the inverter over RS485 or CAN. In the SVIT HOME kit it is paired with the VICTOR NM-ECO-6.2 kW PLUS hybrid inverter. An engineer will confirm compatibility with your inverter.",
     },
-    link: { href: blogArticlePath("hibrydnyi-invertor"), label: { uk: "Гібридний інвертор: що це і як він працює", en: "How a hybrid inverter works" }, locales: ["uk"] },
+    link: { href: blogArticlePath("hibrydnyi-invertor"), label: { uk: "Гібридний інвертор: що це і як він працює", en: "How a hybrid inverter works" } },
   },
   {
     id: "svit-plus-5000-parallel",
@@ -933,7 +933,7 @@ export const faqList: Faq[] = [
       uk: "До 16 модулів, разом до 81,9 кВт·год. Систему можна почати з однієї батареї й додавати модулі пізніше, коли відключення стануть довшими або зросте споживання. Конфігурацію під ваш інвертор підбере інженер.",
       en: "Up to 16 modules, up to 81.9 kWh in total. You can start with one battery and add modules later as outages get longer or consumption grows. An engineer will choose the configuration for your inverter.",
     },
-    link: { href: blogArticlePath("paralelne-pidkliuchennya-akumulyatoriv"), label: { uk: "Паралельне підключення акумуляторів", en: "Connecting batteries in parallel" }, locales: ["uk"] },
+    link: { href: blogArticlePath("paralelne-pidkliuchennya-akumulyatoriv"), label: { uk: "Паралельне підключення акумуляторів", en: "Connecting batteries in parallel" } },
   },
   {
     id: "svit-plus-5000-safety",
@@ -944,7 +944,7 @@ export const faqList: Faq[] = [
       uk: "Так. LiFePO₄ — найстабільніша літієва хімія: при нагріванні вона не входить у неконтрольоване займання, як Li-ion NMC. SVIT PLUS 5000 додатково має захист від перегріву й перевантаження.",
       en: "Yes. LiFePO₄ is the most stable lithium chemistry: it does not go into thermal runaway when heated, unlike NMC Li-ion. SVIT PLUS 5000 is also protected against overheating and overload.",
     },
-    link: { href: blogArticlePath("akumulyator-lifepo4"), label: { uk: "Акумулятор LiFePO₄: що це, плюси й мінуси", en: "LiFePO₄ batteries explained" }, locales: ["uk"] },
+    link: { href: blogArticlePath("akumulyator-lifepo4"), label: { uk: "Акумулятор LiFePO₄: що це, плюси й мінуси", en: "LiFePO₄ batteries explained" } },
   },
   {
     id: "svit-plus-5000-lifetime",
@@ -965,7 +965,7 @@ export const faqList: Faq[] = [
       uk: "Робочий діапазон батареї — від −10 до +50 °C, але заряджати LiFePO₄ на морозі не можна. У неопалюваних приміщеннях рекомендуємо мінімальний захист від морозу.",
       en: "The battery's operating range is −10 to +50 °C, but LiFePO₄ must not be charged below freezing. In unheated rooms we recommend basic frost protection.",
     },
-    link: { href: blogArticlePath("akumulyator-vzymku"), label: { uk: "Акумулятор для інвертора взимку", en: "Inverter batteries in winter" }, locales: ["uk"] },
+    link: { href: blogArticlePath("akumulyator-vzymku"), label: { uk: "Акумулятор для інвертора взимку", en: "Inverter batteries in winter" } },
   },
   {
     id: "svit-plus-5000-warranty",
@@ -991,7 +991,7 @@ export const faqList: Faq[] = [
       uk: `З гібридним інвертором батарея тримає будинок з котлом, насосом, холодильником, світлом і роутером (${rt.w("house", "uk")}) близько ${rt.h("house", "svitPlus16000", "uk")} год — це ${rt.outages("svitPlus16000")} відключення по ${outage.hours} години без підзарядки. Для бізнесу час рахують під навантаження; щоб протримати довше, паралельно підключають до ${p16.max} батарей (до ${p16.totalUk}).`,
       en: `With a hybrid inverter the battery runs a house with a boiler, pump, fridge, lights and router (${rt.w("house", "en")}) for about ${rt.h("house", "svitPlus16000", "en")} h — ${rt.outages("svitPlus16000")} outages of ${outage.hours} hours without recharging. For a business the time is calculated for its load; to last longer, up to ${p16.max} batteries are connected in parallel (up to ${p16.totalEn}).`,
     },
-    link: { href: blogArticlePath("yak-rozrakhuvaty-yemnist-akumulyatora"), label: { uk: "Як розрахувати акумулятор для інвертора", en: "Sizing a battery for an inverter" }, locales: ["uk"] },
+    link: { href: blogArticlePath("yak-rozrakhuvaty-yemnist-akumulyatora"), label: { uk: "Як розрахувати акумулятор для інвертора", en: "Sizing a battery for an inverter" } },
   },
   {
     id: "svit-plus-16000-usable-energy",
@@ -1009,7 +1009,7 @@ export const faqList: Faq[] = [
       uk: `Так. За технічним паспортом паралельно працюють до ${p16.max} батарей — разом до ${p16.totalUk}. Будинок з котлом, насосом, холодильником, світлом і роутером (${rt.w("house", "uk")}) дві батареї тримають близько ${p16.twoHoursUk} год. Кількість батарей і інвертор інженер підбирає під навантаження й графік відключень.`,
       en: `Yes. According to the datasheet, up to ${p16.max} batteries work in parallel — up to ${p16.totalEn} in total. Two batteries run a house with a boiler, pump, fridge, lights and router (${rt.w("house", "en")}) for about ${p16.twoHoursEn} h. An engineer chooses the number of batteries and the inverter for your load and outage schedule.`,
     },
-    link: { href: blogArticlePath("paralelne-pidkliuchennya-akumulyatoriv"), label: { uk: "Паралельне підключення акумуляторів", en: "Connecting batteries in parallel" }, locales: ["uk"] },
+    link: { href: blogArticlePath("paralelne-pidkliuchennya-akumulyatoriv"), label: { uk: "Паралельне підключення акумуляторів", en: "Connecting batteries in parallel" } },
   },
   {
     id: "svit-plus-16000-inverters",
@@ -1017,7 +1017,7 @@ export const faqList: Faq[] = [
     pages: ["svit-plus-16000"],
     question: { uk: "З якими інверторами сумісна SVIT PLUS 16000?", en: "Which inverters are compatible with SVIT PLUS 16000?" },
     answer: { uk: "Батарея підтримує зв'язок CAN, RS485 і Bluetooth та сумісна з інверторами Deye, Growatt, Victron, Luxpower та іншими.", en: "The battery supports CAN, RS485 and Bluetooth communication and is compatible with Deye, Growatt, Victron, Luxpower and other inverters." },
-    link: { href: blogArticlePath("hibrydnyi-invertor"), label: { uk: "Гібридний інвертор: що це і як він працює", en: "How a hybrid inverter works" }, locales: ["uk"] },
+    link: { href: blogArticlePath("hibrydnyi-invertor"), label: { uk: "Гібридний інвертор: що це і як він працює", en: "How a hybrid inverter works" } },
   },
   {
     id: "svit-plus-16000-comparison",
@@ -1032,7 +1032,7 @@ export const faqList: Faq[] = [
     pages: ["svit-plus-16000"],
     question: { uk: "Скільки років прослужить SVIT PLUS 16000?", en: "How many years will SVIT PLUS 16000 last?" },
     answer: { uk: "6 000–9 000+ циклів при глибині розряду 80–90% — це понад 10 років роботи. Стандартна гарантія — 5 років.", en: "6,000–9,000+ cycles at 80–90% depth of discharge provide over 10 years of service. The standard warranty is 5 years." },
-    link: { href: blogArticlePath("akumulyator-lifepo4"), label: { uk: "Акумулятор LiFePO₄: що це, плюси й мінуси", en: "LiFePO₄ batteries explained" }, locales: ["uk"] },
+    link: { href: blogArticlePath("akumulyator-lifepo4"), label: { uk: "Акумулятор LiFePO₄: що це, плюси й мінуси", en: "LiFePO₄ batteries explained" } },
   },
   {
     id: "svit-plus-16000-cold",
@@ -1040,7 +1040,7 @@ export const faqList: Faq[] = [
     pages: ["svit-plus-16000"],
     question: { uk: "Чи можна встановити батарею в неопалюваному приміщенні?", en: "Can the battery be installed in an unheated room?" },
     answer: { uk: "Розряд можливий від −20 °C, а заряд — від 0 °C. Для холодних приміщень є опція — вбудований підігрів.", en: "Discharge is possible from −20 °C, while charging starts at 0 °C. Built-in heating is available as an option for cold rooms." },
-    link: { href: blogArticlePath("akumulyator-vzymku"), label: { uk: "Акумулятор для інвертора взимку", en: "Inverter batteries in winter" }, locales: ["uk"] },
+    link: { href: blogArticlePath("akumulyator-vzymku"), label: { uk: "Акумулятор для інвертора взимку", en: "Inverter batteries in winter" } },
   },
   {
     id: "svit-plus-16000-protections",
@@ -1066,7 +1066,7 @@ export const faqList: Faq[] = [
       uk: "BESS — промислова система накопичення енергії: батареї LiFePO₄, інвертор, система керування, охолодження й пожежогасіння в одному модулі. На відміну від генератора, вона бере навантаження миттєво (у LITHIUMVALLEY — менш ніж за 10 мс), працює без пального й шуму, накопичує енергію СЕС і покриває навантаження під час ГОП. Генератор лишається доречним для дуже довгих відключень — разом з BESS він працює менше годин.",
       en: "A BESS is an industrial energy storage system: LiFePO₄ batteries, an inverter, energy management, cooling and fire suppression in one module. Unlike a generator, it takes the load instantly (under 10 ms for LITHIUMVALLEY), runs without fuel or noise, stores solar energy and covers load during power limitation schedules. A generator still makes sense for very long outages — with a BESS it runs fewer hours.",
     },
-    link: { href: blogArticlePath("shcho-take-bess"), label: { uk: "BESS: що таке промислова система накопичення", en: "What a BESS is" }, locales: ["uk"] },
+    link: { href: blogArticlePath("shcho-take-bess"), label: { uk: "BESS: що таке промислова система накопичення", en: "What a BESS is" } },
   },
   {
     id: "bess-gop",
@@ -1077,7 +1077,7 @@ export const faqList: Faq[] = [
       uk: "Під час графіків обмеження потужності (ГОП) підприємство має брати з мережі не більше заданого рівня. LITHIUMVALLEY покриває решту навантаження з батареї, а якщо мережу вимкнуть повністю, перемикає обладнання на себе менш ніж за 10 мс — виробництво не зупиняється. Ємність 208–1 044 кВт·год підбирають під навантаження й тривалість обмежень.",
       en: "Under power limitation schedules a business may draw no more than a set level from the grid. LITHIUMVALLEY covers the rest of the load from the battery and, if the grid goes off completely, takes over the equipment in under 10 ms — production does not stop. Capacity from 208 to 1,044 kWh is chosen for the load and the length of the limits.",
     },
-    link: { href: blogArticlePath("grafik-obmezhennya-potuzhnosti"), label: { uk: "Графік обмеження потужності: що це для бізнесу", en: "Power limitation schedules" }, locales: ["uk"] },
+    link: { href: blogArticlePath("grafik-obmezhennya-potuzhnosti"), label: { uk: "Графік обмеження потужності: що це для бізнесу", en: "Power limitation schedules" } },
   },
   {
     id: "bess-size",
@@ -1095,7 +1095,7 @@ export const faqList: Faq[] = [
     pages: ["bess"],
     question: { uk: "Чи працює BESS із СЕС і генератором?", en: "Does the BESS work with solar and a generator?" },
     answer: { uk: "Так. Гібридний інвертор працює із сонячною станцією та дизельним або газовим генератором: батареї зберігають денну генерацію СЕС на вечір, а генератор вмикають лише на довгі відключення.", en: "Yes. The hybrid inverter works with solar and with a diesel or gas generator: the batteries store daytime solar for the evening, and the generator runs only for long outages." },
-    link: { href: blogArticlePath("generator-chy-nakopychuvach-dlya-biznesu"), label: { uk: "Генератор чи накопичувач для бізнесу", en: "Generator or battery for a business" }, locales: ["uk"] },
+    link: { href: blogArticlePath("generator-chy-nakopychuvach-dlya-biznesu"), label: { uk: "Генератор чи накопичувач для бізнесу", en: "Generator or battery for a business" } },
   },
   { id: "bess-outdoor", topic: "products", pages: ["bess"], question: { uk: "Чи можна встановити BESS просто неба?", en: "Can the BESS be installed outdoors?" }, answer: { uk: "Так. Заводський модуль розрахований на встановлення у приміщенні або просто неба.", en: "Yes. The factory module is designed for indoor or outdoor installation." } },
   { id: "bess-scale", topic: "products", pages: ["bess"], question: { uk: "Чи можна збільшити ємність пізніше?", en: "Can capacity be increased later?" }, answer: { uk: "Так. Модулі нарощуються без зупинки системи: від 208 або 261 кВт·год до 1 044 кВт·год.", en: "Yes. Modules scale without stopping the system, from a 208 or 261 kWh base up to 1,044 kWh." } },
@@ -1114,7 +1114,7 @@ export const faqList: Faq[] = [
       uk: "Під час графіка обмеження потужності (ГОП) світло не вимикають, але споживати з мережі можна лише до ліміту; якщо його перевищити, обленерго вимикає споживача. Критичні лінії — рецепцію, безпеку, освітлення, холод, насоси й ліфти — переводять на накопичувач: він бере на себе частину навантаження, поки діє ліміт, і тримає ці лінії, якщо світло вимкнуть повністю. Ємність інженер рахує під навантаження готелю й тривалість обмежень.",
       en: "Under a power limitation schedule the power stays on, but you may draw from the grid only up to a limit; exceed it and the DSO cuts you off. Critical lines — reception, security, lighting, refrigeration, pumps and lifts — are moved onto a battery: it covers part of the load while the limit is in force and keeps those lines running if the power goes off completely. An engineer sizes the capacity for the hotel's load and the length of the limits.",
     },
-    link: { href: "/blog/grafik-obmezhennya-potuzhnosti/", label: { uk: "Графік обмеження потужності: що це", en: "Power limitation schedules" }, locales: ["uk"] },
+    link: { href: "/blog/grafik-obmezhennya-potuzhnosti/", label: { uk: "Графік обмеження потужності: що це", en: "Power limitation schedules" } },
   },
   {
     id: "hotel-generator",
@@ -1125,7 +1125,7 @@ export const faqList: Faq[] = [
       uk: "Для щоденних відключень і графіків обмеження зручніший накопичувач: він перемикає навантаження без перерви, працює тихо й без вихлопу і не потребує пального. Генератор варто додати, якщо відключення тривають довше, ніж запас батареї; у гібридній системі він вмикається лише тоді, коли батарея розрядилась.",
       en: "For daily outages and limitation schedules a battery is more convenient: it switches the load without a break, runs silently without exhaust and needs no fuel. Add a generator if outages last longer than the battery reserve; in a hybrid system it starts only when the battery is empty.",
     },
-    link: { href: "/blog/generator-chy-nakopychuvach-dlya-biznesu/", label: { uk: "Генератор чи накопичувач для бізнесу", en: "Generator or battery for business" }, locales: ["uk"] },
+    link: { href: "/blog/generator-chy-nakopychuvach-dlya-biznesu/", label: { uk: "Генератор чи накопичувач для бізнесу", en: "Generator or battery for business" } },
   },
   {
     id: "hotel-outages",
@@ -1136,7 +1136,7 @@ export const faqList: Faq[] = [
       uk: "Так, якщо станція гібридна — з гібридним інвертором і накопичувачем. Мережева СЕС під час відключення вимикається з міркувань безпеки.",
       en: "Yes, if the plant is hybrid, with a hybrid inverter and battery storage. A grid-tied plant switches off during an outage for safety.",
     },
-    link: { href: "/blog/ses-pid-chas-vidkliuchennia/", label: { uk: "СЕС під час відключення світла", en: "Solar during outages" }, locales: ["uk"] },
+    link: { href: "/blog/ses-pid-chas-vidkliuchennia/", label: { uk: "СЕС під час відключення світла", en: "Solar during outages" } },
   },
   {
     id: "hotel-net-billing",
@@ -1147,7 +1147,7 @@ export const faqList: Faq[] = [
       uk: "Net billing — це механізм самовиробництва: надлишок станції віддають у мережу й отримують гроші за ринковою ціною, а розрахунок ведуть щогодини. Готель споживає багато вдень, тому більшість енергії станції використовує сам — це вигідніше за продаж. Net billing дає змогу продати рідкий надлишок, наприклад у вихідні чи міжсезоння.",
       en: "Net billing is the self-generation mechanism: surplus from the plant goes to the grid and is paid at the market price, settled hour by hour. A hotel uses a lot of power in the daytime, so it consumes most of the plant's energy itself, which pays better than selling. Net billing lets it sell the occasional surplus, for example at weekends or off-season.",
     },
-    link: { href: "/blog/net-billing/", label: { uk: "Net billing в Україні", en: "Net billing in Ukraine" }, locales: ["uk"] },
+    link: { href: "/blog/net-billing/", label: { uk: "Net billing в Україні", en: "Net billing in Ukraine" } },
   },
   {
     id: "hotel-payback",
@@ -1158,7 +1158,7 @@ export const faqList: Faq[] = [
       uk: "За ринковими оцінками 2026 року станція для власного споживання окупається в середньому за 2–3 роки, з накопичувачем — за 3–5 років. Точний термін залежить від того, скільки енергії готель споживає вдень, від тарифу й вартості системи.",
       en: "Market estimates for 2026 put the payback of a self-consumption plant at 2–3 years on average, and 3–5 years with a battery. The exact term depends on how much the hotel uses in the daytime, the tariff and the system price.",
     },
-    link: { href: "/blog/okupnist-ses-dlya-biznesu/", label: { uk: "Окупність СЕС для бізнесу", en: "Solar payback for business" }, locales: ["uk"] },
+    link: { href: "/blog/okupnist-ses-dlya-biznesu/", label: { uk: "Окупність СЕС для бізнесу", en: "Solar payback for business" } },
   },
   {
     id: "hotel-credit",
@@ -1169,7 +1169,7 @@ export const faqList: Faq[] = [
       uk: "Так. На сонячну станцію й накопичувач — за програмою «Доступні кредити 5–7–9%», середній і великий бізнес — ще й під 10% річних до 25 млн євро на власну генерацію. Енергокредит під 0% дають лише на генератори.",
       en: "Yes. Solar and batteries are covered by the Affordable Loans 5–7–9% programme, and medium and large businesses can also borrow at 10% a year up to EUR 25m for their own generation. The 0% Energy Loan covers generators only.",
     },
-    link: { href: "/blog/kredyt-na-ses-dlya-biznesu/", label: { uk: "Кредит і гранти для бізнесу", en: "Business loans and grants" }, locales: ["uk"] },
+    link: { href: "/blog/kredyt-na-ses-dlya-biznesu/", label: { uk: "Кредит і гранти для бізнесу", en: "Business loans and grants" } },
   },
   {
     id: "hotel-roof-100kw",
@@ -1191,9 +1191,14 @@ export const faqList: Faq[] = [
       uk: "Так. Монтаж іде без зупинки роботи готелю і триває 2–4 тижні.",
       en: "Yes. Installation takes 2–4 weeks and the hotel keeps operating.",
     },
-    link: { href: "/blog/montazh-soniachnykh-paneley/", label: { uk: "Монтаж сонячних панелей", en: "Solar panel installation" }, locales: ["uk"] },
+    link: { href: "/blog/montazh-soniachnykh-paneley/", label: { uk: "Монтаж сонячних панелей", en: "Solar panel installation" } },
   },
 ];
+
+/** The link path for a language, with the section anchor if there is one (not localized: pass it to localizePath). */
+export function faqLinkPath(link: NonNullable<Faq["link"]>, locale: Locale): string {
+  return link.anchor ? `${link.href}#${link.anchor[locale]}` : link.href;
+}
 
 export function faqForPage(page: FaqPage): Faq[] {
   const list = faqList.filter((faq) => faq.pages.includes(page));
