@@ -15,6 +15,16 @@
 
 ---
 
+## 2026-12-15 — Сторінка дачі: чітке фото hero, картка «Освітлення»
+- **Агент:** Claude Code
+- **Гілка:** fix/dacha-hero-photo (статус: змерджено в develop)
+- **Що зроблено** (зауваження власника: «погана якість фото + картка з фоном злилась»):
+  - Hero `/rishennya/ses-dlya-dachi/` — фото будинку з панелями сторінок `/cec/{N}-kvt/` (`smallPlantHero`, оригінал 4608 px, AVIF до 2560 px): фото дачі власника лише 740–1280 px і розтягувалось на широкому екрані. Фото монтажників (`hero-1010.avif`) лишилось у галереї «Ставимо панелі на будь-який дах»; мобільні вирізки з нього видалено. Тип `hero.image` у `SolutionPage` приймає `position` і `fallback`.
+  - «Куди йде енергія»: картка «Освітлення» була `surface` на світлій панелі `surface` — тепер біла; кольори другого ряду: «Холодильник» — sky, «Відеонагляд» — ink. Коментар у `niche-ui.ts`: `surface` — лише на білих секціях.
+- **Перевірено:** lint, test, build; 1440 — hero з фото 1920 / 2560 px, усі картки відділені від фону.
+- **TODO(content):** власне фото дачі ≥ 2000 px завширшки — для hero (тоді прибрати `smallPlantHero` із запису).
+- **Файли:** src/content/solutions.ts, src/components/pages/niche-page.tsx, src/components/sections/niche/niche-ui.ts, public/images/cec/rishennya/dacha/*, docs/ai/CHANGELOG.md
+
 ## 2026-12-15 — Нішева сторінка «Сонячні панелі на дачу» і узагальнений шаблон ніші
 - **Агент:** Claude Code
 - **Гілка:** feature/ses-dacha (статус: змерджено в develop)
