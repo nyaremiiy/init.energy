@@ -1126,9 +1126,6 @@ export const regionPagePowerKws = [5, 10, 20] as const;
  */
 export const cecBusinessPowerKws = [30, 50, 100, 200, 500, 1000] as const;
 
-/** The hotel niche page links to these sizes. */
-export const hotelPowerKws = [50, 100] as const;
-
 /**
  * Hero of a power page: its own photo, or the shared one — a house up to 40 kW,
  * the factory roof from 50 kW (TODO(content): the owner's photos per power).

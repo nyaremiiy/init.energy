@@ -5,6 +5,7 @@ import { featuredProjects } from "./projects";
 import { localizePath, type Locale } from "@/i18n/config";
 
 import { anchors, routes, sectionHref, toPath } from "./routes";
+import { solutionPages, solutionPath, type SolutionPage } from "./solutions";
 
 const hasProjects = featuredProjects.length > 0;
 
@@ -53,6 +54,11 @@ type FooterLinkLabels = {
   nicheSizing: string;
   nicheBackup: string;
   nicheBuild: string;
+  nicheScenarios: string;
+  nicheSeason: string;
+  nicheOutages: string;
+  nicheTypes: string;
+  nicheRoofs: string;
   backupHub: string;
   backupHow: string;
   backupEquipment: string;
@@ -172,23 +178,33 @@ function sesCalculatorNavigation(locale: Locale): NavEntry[] {
   ];
 }
 
-/** Niche solar pages (/rishennya/{slug}/): the same sections for every niche. */
-function nicheNavigation(path: string, locale: Locale): NavEntry[] {
-  const href = (anchor: string) => `${localizePath(path, locale)}#${anchor}`;
+/** Niche solar pages (/rishennya/{slug}/): the shared sections and the page's optional ones. */
+function nicheNavigation(page: SolutionPage, locale: Locale): NavEntry[] {
+  const href = (anchor: string) => `${localizePath(solutionPath(page), locale)}#${anchor}`;
+  const entry = (anchor: string, labelKey: NavEntry["labelKey"], shown = true): NavEntry[] => (shown ? [{ href: href(anchor), labelKey }] : []);
   return [
-    { href: href(anchors.nicheFacts), labelKey: "nicheFacts" },
-    { href: href(anchors.nicheConsumers), labelKey: "nicheConsumers" },
-    { href: href(anchors.nicheSizing), labelKey: "nicheSizing" },
-    { href: href(anchors.nicheBackup), labelKey: "nicheBackup" },
-    { href: href(anchors.nicheBuild), labelKey: "nicheBuild" },
-    { href: href(anchors.faq), labelKey: "faq" },
-    { href: href(anchors.contacts), labelKey: "consultation" },
+    ...entry(anchors.nicheFacts, "nicheFacts"),
+    ...entry(anchors.nicheScenarios, "nicheScenarios", Boolean(page.scenarios)),
+    ...entry(anchors.nicheConsumers, "nicheConsumers"),
+    ...entry(anchors.nicheSizing, "nicheSizing"),
+    ...entry(anchors.nicheSeason, "nicheSeason", Boolean(page.season)),
+    ...entry(anchors.nicheTypes, "nicheTypes", Boolean(page.plantTypes)),
+    // A page with the season block calls the outage section shortly («Відключення»), as in its header.
+    ...entry(anchors.nicheBackup, page.season ? "nicheOutages" : "nicheBackup"),
+    ...entry(anchors.nicheRoofs, "nicheRoofs", Boolean(page.roofs)),
+    ...entry(anchors.nicheBuild, "nicheBuild"),
+    ...entry(anchors.faq, "faq"),
+    ...entry(anchors.contacts, "consultation"),
   ];
 }
 
 export const pageNavigation: Record<string, NavEntry[]> = {
-  [routes.solutions.hotel]: nicheNavigation(routes.solutions.hotel, "uk"),
-  [localizePath(routes.solutions.hotel, "en")]: nicheNavigation(routes.solutions.hotel, "en"),
+  ...Object.fromEntries(
+    solutionPages.flatMap((page) => [
+      [solutionPath(page), nicheNavigation(page, "uk")],
+      [localizePath(solutionPath(page), "en"), nicheNavigation(page, "en")],
+    ]),
+  ),
   [routes.home]: homeNavigation("uk"),
   [localizePath(routes.home, "en")]: homeNavigation("en"),
   [routes.services.turnkeySes]: sesNavigation("uk"),

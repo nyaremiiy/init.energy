@@ -15,6 +15,25 @@
 
 ---
 
+## 2026-12-15 — Нішева сторінка «Сонячні панелі на дачу» і узагальнений шаблон ніші
+- **Агент:** Claude Code
+- **Гілка:** feature/ses-dacha (статус: змерджено в develop)
+- **Що зроблено** (за `design/ses-dlya-dachi`):
+  - **Сторінка** `/rishennya/ses-dlya-dachi/` і `/en/…`: hero, «СЕС для дачі в цифрах», «Яка у вас дача — така й станція» (3 картки 5 / 8 / 10 кВт, subgrid), «Куди йде енергія» (8 карток: 4 у ряд, 2 на телефоні), «Яка СЕС потрібна» (таблиця 5 / 8 / 10 / 20 кВт з посиланнями на `/cec/{N}-kvt/`, на телефоні — блоки), «Влітку з запасом, узимку менше» (графік СЕС 5 кВт по місяцях), «Мережева, гібридна чи автономна» (`ComparisonTable`), «Відключення» (SVIT HOME, SVIT PLUS 5000 + «Ставимо також Deye, Victron, Huawei»), «Ставимо панелі на будь-який дах» (типи покрівлі й галерея 4 фото), «Що входить у СЕС», FAQ (8 питань, під кожним — стаття блогу), заявка «Розрахуємо СЕС для вашої дачі» (тип «Будинок»), «СЕС для дачі за потужністю» (5, 6, 8, 10, 20 кВт), області. JSON-LD Service, FAQPage, BreadcrumbList; sitemap, hreflang, `llms.txt`.
+  - **Числа не пишемо руками:** у записі — `{ses.<кВт>.<поле>}`, як у статтях блогу. Функцію з `lib/blog/articles.ts` винесено в `lib/ses-figures.ts` (`sesValues`, `fillSesFigures`, `fillFigures` для всього запису); таблиця, картки сценаріїв і графік беруть `powerFacts` тих самих сторінок потужності. Перевірено в HTML: 9–18 панелей, 23–47 м², 490 / 780 / 980 кВт·год/міс, до 25 400 грн, 850 / 170, 450–500 … 1 950–2 000 — як у брифі.
+  - **`SolutionPage` узагальнено** (готель не змінився): `parent`, `faqPage`, `calculatorType` (`?type=`), `projectSegment`, `watermark`, `headerSections`, `faq.links`, `lead` (заголовок, текст, тип і типи об'єкта), `power` (потужності для `PowerPills`), `sizing.kind` (`rooms` — готель, `power` — розміри СЕС); необов'язкові блоки `scenarios`, `season`, `plantTypes`, `roofs`, `backup.note`, `facts.note`. Прибрано `if (slug === …)`, `hotelPowerKws`, `nichePage.faqLinks`, `sesPower.others.hotelTitle`; `nichePath` → `solutionPath` у `content/solutions.ts`. Навігація футера й шапки ніші будуються із запису.
+  - Графік по місяцях винесено в `ses-power/power-months-chart.tsx` (сторінки потужності й ніша). `CardLabel wrap`, `FaqSection fill`.
+  - Перелінковка: пункт «СЕС для дачі» в мега-меню «Рішення», пігулка в картці «Дім» на `/cec/`.
+- **Відхилення від брифу / еталона:**
+  - **Net billing → «зелений тариф»:** на сайті net billing — для бізнесу, а домогосподарства продають надлишок за «зеленим тарифом» (до 30 кВт). Тому режим, рядок порівняння, пункт сезонності й FAQ 07 («Чи можна продавати надлишок з дачі за «зеленим тарифом»?») — про «зелений тариф».
+  - Секції «Сценарії» і «Сезонність» — білі з картками `surface`, а не світлі `Panel`: інакше йшли б дві світлі панелі поспіль («Сценарії» + «Споживання», «Сезонність» + «Тип системи»).
+  - Скляні плашки в hero (5–10 кВт · 9–18 панелей · 24/7) не додано — у `PageHero` немає такого слота.
+  - Ліва частина FAQ: «Сонячні електростанції» (сторінки «СЕС для дому» ще немає), калькулятор, резервне живлення.
+  - Картка економії — «до 25 400 грн» (це максимум, як на сторінках потужності).
+- **TODO(content):** строк монтажу (рядок у «в цифрах» і текст етапу «Монтаж» — без строку); чи `dacha-1` — власне фото компанії (зараз у hero; оригінал лише 1010 px, на широких екранах трохи м'який).
+- **Перевірено:** `npm test` (95), lint з `lint:tokens`, build. Production: 390 / 1024 / 1440 без горизонтального скролу, без незаповнених плейсхолдерів (uk, en); 8 питань у FAQPage, 8 посилань на статті (усі якорі існують); готель — ті самі секції, 50 / 100 кВт, посилання FAQ і `?type=business`.
+- **Файли:** src/content/{solutions,faq,routes,navigation,ses-power}.ts, src/lib/ses-figures.ts, src/lib/blog/articles.ts, src/components/pages/niche-page.tsx, src/components/sections/niche/*, src/components/sections/ses-power/{power-months-chart,power-yield}.tsx, src/components/sections/{home/faq-section,ses/ses-segments}.tsx, src/components/ui/card-label.tsx, src/components/layout/header/header-data.ts, src/i18n/config.ts, src/app/sitemap.ts, public/images/cec/rishennya/dacha/*, messages/{uk,en}.json, docs/ai/{CONTEXT,CHANGELOG}.md
+
 ## 2026-12-15 — Стаття під кожним питанням на сторінках накопичувачів
 - **Агент:** Claude Code
 - **Гілка:** content/faq-articles (статус: змерджено в develop)

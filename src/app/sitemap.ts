@@ -41,6 +41,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     routes.services.turnkeySes,
     routes.calculators.sesPayback,
     routes.solutions.hotel,
+    routes.solutions.dacha,
     routes.backup.hub,
     routes.cookies,
     ...productPages.map((page) => toPath(page.slug)),
