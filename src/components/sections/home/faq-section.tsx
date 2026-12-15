@@ -38,6 +38,8 @@ type FaqSectionProps = {
   links?: { title: string; items: { label: string; href: string }[] };
   /** Questions built on the page from its data (region pages); replaces `page`. */
   questions?: { id: string; question: string; answer: string }[];
+  /** Fills placeholders in questions and answers (niche pages: `{ses.<kW>.<field>}`). */
+  fill?: (text: string) => string;
 };
 
 /**
@@ -52,6 +54,7 @@ export function FaqSection({
   initialTopic,
   links,
   questions,
+  fill = (text) => text,
 }: FaqSectionProps) {
   const messages = getMessages();
   const locale = getLocale();
@@ -62,8 +65,8 @@ export function FaqSection({
     : faqForPage(page).map((faq) => ({
         id: faq.id,
         topic: faq.topic,
-        question: faq.question[locale],
-        answer: faq.answer[locale],
+        question: fill(faq.question[locale]),
+        answer: fill(faq.answer[locale]),
         // A line under the answer to the article or page on the question (not in the JSON-LD).
         link:
           faq.link

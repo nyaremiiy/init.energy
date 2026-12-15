@@ -32,6 +32,7 @@ const staticLocalizedPaths = [
   "/bess/",
   "/kalkulyator/okupnist-ses/",
   "/rishennya/ses-dlya-gotelyu/",
+  "/rishennya/ses-dlya-dachi/",
   "/rezervne-zhyvlennya/",
   "/polityka-cookie/",
 ] as const;

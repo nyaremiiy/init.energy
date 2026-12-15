@@ -75,7 +75,7 @@ export function NicheBackup({ page, locale }: { page: SolutionPage; locale: Loca
         </div>
 
         <Reveal className="flex flex-col gap-4">
-          <h3 className="font-heading text-h3-sm font-medium text-white sm:text-h3">{t.productsTitle}</h3>
+          <h3 className="font-heading text-h3-sm font-medium text-white sm:text-h3">{page.backup.productsTitle?.[locale] ?? t.productsTitle}</h3>
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {page.backup.products.map((id) => {
               const product = products[id];
@@ -93,6 +93,7 @@ export function NicheBackup({ page, locale }: { page: SolutionPage; locale: Loca
               );
             })}
           </ul>
+          {page.backup.note ? <p className="text-body text-muted-dark">{page.backup.note[locale]}</p> : null}
         </Reveal>
       </Container>
     </Panel>

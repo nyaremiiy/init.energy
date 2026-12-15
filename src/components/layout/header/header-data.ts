@@ -7,6 +7,7 @@ import { products, type ProductId } from "@/content/products";
 import { featuredProjects } from "@/content/projects";
 import { pageNavigation } from "@/content/navigation";
 import { productPages } from "@/content/product-pages";
+import { solutionPages, solutionPath } from "@/content/solutions";
 import { anchors, routes, sectionHref, toPath } from "@/content/routes";
 import type { Locale } from "@/i18n/config";
 import { getMessagesFor } from "@/i18n/messages";
@@ -136,6 +137,7 @@ export function getNavItems(locale: Locale): NavItem[] {
           items: [
             link(routes.services.turnkeySes, m.ses, m.sesNote),
             link(`${routes.services.turnkeySes}#${anchors.sesRegions}`, m.sesRegions, regionCount),
+            link(routes.solutions.dacha, m.dacha, m.dachaNote),
             link(routes.solutions.hotel, m.hotel, m.hotelNote),
           ],
         },
@@ -240,7 +242,7 @@ export function blogMenuLink(locale: Locale): NavMenuLink {
  */
 const headerSectionKeys: Record<string, string[]> = {
   [routes.services.turnkeySes]: ["sesSegments", "products", "sesRegions", "calculator"],
-  [routes.solutions.hotel]: ["nicheFacts", "nicheSizing", "nicheBackup", "faq"],
+  ...Object.fromEntries(solutionPages.map((page) => [solutionPath(page), page.headerSections])),
   [routes.calculators.sesPayback]: ["calculator", "sesYield", "sesMethod", "faq"],
   // Four links fit next to the menus at 1280 px; «Обладнання» stays in the footer column.
   [routes.backup.hub]: ["backupHow", "backupRuntime", "backupRegions", "faq"],

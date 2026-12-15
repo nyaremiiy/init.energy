@@ -351,7 +351,12 @@
       "powerTypes": "Grid-tied or hybrid",
       "powerOutage": "Outages",
       "powerCompare": "Compare sizes",
-      "blog": "Blog"
+      "blog": "Blog",
+      "nicheScenarios": "Scenarios",
+      "nicheSeason": "Winter at the house",
+      "nicheOutages": "Outages",
+      "nicheTypes": "System type",
+      "nicheRoofs": "Roof installation"
     },
     "copyright": "© {year} INIT ENERGY",
     "developedBy": "Developed by",
@@ -512,6 +517,8 @@
         "ses": "Turnkey solar",
         "sesNote": "For homes and businesses",
         "sesRegions": "Solar by region",
+        "dacha": "Solar for a country house",
+        "dachaNote": "Summer or all-year, 5–10 kW",
         "hotel": "Solar for hotels",
         "hotelNote": "Industry solution",
         "backup": "Turnkey backup power",
@@ -584,7 +591,8 @@
       "checklist": "What is included",
       "photoPending": "Photo to be added",
       "hotel": "Solar for hotels",
-      "powersLabel": "Solar plants by size"
+      "powersLabel": "Solar plants by size",
+      "dacha": "Solar for a country house"
     },
     "types": {
       "eyebrow": "Plant types",
@@ -1244,8 +1252,7 @@
     "others": {
       "title": "Other plant sizes",
       "item": "{power} plant",
-      "bessTitle": "Business solar plants with BESS",
-      "hotelTitle": "Hotel solar plants by size"
+      "bessTitle": "Business solar plants with BESS"
     }
   },
   "regionLinks": {
@@ -1520,7 +1527,11 @@
       "consumers": "Consumption",
       "sizing": "System size",
       "backup": "Backup power",
-      "build": "Equipment and steps"
+      "build": "Equipment and steps",
+      "scenarios": "Scenarios",
+      "season": "Seasons",
+      "types": "System type",
+      "roofs": "Installation"
     },
     "updated": "Updated: {date}",
     "factsTableLabel": "Key parameters",
@@ -1544,14 +1555,37 @@
     "componentsTitle": "Components",
     "stepsTitle": "Steps",
     "faqLinksTitle": "Useful links",
-    "faqLinks": {
-      "business": "Solar for business",
-      "calculator": "Solar payback calculator"
-    },
     "crumbs": {
       "home": "Home",
       "ses": "Solar power plants",
       "business": "For business"
+    },
+    "popular": "Most popular",
+    "scenario": {
+      "area": "m² of roof",
+      "month": "kWh/month"
+    },
+    "powerTable": {
+      "caption": "Plant size by consumption: panels, area and output in June and December",
+      "consumption": "Use, kWh/month",
+      "kw": "Plant, kW",
+      "panels": "Panels",
+      "area": "Panel area, m²",
+      "season": "Output in June / December",
+      "page": "Plant size page",
+      "link": "{power} plant"
+    },
+    "season": {
+      "chartTitle": "Monthly output of a {power} plant",
+      "chartUnit": "kWh, national average",
+      "caption": "Monthly output of a {power} plant, kWh, national average"
+    },
+    "types": {
+      "caption": "Grid-tied, hybrid or off-grid plant",
+      "feature": "Feature"
+    },
+    "roofs": {
+      "typesLabel": "Roof types"
     }
   },
   "cookies": {
