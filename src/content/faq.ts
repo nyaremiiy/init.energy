@@ -2,6 +2,7 @@ import { roundHours, runtimeHours } from "@/lib/calc/backup-runtime";
 import { chargeAfter } from "@/lib/calc/backup-day";
 import { formatNumber, formatQuantity, type Locale } from "@/lib/format";
 
+import { appliances } from "./appliances";
 import { backupLoadSets, loadSetById, loadSetHours, loadSetPowerW, outageExample, type LoadSet } from "./backup";
 import type { ProductPageSlug } from "./product-pages";
 import { products } from "./products";
@@ -54,6 +55,18 @@ const p16 = (() => {
     totalEn: formatQuantity({ value: total, unit: "kWh" }, "en"),
     twoHoursUk: formatNumber(two, "uk"),
     twoHoursEn: formatNumber(two, "en"),
+  };
+})();
+
+/** A gas boiler alone on SVIT 600 (content/appliances.ts), computed. */
+const svit600Boiler = (() => {
+  const w = appliances.find((item) => item.id === "boiler")!.powerW;
+  const h = roundHours(runtimeHours(capacityWh("svit600"), w, usableShare));
+  return {
+    wUk: formatQuantity({ value: w, unit: "W" }, "uk"),
+    wEn: formatQuantity({ value: w, unit: "W" }, "en"),
+    hUk: formatNumber(h, "uk"),
+    hEn: formatNumber(h, "en"),
   };
 })();
 
@@ -141,8 +154,21 @@ const calculatorOrder = [
   "calculator-outage-battery",
 ];
 
+/** SVIT 600 page: search questions about power stations, each with an article (owner 2026-12-15). */
+const svit600Order = [
+  "svit-600-runtime",
+  "svit-600-choose",
+  "svit-600-boiler",
+  "svit-600-sensitive-electronics",
+  "svit-600-solar",
+  "svit-600-charge-time",
+  "svit-600-total-load",
+  "svit-600-generator",
+  "svit-600-cycles",
+];
+
 /** Pages with a curated question order. */
-const pageOrder: Partial<Record<FaqPage, string[]>> = { home: homeOrder, solar: solarOrder, calculator: calculatorOrder };
+const pageOrder: Partial<Record<FaqPage, string[]>> = { home: homeOrder, solar: solarOrder, calculator: calculatorOrder, "svit-600": svit600Order };
 
 export type FaqTopic = "backup" | "solar" | "products" | "warranty";
 
@@ -334,52 +360,78 @@ export const faqList: Faq[] = [
 
   {
     id: "svit-600-runtime",
-    topic: "products",
+    topic: "backup",
     pages: ["svit-600"],
     question: { uk: "На скільки годин вистачить SVIT 600 під час відключення світла?", en: "How many hours does SVIT 600 last during a power outage?" },
     answer: { uk: `Роутер, світло й ноутбук (${rt.w("basic", "uk")}) SVIT 600 живить близько ${rt.h("basic", "svit600", "uk")} год, а разом з холодильником (${rt.w("fridge", "uk")}) — близько ${rt.h("fridge", "svit600", "uk")} год; холодильник працює циклами, тож на практиці довше. Свердловинний насос станція не потягне: він потужніший за її вихід 600 Вт — для будинку з насосом потрібен SVIT HOME.`, en: `SVIT 600 runs the router, lights and a laptop (${rt.w("basic", "en")}) for about ${rt.h("basic", "svit600", "en")} h, and with a fridge (${rt.w("fridge", "en")}) for about ${rt.h("fridge", "svit600", "en")} h; the fridge runs in cycles, so in practice it lasts longer. A well pump is too much for the station's 600 W output — a house with a pump needs SVIT HOME.` },
+    link: { href: blogArticlePath("na-skilky-vystachyt-zaryadnoyi-stanciyi"), label: { uk: "На скільки вистачить зарядної станції: таблиця годин", en: "How long a power station lasts: runtime table" }, locales: ["uk"] },
+  },
+  {
+    id: "svit-600-choose",
+    topic: "backup",
+    pages: ["svit-600"],
+    question: { uk: "Яку зарядну станцію обрати для квартири?", en: "Which power station should I choose for an apartment?" },
+    answer: {
+      uk: `Складіть список приладів і порахуйте їхню потужність: станція має бути потужнішою за суму, а ємність — покривати найдовше відключення. Для роутера, світла й ноутбука (${rt.w("basic", "uk")}) вистачить станції на 600 Вт і близько 1 кВт·год — SVIT 600 тримає їх близько ${rt.h("basic", "svit600", "uk")} год. Для котла, холодильника й ноутбука потрібна чиста синусоїда; для насоса, бойлера чи всього будинку — вже інвертор з батареєю у щитку.`,
+      en: `List your appliances and add up their power: the station must deliver more than the total, and its capacity must cover your longest outage. For a router, lights and a laptop (${rt.w("basic", "en")}) a 600 W station of about 1 kWh is enough — SVIT 600 runs them for about ${rt.h("basic", "svit600", "en")} h. A boiler, fridge and laptop need a pure sine wave; a pump, water heater or a whole house needs an inverter with a battery in the switchboard.`,
+    },
+    link: { href: blogArticlePath("yak-vybraty-zaryadnu-stanciyu"), label: { uk: "Як вибрати зарядну станцію для квартири", en: "How to choose a power station for an apartment" }, locales: ["uk"] },
+  },
+  {
+    id: "svit-600-boiler",
+    topic: "backup",
+    pages: ["svit-600"],
+    question: { uk: "Чи можна підключити газовий котел до SVIT 600?", en: "Can I run a gas boiler on SVIT 600?" },
+    answer: {
+      uk: `Так. Газовий котел споживає близько ${svit600Boiler.wUk}, а SVIT 600 видає чисту синусоїду, яку вимагають плата й циркуляційний насос котла. Сам котел станція живить близько ${svit600Boiler.hUk} год. Котел вмикають у розетку станції вручну; щоб будинок перемикався сам, потрібен інвертор у щитку, як у SVIT HOME.`,
+      en: `Yes. A gas boiler draws about ${svit600Boiler.wEn}, and SVIT 600 delivers the pure sine wave the boiler's control board and circulation pump require. The station runs the boiler alone for about ${svit600Boiler.hEn} h. The boiler is plugged into the station by hand; for the house to switch over by itself, you need an inverter in the switchboard, as in SVIT HOME.`,
+    },
+    link: { href: blogArticlePath("yak-rozrakhuvaty-yemnist-akumulyatora"), label: { uk: "Як розрахувати акумулятор для котла", en: "Sizing a battery for a boiler" }, locales: ["uk"] },
+  },
+  {
+    id: "svit-600-sensitive-electronics",
+    topic: "products",
+    pages: ["svit-600"],
+    question: { uk: "Що таке чиста синусоїда і чи безпечна SVIT 600 для техніки?", en: "What is a pure sine wave and is SVIT 600 safe for electronics?" },
+    answer: { uk: "Чиста синусоїда — напруга такої самої форми, як у розетці. SVIT 600 видає саме її, тому підходить для ноутбуків, роутерів, котла, холодильника та іншої чутливої техніки в межах 600 Вт. Станції з модифікованою синусоїдою дешевші, але двигуни на них гріються, а котел може не запуститися.", en: "A pure sine wave is voltage of the same shape as in a wall socket. SVIT 600 delivers exactly that, so it suits laptops, routers, a boiler, a fridge and other sensitive devices within 600 W. Stations with a modified sine wave are cheaper, but motors run hot on them and a boiler may not start." },
+    link: { href: blogArticlePath("chysta-synusoyida"), label: { uk: "Чиста синусоїда: що це і навіщо вона", en: "Pure sine wave explained" }, locales: ["uk"] },
   },
   {
     id: "svit-600-solar",
     topic: "solar",
     pages: ["svit-600"],
     question: { uk: "Чи можна заряджати SVIT 600 від сонячної панелі?", en: "Can SVIT 600 charge from a solar panel?" },
-    answer: { uk: "Так. Станція підтримує заряджання від сонячної панелі через вхід 24 В / 20 А.", en: "Yes. The station supports solar charging through its 24 V / 20 A input." },
+    answer: { uk: "Так, через сонячний вхід 24 В / 20 А. Напруга холостого ходу панелі має вкладатися в діапазон входу, а реально панель опівдні дає 60–75 % своєї потужності: панель на 200 Вт заряджає станцію приблизно за 6 годин ясного сонця. Сумісну панель підкаже менеджер.", en: "Yes, through its 24 V / 20 A solar input. The panel's open-circuit voltage must fit the input range, and at noon a panel actually gives 60–75% of its rating: a 200 W panel charges the station in about 6 hours of clear sun. A manager will suggest a compatible panel." },
+    link: { href: blogArticlePath("soniachna-panel-dlya-zaryadnoyi-stanciyi"), label: { uk: "Сонячна панель для зарядної станції: як підібрати", en: "Choosing a solar panel for a power station" }, locales: ["uk"] },
   },
   {
     id: "svit-600-charge-time",
     topic: "products",
     pages: ["svit-600"],
     question: { uk: "Скільки часу заряджається SVIT 600?", en: "How long does SVIT 600 take to charge?" },
-    answer: { uk: "Повне заряджання триває приблизно 4 години. Станцію можна заряджати від мережі 220 В, сонячної панелі або генератора.", en: "A full charge takes about four hours. You can recharge it from the 220 V grid, a solar panel or a generator." },
-  },
-  {
-    id: "svit-600-sensitive-electronics",
-    topic: "products",
-    pages: ["svit-600"],
-    question: { uk: "Чи безпечна SVIT 600 для чутливої електроніки?", en: "Is SVIT 600 safe for sensitive electronics?" },
-    answer: { uk: "Так. Інвертор формує чисту синусоїду, тому станція підходить для ноутбуків, роутерів та іншої чутливої техніки в межах допустимої потужності.", en: "Yes. Its inverter produces a pure sine wave, making it suitable for laptops, routers and other sensitive devices within the rated output." },
-  },
-  {
-    id: "svit-600-noise",
-    topic: "products",
-    pages: ["svit-600"],
-    question: { uk: "Наскільки гучно працює SVIT 600?", en: "How loud is SVIT 600?" },
-    answer: { uk: "Рівень шуму становить менше 40 дБ. Станція не використовує пальне й не створює вихлопів.", en: "The noise level is below 40 dB. The station uses no fuel and produces no exhaust fumes." },
+    answer: { uk: "Повне заряджання триває приблизно 4 години. Станцію можна заряджати від мережі 220 В, сонячної панелі або генератора — від генератора так само, як від розетки.", en: "A full charge takes about four hours. You can recharge it from the 220 V grid, a solar panel or a generator — from a generator just as from a wall socket." },
   },
   {
     id: "svit-600-total-load",
     topic: "products",
     pages: ["svit-600"],
-    question: { uk: "Які пристрої можна підключити одночасно?", en: "Which devices can run at the same time?" },
-    answer: { uk: "Можна одночасно використовувати кілька виходів, якщо сумарне постійне навантаження не перевищує 600 Вт, а короткочасний пік — 1 200 Вт.", en: "You can use several outputs at once as long as the continuous total stays within 600 W and short peaks remain within 1,200 W." },
+    question: { uk: "Скільки приладів можна підключити до SVIT 600 одночасно?", en: "How many devices can run on SVIT 600 at once?" },
+    answer: { uk: "До 9 одночасно: 2 розетки 220 В, 5 USB-A, USB-C і вихід 12 В — якщо сумарне постійне навантаження не перевищує 600 Вт, а короткочасний пік — 1 200 Вт. Електрочайник, бойлер чи мікрохвильовку на 1–2 кВт станція не потягне.", en: "Up to nine at once: two 220 V sockets, five USB-A, USB-C and a 12 V output — as long as the continuous total stays within 600 W and short peaks within 1,200 W. A 1–2 kW kettle, water heater or microwave is too much for the station." },
+  },
+  {
+    id: "svit-600-generator",
+    topic: "backup",
+    pages: ["svit-600"],
+    question: { uk: "Що краще для квартири: генератор чи зарядна станція?", en: "Which is better for an apartment: a generator or a power station?" },
+    answer: { uk: "Зарядна станція: генератор у квартирі ставити не можна через вихлопні гази й пальне, а станція працює тихо (SVIT 600 — менше 40 дБ), стоїть у кімнаті й заряджається від розетки. Генератор виправданий там, де відключення тривають добами або треба живити потужні прилади.", en: "A power station: a generator can't be used in an apartment because of fumes and fuel, while a station is quiet (SVIT 600 is below 40 dB), stays in the room and charges from a socket. A generator makes sense where outages last for days or powerful appliances must run." },
+    link: { href: blogArticlePath("generator-chy-zaryadna-stanciya"), label: { uk: "Що краще: генератор чи зарядна станція", en: "Generator or power station" }, locales: ["uk"] },
   },
   {
     id: "svit-600-cycles",
     topic: "products",
     pages: ["svit-600"],
-    question: { uk: "Який ресурс батареї SVIT 600?", en: "What is the SVIT 600 battery cycle life?" },
-    answer: { uk: "Батарея розрахована більш ніж на 2 000 циклів заряджання й розряджання.", en: "The battery is rated for more than 2,000 charge and discharge cycles." },
+    question: { uk: "Скільки служить батарея SVIT 600?", en: "How long does the SVIT 600 battery last?" },
+    answer: { uk: "Батарея розрахована більш ніж на 2 000 циклів заряджання й розряджання. Якщо станція повністю розряджається щодня, це понад п'ять років; за рідших відключень — довше.", en: "The battery is rated for more than 2,000 charge and discharge cycles. Discharged fully every day, that is over five years; with fewer outages it lasts longer." },
   },
   {
     id: "svit-home-runtime",
