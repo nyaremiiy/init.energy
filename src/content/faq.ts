@@ -168,7 +168,65 @@ const svit600Order = [
 ];
 
 /** Pages with a curated question order. */
-const pageOrder: Partial<Record<FaqPage, string[]>> = { home: homeOrder, solar: solarOrder, calculator: calculatorOrder, "svit-600": svit600Order };
+/** Product pages: search questions first, each with an article where one exists (owner 2026-12-15). */
+const svitHomeOrder = [
+  "svit-home-runtime",
+  "svit-home-outage",
+  "svit-home-inverter",
+  "svit-home-vs-svit-plus-5000",
+  "svit-home-add-solar",
+  "svit-home-more-battery",
+  "svit-home-no-wall-mounting",
+  "svit-home-winter",
+  "svit-home-lifetime",
+  "svit-home-warranty",
+];
+const svitPlus5000Order = [
+  "svit-plus-5000-runtime",
+  "svit-plus-5000-inverters",
+  "svit-plus-5000-parallel",
+  "svit-home-vs-svit-plus-5000",
+  "svit-plus-5000-safety",
+  "svit-plus-5000-lifetime",
+  "svit-plus-5000-cold",
+  "svit-plus-5000-warranty",
+  "svit-plus-5000-maintenance",
+];
+const svitPlus16000Order = [
+  "svit-plus-16000-outage",
+  "svit-plus-16000-usable-energy",
+  "svit-plus-16000-parallel",
+  "svit-plus-16000-inverters",
+  "svit-plus-16000-comparison",
+  "svit-plus-16000-lifetime",
+  "svit-plus-16000-cold",
+  "svit-plus-16000-protections",
+  "svit-plus-16000-size",
+];
+const bessOrder = [
+  "bess-what",
+  "bess-gop",
+  "bess-ups",
+  "bess-size",
+  "bess-scale",
+  "bess-solar-generator",
+  "bess-outdoor",
+  "bess-installation",
+  "bess-operator",
+  "bess-service",
+  "bess-warranty",
+];
+
+const pageOrder: Partial<Record<FaqPage, string[]>> = {
+  home: homeOrder,
+  solar: solarOrder,
+  calculator: calculatorOrder,
+  "svit-600": svit600Order,
+  "svit-home": svitHomeOrder,
+  "svit-plus-5000": svitPlus5000Order,
+  "svit-plus-16000": svitPlus16000Order,
+  bess: bessOrder,
+};
 
 export type FaqTopic = "backup" | "solar" | "products" | "warranty";
 
@@ -432,19 +490,6 @@ export const faqList: Faq[] = [
     pages: ["svit-600"],
     question: { uk: "Скільки служить батарея SVIT 600?", en: "How long does the SVIT 600 battery last?" },
     answer: { uk: "Батарея розрахована більш ніж на 2 000 циклів заряджання й розряджання. Якщо станція повністю розряджається щодня, це понад п'ять років; за рідших відключень — довше.", en: "The battery is rated for more than 2,000 charge and discharge cycles. Discharged fully every day, that is over five years; with fewer outages it lasts longer." },
-  },
-  {
-    id: "svit-home-runtime",
-    topic: "backup",
-    pages: ["products", "svit-home"],
-    question: {
-      uk: "Чи потягне SVIT HOME котел і насос під час відключення?",
-      en: "Will SVIT HOME run a boiler and a pump during an outage?",
-    },
-    answer: {
-      uk: `Так. Котел, насос, холодильник, світло й роутер разом споживають ${rt.w("house", "uk")} — це в межах інвертора 6,2 кВт. Батарея 5,12 кВт·год тримає такий набір близько ${rt.h("house", "svitHome", "uk")} год, а коли світло зникає, комплект сам перемикає будинок на батарею. Для довших відключень додають ще одну батарею SVIT PLUS 5000; точний час під ваші прилади розрахує інженер INIT ENERGY.`,
-      en: `Yes. A boiler, pump, fridge, lights and router draw ${rt.w("house", "en")} together — within the 6.2 kW inverter. The 5.12 kWh battery runs this set for about ${rt.h("house", "svitHome", "en")} h, and when the power goes off the kit switches the house to the battery by itself. For longer outages another SVIT PLUS 5000 battery is added; an INIT ENERGY engineer will calculate the exact time for your appliances.`,
-    },
   },
   {
     id: "apartment-backup",
@@ -748,247 +793,195 @@ export const faqList: Faq[] = [
     },
     link: { href: blogArticlePath("skilky-koshtuye-ses"), label: { uk: "Скільки коштує сонячна станція: ціни ринку й з чого вони складаються", en: "How much a solar plant costs: market prices and what they are made of" }, locales: ["uk"] },
   },
+  // Product pages (2026-12-15): search-style questions, each with an article where one exists.
   {
-    id: "svit-plus-5000-lifetime",
-    topic: "products",
-    pages: ["svit-plus-5000"],
-    question: {
-      uk: "Скільки прослужить SVIT PLUS 5000?",
-      en: "How long does SVIT PLUS 5000 last?",
-    },
-    answer: {
-      uk: "Батарея витримує понад 10 000 циклів заряду й розряду.",
-      en: "The battery withstands over 10,000 charge and discharge cycles.",
-    },
-  },
-  {
-    id: "svit-plus-5000-safety",
-    topic: "products",
-    pages: ["svit-plus-5000"],
-    question: {
-      uk: "Чи безпечна батарея?",
-      en: "Is the battery safe?",
-    },
-    answer: {
-      uk: "Так. Хімія LiFePO₄ стабільна при нагріванні, а батарея має захист від перегріву й перевантаження.",
-      en: "Yes. LiFePO₄ chemistry stays stable when heated, and the battery is protected against overheating and overload.",
-    },
-  },
-  {
-    id: "svit-plus-5000-parallel",
-    topic: "products",
-    pages: ["svit-plus-5000"],
-    question: {
-      uk: "Скільки батарей можна підключити паралельно?",
-      en: "How many batteries can be connected in parallel?",
-    },
-    answer: {
-      uk: "До 16 модулів, сумарно до 81 кВт·год. Конфігурацію під ваш інвертор підбере інженер.",
-      en: "Up to 16 modules, up to 81 kWh in total. An engineer will choose the configuration for your inverter.",
-    },
-  },
-  {
-    id: "svit-plus-5000-warranty",
-    topic: "warranty",
-    pages: ["svit-plus-5000"],
-    question: {
-      uk: "Яка гарантія?",
-      en: "What is the warranty?",
-    },
-    answer: {
-      uk: "5 років офіційної гарантії з можливістю продовження.",
-      en: "A 5-year official warranty that can be extended.",
-    },
-  },
-  {
-    id: "svit-plus-5000-expand",
-    topic: "products",
-    pages: ["svit-plus-5000"],
-    question: {
-      uk: "Чи можна додати батареї пізніше?",
-      en: "Can I add batteries later?",
-    },
-    answer: {
-      uk: "Так. Систему можна почати з одного модуля й розширити, коли зросте споживання.",
-      en: "Yes. Start with one module and expand the system as consumption grows.",
-    },
-  },
-  {
-    id: "svit-plus-5000-maintenance",
-    topic: "warranty",
-    pages: ["svit-plus-5000"],
-    question: {
-      uk: "Чи потрібне обслуговування?",
-      en: "Does it need maintenance?",
-    },
-    answer: {
-      uk: "Ні, спеціального обслуговування не потрібно — лише періодична діагностика.",
-      en: "No special maintenance is needed — only periodic diagnostics.",
-    },
-  },
-  {
-    id: "svit-plus-5000-cold",
-    topic: "products",
-    pages: ["svit-plus-5000"],
-    question: {
-      uk: "Чи працює батарея в холодному приміщенні?",
-      en: "Does the battery work in a cold room?",
-    },
-    answer: {
-      uk: "Так, від −10 °C: робочий діапазон — від −10 до +50 °C. У неопалюваних приміщеннях рекомендуємо мінімальний захист від морозу.",
-      en: "Yes, from −10 °C: the operating range is −10 to +50 °C. In unheated rooms we recommend basic frost protection.",
-    },
-  },
-  {
-    id: "svit-plus-5000-inverters",
-    topic: "products",
-    pages: ["svit-plus-5000"],
-    question: {
-      uk: "З якими інверторами працює SVIT PLUS 5000?",
-      en: "Which inverters does SVIT PLUS 5000 work with?",
-    },
-    answer: {
-      uk: "З гібридними й сонячними інверторами на 48 В: батарея обмінюється даними з інвертором через RS485 або CAN. У комплекті SVIT HOME її поєднують з гібридним інвертором VICTOR NM-ECO-6.2 kW PLUS. Сумісність саме з вашим інвертором підтвердить інженер.",
-      en: "With 48 V hybrid and solar inverters: the battery talks to the inverter over RS485 or CAN. In the SVIT HOME kit it is paired with the VICTOR NM-ECO-6.2 kW PLUS hybrid inverter. An engineer will confirm compatibility with your inverter.",
-    },
-  },
-  {
-    id: "svit-plus-5000-runtime",
+    id: "svit-home-runtime",
     topic: "backup",
-    pages: ["svit-plus-5000"],
-    question: {
-      uk: "На скільки годин вистачить однієї батареї SVIT PLUS 5000?",
-      en: "How many hours does one SVIT PLUS 5000 battery last?",
-    },
+    pages: ["products", "svit-home"],
+    question: { uk: "Чи потягне SVIT HOME котел і насос під час відключення?", en: "Will SVIT HOME run a boiler and a pump during an outage?" },
     answer: {
-      uk: `Залежить від навантаження. З інвертором одна батарея 5,12 кВт·год під час відключення тримає роутер, світло, ноутбук і холодильник (${rt.w("fridge", "uk")}) близько ${rt.h("fridge", "svitPlus5000", "uk")} год, а будинок з котлом і насосом (${rt.w("house", "uk")}) — близько ${rt.h("house", "svitPlus5000", "uk")} год. Щоб протримати довше відключення, модулі з'єднують паралельно — до 16 штук, до 81 кВт·год.`,
-      en: `It depends on the load. With an inverter, one 5.12 kWh battery runs the router, lights, laptop and fridge (${rt.w("fridge", "en")}) for about ${rt.h("fridge", "svitPlus5000", "en")} h during an outage, and a house with a boiler and pump (${rt.w("house", "en")}) for about ${rt.h("house", "svitPlus5000", "en")} h. To ride out a longer outage, connect modules in parallel — up to 16, up to 81 kWh.`,
+      uk: `Так. Котел, насос, холодильник, світло й роутер разом споживають ${rt.w("house", "uk")} — це в межах інвертора 6,2 кВт. Батарея 5,12 кВт·год тримає такий набір близько ${rt.h("house", "svitHome", "uk")} год, а коли світло зникає, комплект сам перемикає будинок на батарею. Для довших відключень додають ще одну батарею SVIT PLUS 5000; точний час під ваші прилади розрахує інженер INIT ENERGY.`,
+      en: `Yes. A boiler, pump, fridge, lights and router draw ${rt.w("house", "en")} together — within the 6.2 kW inverter. The 5.12 kWh battery runs this set for about ${rt.h("house", "svitHome", "en")} h, and when the power goes off the kit switches the house to the battery by itself. For longer outages another SVIT PLUS 5000 battery is added; an INIT ENERGY engineer will calculate the exact time for your appliances.`,
     },
+    link: { href: blogArticlePath("yak-rozrakhuvaty-yemnist-akumulyatora"), label: { uk: "Як розрахувати акумулятор для інвертора", en: "Sizing a battery for an inverter" }, locales: ["uk"] },
+  },
+  {
+    id: "svit-home-outage",
+    topic: "backup",
+    pages: ["svit-home"],
+    question: { uk: "Чи перемикається SVIT HOME на батарею сам, коли зникає світло?", en: "Does SVIT HOME switch to the battery by itself when the power goes off?" },
+    answer: {
+      uk: "Так. Гібридний інвертор комплекту має режим UPS: він стежить за мережею і, щойно напруга зникає, перемикає підключені до нього лінії щитка на батарею — нічого вмикати не треба. Коли світло повертається, інвертор переходить на мережу й заряджає батарею.",
+      en: "Yes. The kit's hybrid inverter has a UPS mode: it watches the grid and, as soon as the voltage is gone, switches the switchboard circuits connected to it to the battery — nothing to switch on. When the power returns, it goes back to the grid and recharges the battery.",
+    },
+    link: { href: blogArticlePath("hibrydnyi-invertor"), label: { uk: "Гібридний інвертор: що це і як він працює", en: "How a hybrid inverter works" }, locales: ["uk"] },
   },
   {
     id: "svit-home-inverter",
     topic: "products",
     pages: ["svit-home"],
-    question: {
-      uk: "Який інвертор і яка батарея входять у SVIT HOME?",
-      en: "Which inverter and battery come with SVIT HOME?",
-    },
+    question: { uk: "Який інвертор і яка батарея входять у SVIT HOME?", en: "Which inverter and battery come with SVIT HOME?" },
     answer: {
       uk: "Гібридний інвертор VICTOR NM-ECO-6.2 kW PLUS (6,2 кВт, 48 В, контролер заряду 120 А, режим UPS) і батарея SVIT PLUS 5000 LiFePO₄ (48 В, 100 Аг, 5,12 кВт·год, понад 10 000 циклів). Обидва змонтовані на металевій стійці на ніжках.",
       en: "A VICTOR NM-ECO-6.2 kW PLUS hybrid inverter (6.2 kW, 48 V, 120 A charge controller, UPS mode) and an SVIT PLUS 5000 LiFePO₄ battery (48 V, 100 Ah, 5.12 kWh, over 10,000 cycles), both on a metal rack on legs.",
     },
+    link: { href: blogArticlePath("yak-vybraty-invertor"), label: { uk: "Як вибрати інвертор для квартири й будинку", en: "How to choose an inverter" }, locales: ["uk"] },
   },
   {
     id: "svit-home-vs-svit-plus-5000",
     topic: "products",
-    pages: ["svit-home"],
-    question: {
-      uk: "Чим SVIT HOME відрізняється від SVIT PLUS 5000?",
-      en: "How is SVIT HOME different from SVIT PLUS 5000?",
-    },
+    pages: ["svit-home", "svit-plus-5000"],
+    question: { uk: "Чим SVIT HOME відрізняється від SVIT PLUS 5000?", en: "How is SVIT HOME different from SVIT PLUS 5000?" },
     answer: {
       uk: "SVIT PLUS 5000 — це лише батарея, до якої потрібен окремий інвертор. SVIT HOME — готовий комплект: та сама батарея SVIT PLUS 5000, гібридний інвертор VICTOR 6,2 кВт і стійка, зібрані й узгоджені на виробництві INIT ENERGY.",
       en: "SVIT PLUS 5000 is the battery alone and needs a separate inverter. SVIT HOME is a ready kit: the same SVIT PLUS 5000 battery, a 6.2 kW VICTOR hybrid inverter and a rack, assembled and matched at INIT ENERGY.",
     },
   },
   {
-    id: "svit-home-no-wall-mounting",
-    topic: "products",
-    pages: ["svit-home"],
-    question: {
-      uk: "Чи можна встановити SVIT HOME без монтажу на стіну?",
-      en: "Can SVIT HOME be installed without wall mounting?",
-    },
-    answer: {
-      uk: "Так. Це вертикальна стійка на ніжках — її можна поставити в будь-якому зручному місці.",
-      en: "Yes. It is a vertical rack on legs that can be placed in any convenient spot.",
-    },
-  },
-  {
     id: "svit-home-add-solar",
     topic: "solar",
     pages: ["svit-home"],
-    question: {
-      uk: "Чи можна підключити сонячні панелі пізніше?",
-      en: "Can solar panels be connected later?",
-    },
+    question: { uk: "Чи можна підключити сонячні панелі до SVIT HOME?", en: "Can solar panels be connected to SVIT HOME?" },
     answer: {
-      uk: "Так. Гібридний інвертор готовий до інтеграції з фотоелектричними модулями — комплект стане сонячною станцією.",
-      en: "Yes. The hybrid inverter is ready to integrate with photovoltaic modules, turning the kit into a solar power plant.",
+      uk: "Так, і зараз, і пізніше. Гібридний інвертор комплекту підтримує сонячні панелі: вдень вони живлять будинок і заряджають батарею, у тому числі під час відключення, — комплект стає гібридною сонячною станцією без заміни інвертора. Скільки панелей підключити, інженер рахує під вхід інвертора.",
+      en: "Yes, now or later. The kit's hybrid inverter supports solar panels: during the day they power the house and charge the battery, including during an outage — the kit becomes a hybrid solar plant without replacing the inverter. An engineer sizes the panels for the inverter's input.",
     },
+    link: { href: blogArticlePath("ses-pid-chas-vidkliuchennia"), label: { uk: "Чи працює сонячна станція під час відключення", en: "Solar during outages" }, locales: ["uk"] },
   },
   {
-    id: "svit-home-outage",
-    topic: "backup",
-    pages: ["svit-home"],
-    question: {
-      uk: "Чи працює комплект під час відключень?",
-      en: "Does the kit work during outages?",
-    },
-    answer: {
-      uk: "Так. Коли мережу вимикають, SVIT HOME автоматично переходить на живлення від батареї.",
-      en: "Yes. When the grid goes down, SVIT HOME automatically switches to battery power.",
-    },
-  },
-  {
-    id: "svit-home-warranty",
-    topic: "warranty",
-    pages: ["svit-home"],
-    question: {
-      uk: "Яка гарантія на SVIT HOME?",
-      en: "What warranty does SVIT HOME have?",
-    },
-    answer: {
-      uk: "Комплект має гарантію від виробника, післяпродажний сервіс і послуги з монтажу. На батарею SVIT PLUS 5000 — 5 років офіційної гарантії з можливістю продовження.",
-      en: "SVIT HOME comes with a manufacturer's warranty, after-sales service and installation services. The SVIT PLUS 5000 battery has a 5-year official warranty that can be extended.",
-    },
-  },
-  {
-    id: "svit-home-lifetime",
+    id: "svit-home-more-battery",
     topic: "products",
     pages: ["svit-home"],
-    question: {
-      uk: "Який термін служби батареї?",
-      en: "What is the battery service life?",
-    },
+    question: { uk: "Чи можна додати другу батарею до SVIT HOME?", en: "Can a second battery be added to SVIT HOME?" },
     answer: {
-      uk: "Понад 10 000 циклів заряду й розряду.",
-      en: "Over 10,000 charge and discharge cycles.",
+      uk: `Так. До комплекту паралельно додають батареї SVIT PLUS 5000: кожна наступна дає ще 5,12 кВт·год і ще близько ${rt.h("house", "svitHome", "uk")} год роботи будинку з котлом і насосом. Потужність при цьому лишається 6,2 кВт — її обмежує інвертор.`,
+      en: `Yes. SVIT PLUS 5000 batteries are added in parallel: each one adds 5.12 kWh and about ${rt.h("house", "svitHome", "en")} more hours for a house with a boiler and pump. The power stays at 6.2 kW — the inverter sets that limit.`,
     },
+    link: { href: blogArticlePath("paralelne-pidkliuchennya-akumulyatoriv"), label: { uk: "Паралельне підключення акумуляторів", en: "Connecting batteries in parallel" }, locales: ["uk"] },
   },
   {
-    id: "svit-home-maintenance",
-    topic: "warranty",
+    id: "svit-home-no-wall-mounting",
+    topic: "products",
     pages: ["svit-home"],
-    question: {
-      uk: "Чи потрібне обслуговування?",
-      en: "Does it need maintenance?",
-    },
+    question: { uk: "Чи можна встановити SVIT HOME без монтажу на стіну?", en: "Can SVIT HOME be installed without wall mounting?" },
     answer: {
-      uk: "Спеціального обслуговування батарея не потребує — достатньо періодичної діагностики.",
-      en: "The battery needs no special maintenance; periodic diagnostics are sufficient.",
+      uk: "Так. Це вертикальна стійка на ніжках — її ставлять у коморі, котельні чи підвалі поруч зі щитком, свердлити стіну не потрібно.",
+      en: "Yes. It is a vertical rack on legs, placed in a storeroom, boiler room or basement next to the switchboard — no wall drilling needed.",
     },
   },
   {
     id: "svit-home-winter",
     topic: "products",
     pages: ["svit-home"],
-    question: {
-      uk: "Чи працює комплект узимку?",
-      en: "Does the kit work in winter?",
-    },
+    question: { uk: "Чи можна поставити SVIT HOME у неопалюваному приміщенні?", en: "Can SVIT HOME stand in an unheated room?" },
     answer: {
-      uk: "Батарея розрахована на −10 … +50 °C. У неопалюваних приміщеннях рекомендуємо мінімальний захист від морозу.",
-      en: "The battery is rated for −10 … +50 °C. In unheated rooms we recommend basic frost protection.",
+      uk: "Батарея розрахована на −10 … +50 °C, але заряджати LiFePO₄ на морозі не можна. Тому краще опалюване приміщення; у гаражі чи неопалюваній котельні потрібен мінімальний захист від морозу.",
+      en: "The battery is rated for −10 … +50 °C, but LiFePO₄ must not be charged below freezing. A heated room is better; in a garage or unheated boiler room basic frost protection is needed.",
+    },
+    link: { href: blogArticlePath("akumulyator-vzymku"), label: { uk: "Акумулятор для інвертора взимку", en: "Inverter batteries in winter" }, locales: ["uk"] },
+  },
+  {
+    id: "svit-home-lifetime",
+    topic: "products",
+    pages: ["svit-home"],
+    question: { uk: "Скільки служить батарея SVIT HOME?", en: "How long does the SVIT HOME battery last?" },
+    answer: {
+      uk: "Батарея SVIT PLUS 5000 у комплекті розрахована на понад 10 000 циклів заряду й розряду. Це хімія LiFePO₄: спеціального обслуговування вона не потребує — достатньо періодичної діагностики.",
+      en: "The kit's SVIT PLUS 5000 battery is rated for over 10,000 charge and discharge cycles. It is LiFePO₄ chemistry: no special maintenance is needed, just periodic diagnostics.",
+    },
+    link: { href: blogArticlePath("akumulyator-lifepo4"), label: { uk: "Акумулятор LiFePO₄: що це, плюси й мінуси", en: "LiFePO₄ batteries explained" }, locales: ["uk"] },
+  },
+  {
+    id: "svit-home-warranty",
+    topic: "warranty",
+    pages: ["svit-home"],
+    question: { uk: "Яка гарантія на SVIT HOME?", en: "What warranty does SVIT HOME have?" },
+    answer: {
+      uk: "Комплект має гарантію від виробника, післяпродажний сервіс і послуги з монтажу. На батарею SVIT PLUS 5000 — 5 років офіційної гарантії з можливістю продовження.",
+      en: "SVIT HOME comes with a manufacturer's warranty, after-sales service and installation services. The SVIT PLUS 5000 battery has a 5-year official warranty that can be extended.",
+    },
+  },
+
+  {
+    id: "svit-plus-5000-runtime",
+    topic: "backup",
+    pages: ["svit-plus-5000"],
+    question: { uk: "На скільки годин вистачить однієї батареї SVIT PLUS 5000?", en: "How many hours does one SVIT PLUS 5000 battery last?" },
+    answer: {
+      uk: `Залежить від навантаження. З інвертором одна батарея 5,12 кВт·год під час відключення тримає роутер, світло, ноутбук і холодильник (${rt.w("fridge", "uk")}) близько ${rt.h("fridge", "svitPlus5000", "uk")} год, а будинок з котлом і насосом (${rt.w("house", "uk")}) — близько ${rt.h("house", "svitPlus5000", "uk")} год. Щоб протримати довше відключення, модулі з'єднують паралельно — до 16 штук, до 81,9 кВт·год.`,
+      en: `It depends on the load. With an inverter, one 5.12 kWh battery runs the router, lights, laptop and fridge (${rt.w("fridge", "en")}) for about ${rt.h("fridge", "svitPlus5000", "en")} h during an outage, and a house with a boiler and pump (${rt.w("house", "en")}) for about ${rt.h("house", "svitPlus5000", "en")} h. To ride out a longer outage, connect modules in parallel — up to 16, up to 81.9 kWh.`,
+    },
+    link: { href: blogArticlePath("yak-rozrakhuvaty-yemnist-akumulyatora"), label: { uk: "Як розрахувати акумулятор для інвертора", en: "Sizing a battery for an inverter" }, locales: ["uk"] },
+  },
+  {
+    id: "svit-plus-5000-inverters",
+    topic: "products",
+    pages: ["svit-plus-5000"],
+    question: { uk: "До яких інверторів підходить SVIT PLUS 5000?", en: "Which inverters does SVIT PLUS 5000 work with?" },
+    answer: {
+      uk: "До гібридних і сонячних інверторів на 48 В: батарея обмінюється даними з інвертором через RS485 або CAN. У комплекті SVIT HOME її поєднують з гібридним інвертором VICTOR NM-ECO-6.2 kW PLUS. Сумісність саме з вашим інвертором підтвердить інженер.",
+      en: "48 V hybrid and solar inverters: the battery talks to the inverter over RS485 or CAN. In the SVIT HOME kit it is paired with the VICTOR NM-ECO-6.2 kW PLUS hybrid inverter. An engineer will confirm compatibility with your inverter.",
+    },
+    link: { href: blogArticlePath("hibrydnyi-invertor"), label: { uk: "Гібридний інвертор: що це і як він працює", en: "How a hybrid inverter works" }, locales: ["uk"] },
+  },
+  {
+    id: "svit-plus-5000-parallel",
+    topic: "products",
+    pages: ["svit-plus-5000"],
+    question: { uk: "Скільки батарей SVIT PLUS 5000 можна підключити паралельно?", en: "How many SVIT PLUS 5000 batteries can be connected in parallel?" },
+    answer: {
+      uk: "До 16 модулів, разом до 81,9 кВт·год. Систему можна почати з однієї батареї й додавати модулі пізніше, коли відключення стануть довшими або зросте споживання. Конфігурацію під ваш інвертор підбере інженер.",
+      en: "Up to 16 modules, up to 81.9 kWh in total. You can start with one battery and add modules later as outages get longer or consumption grows. An engineer will choose the configuration for your inverter.",
+    },
+    link: { href: blogArticlePath("paralelne-pidkliuchennya-akumulyatoriv"), label: { uk: "Паралельне підключення акумуляторів", en: "Connecting batteries in parallel" }, locales: ["uk"] },
+  },
+  {
+    id: "svit-plus-5000-safety",
+    topic: "products",
+    pages: ["svit-plus-5000"],
+    question: { uk: "Чи безпечна батарея LiFePO₄ удома?", en: "Is a LiFePO₄ battery safe at home?" },
+    answer: {
+      uk: "Так. LiFePO₄ — найстабільніша літієва хімія: при нагріванні вона не входить у неконтрольоване займання, як Li-ion NMC. SVIT PLUS 5000 додатково має захист від перегріву й перевантаження.",
+      en: "Yes. LiFePO₄ is the most stable lithium chemistry: it does not go into thermal runaway when heated, unlike NMC Li-ion. SVIT PLUS 5000 is also protected against overheating and overload.",
+    },
+    link: { href: blogArticlePath("akumulyator-lifepo4"), label: { uk: "Акумулятор LiFePO₄: що це, плюси й мінуси", en: "LiFePO₄ batteries explained" }, locales: ["uk"] },
+  },
+  {
+    id: "svit-plus-5000-lifetime",
+    topic: "products",
+    pages: ["svit-plus-5000"],
+    question: { uk: "Скільки прослужить SVIT PLUS 5000?", en: "How long does SVIT PLUS 5000 last?" },
+    answer: {
+      uk: "Батарея витримує понад 10 000 циклів заряду й розряду. Скільки це років, залежить від того, як часто вона розряджається: за щоденних відключень кожна доба — приблизно один цикл.",
+      en: "The battery withstands over 10,000 charge and discharge cycles. How many years that is depends on how often it discharges: with daily outages each day is about one cycle.",
     },
   },
   {
-    id: "svit-plus-16000-usable-energy",
+    id: "svit-plus-5000-cold",
     topic: "products",
-    pages: ["svit-plus-16000"],
-    question: { uk: "Скільки енергії можна реально використати?", en: "How much energy is actually usable?" },
-    answer: { uk: "Номінальна енергія — 16,07 кВт·год, з них 14,5–15,3 кВт·год доступні для використання при глибині розряду 90–95%.", en: "Nominal energy is 16.07 kWh, of which 14.5–15.3 kWh is usable at 90–95% depth of discharge." },
+    pages: ["svit-plus-5000"],
+    question: { uk: "Чи можна ставити SVIT PLUS 5000 у неопалюваному приміщенні?", en: "Can SVIT PLUS 5000 be installed in an unheated room?" },
+    answer: {
+      uk: "Робочий діапазон батареї — від −10 до +50 °C, але заряджати LiFePO₄ на морозі не можна. У неопалюваних приміщеннях рекомендуємо мінімальний захист від морозу.",
+      en: "The battery's operating range is −10 to +50 °C, but LiFePO₄ must not be charged below freezing. In unheated rooms we recommend basic frost protection.",
+    },
+    link: { href: blogArticlePath("akumulyator-vzymku"), label: { uk: "Акумулятор для інвертора взимку", en: "Inverter batteries in winter" }, locales: ["uk"] },
   },
+  {
+    id: "svit-plus-5000-warranty",
+    topic: "warranty",
+    pages: ["svit-plus-5000"],
+    question: { uk: "Яка гарантія на SVIT PLUS 5000?", en: "What is the SVIT PLUS 5000 warranty?" },
+    answer: { uk: "5 років офіційної гарантії з можливістю продовження.", en: "A 5-year official warranty that can be extended." },
+  },
+  {
+    id: "svit-plus-5000-maintenance",
+    topic: "warranty",
+    pages: ["svit-plus-5000"],
+    question: { uk: "Чи потрібне обслуговування?", en: "Does it need maintenance?" },
+    answer: { uk: "Ні, спеціального обслуговування не потрібно — лише періодична діагностика.", en: "No special maintenance is needed — only periodic diagnostics." },
+  },
+
   {
     id: "svit-plus-16000-outage",
     topic: "backup",
@@ -998,6 +991,14 @@ export const faqList: Faq[] = [
       uk: `З гібридним інвертором батарея тримає будинок з котлом, насосом, холодильником, світлом і роутером (${rt.w("house", "uk")}) близько ${rt.h("house", "svitPlus16000", "uk")} год — це ${rt.outages("svitPlus16000")} відключення по ${outage.hours} години без підзарядки. Для бізнесу час рахують під навантаження; щоб протримати довше, паралельно підключають до ${p16.max} батарей (до ${p16.totalUk}).`,
       en: `With a hybrid inverter the battery runs a house with a boiler, pump, fridge, lights and router (${rt.w("house", "en")}) for about ${rt.h("house", "svitPlus16000", "en")} h — ${rt.outages("svitPlus16000")} outages of ${outage.hours} hours without recharging. For a business the time is calculated for its load; to last longer, up to ${p16.max} batteries are connected in parallel (up to ${p16.totalEn}).`,
     },
+    link: { href: blogArticlePath("yak-rozrakhuvaty-yemnist-akumulyatora"), label: { uk: "Як розрахувати акумулятор для інвертора", en: "Sizing a battery for an inverter" }, locales: ["uk"] },
+  },
+  {
+    id: "svit-plus-16000-usable-energy",
+    topic: "products",
+    pages: ["svit-plus-16000"],
+    question: { uk: "Скільки корисної енергії дає SVIT PLUS 16000?", en: "How much usable energy does SVIT PLUS 16000 give?" },
+    answer: { uk: "Номінальна енергія — 16,07 кВт·год, з них 14,5–15,3 кВт·год доступні для використання при глибині розряду 90–95%.", en: "Nominal energy is 16.07 kWh, of which 14.5–15.3 kWh is usable at 90–95% depth of discharge." },
   },
   {
     id: "svit-plus-16000-parallel",
@@ -1008,6 +1009,7 @@ export const faqList: Faq[] = [
       uk: `Так. За технічним паспортом паралельно працюють до ${p16.max} батарей — разом до ${p16.totalUk}. Будинок з котлом, насосом, холодильником, світлом і роутером (${rt.w("house", "uk")}) дві батареї тримають близько ${p16.twoHoursUk} год. Кількість батарей і інвертор інженер підбирає під навантаження й графік відключень.`,
       en: `Yes. According to the datasheet, up to ${p16.max} batteries work in parallel — up to ${p16.totalEn} in total. Two batteries run a house with a boiler, pump, fridge, lights and router (${rt.w("house", "en")}) for about ${p16.twoHoursEn} h. An engineer chooses the number of batteries and the inverter for your load and outage schedule.`,
     },
+    link: { href: blogArticlePath("paralelne-pidkliuchennya-akumulyatoriv"), label: { uk: "Паралельне підключення акумуляторів", en: "Connecting batteries in parallel" }, locales: ["uk"] },
   },
   {
     id: "svit-plus-16000-inverters",
@@ -1015,13 +1017,7 @@ export const faqList: Faq[] = [
     pages: ["svit-plus-16000"],
     question: { uk: "З якими інверторами сумісна SVIT PLUS 16000?", en: "Which inverters are compatible with SVIT PLUS 16000?" },
     answer: { uk: "Батарея підтримує зв'язок CAN, RS485 і Bluetooth та сумісна з інверторами Deye, Growatt, Victron, Luxpower та іншими.", en: "The battery supports CAN, RS485 and Bluetooth communication and is compatible with Deye, Growatt, Victron, Luxpower and other inverters." },
-  },
-  {
-    id: "svit-plus-16000-lifetime",
-    topic: "warranty",
-    pages: ["svit-plus-16000"],
-    question: { uk: "Скільки прослужить батарея?", en: "How long will the battery last?" },
-    answer: { uk: "6 000–9 000+ циклів при глибині розряду 80–90% — це понад 10 років роботи. Стандартна гарантія — 5 років.", en: "6,000–9,000+ cycles at 80–90% depth of discharge provide over 10 years of service. The standard warranty is 5 years." },
+    link: { href: blogArticlePath("hibrydnyi-invertor"), label: { uk: "Гібридний інвертор: що це і як він працює", en: "How a hybrid inverter works" }, locales: ["uk"] },
   },
   {
     id: "svit-plus-16000-comparison",
@@ -1031,11 +1027,20 @@ export const faqList: Faq[] = [
     answer: { uk: "SVIT PLUS 16000 — це 16,07 кВт·год в одному корпусі. SVIT PLUS 5000 — модуль на 5,12 кВт·год, який нарощують паралельно до 16 модулів.", en: "SVIT PLUS 16000 provides 16.07 kWh in one enclosure. SVIT PLUS 5000 is a 5.12 kWh module that can scale in parallel to 16 modules." },
   },
   {
+    id: "svit-plus-16000-lifetime",
+    topic: "warranty",
+    pages: ["svit-plus-16000"],
+    question: { uk: "Скільки років прослужить SVIT PLUS 16000?", en: "How many years will SVIT PLUS 16000 last?" },
+    answer: { uk: "6 000–9 000+ циклів при глибині розряду 80–90% — це понад 10 років роботи. Стандартна гарантія — 5 років.", en: "6,000–9,000+ cycles at 80–90% depth of discharge provide over 10 years of service. The standard warranty is 5 years." },
+    link: { href: blogArticlePath("akumulyator-lifepo4"), label: { uk: "Акумулятор LiFePO₄: що це, плюси й мінуси", en: "LiFePO₄ batteries explained" }, locales: ["uk"] },
+  },
+  {
     id: "svit-plus-16000-cold",
     topic: "products",
     pages: ["svit-plus-16000"],
     question: { uk: "Чи можна встановити батарею в неопалюваному приміщенні?", en: "Can the battery be installed in an unheated room?" },
     answer: { uk: "Розряд можливий від −20 °C, а заряд — від 0 °C. Для холодних приміщень є опція — вбудований підігрів.", en: "Discharge is possible from −20 °C, while charging starts at 0 °C. Built-in heating is available as an option for cold rooms." },
+    link: { href: blogArticlePath("akumulyator-vzymku"), label: { uk: "Акумулятор для інвертора взимку", en: "Inverter batteries in winter" }, locales: ["uk"] },
   },
   {
     id: "svit-plus-16000-protections",
@@ -1051,8 +1056,18 @@ export const faqList: Faq[] = [
     question: { uk: "Скільки важить і який розмір?", en: "What are its weight and dimensions?" },
     answer: { uk: "Вага — 135 кг (залежно від корпусу), габарити — 635 × 630 × 220 мм, виконання вертикальне; охолодження пасивне.", en: "It weighs 135 kg (depending on the enclosure) and measures 635 × 630 × 220 mm in a vertical design, with passive cooling." },
   },
-  { id: "bess-outdoor", topic: "products", pages: ["bess"], question: { uk: "Чи можна встановити BESS просто неба?", en: "Can the BESS be installed outdoors?" }, answer: { uk: "Так. Заводський модуль розрахований на встановлення у приміщенні або просто неба.", en: "Yes. The factory module is designed for indoor or outdoor installation." } },
-  { id: "bess-scale", topic: "products", pages: ["bess"], question: { uk: "Чи можна збільшити ємність пізніше?", en: "Can capacity be increased later?" }, answer: { uk: "Так. Модулі нарощуються без зупинки системи: від 208 або 261 кВт·год до 1 044 кВт·год.", en: "Yes. Modules scale without stopping the system, from a 208 or 261 kWh base up to 1,044 kWh." } },
+
+  {
+    id: "bess-what",
+    topic: "backup",
+    pages: ["bess"],
+    question: { uk: "Що таке BESS і чим вона відрізняється від генератора?", en: "What is a BESS and how is it different from a generator?" },
+    answer: {
+      uk: "BESS — промислова система накопичення енергії: батареї LiFePO₄, інвертор, система керування, охолодження й пожежогасіння в одному модулі. На відміну від генератора, вона бере навантаження миттєво (у LITHIUMVALLEY — менш ніж за 10 мс), працює без пального й шуму, накопичує енергію СЕС і покриває навантаження під час ГОП. Генератор лишається доречним для дуже довгих відключень — разом з BESS він працює менше годин.",
+      en: "A BESS is an industrial energy storage system: LiFePO₄ batteries, an inverter, energy management, cooling and fire suppression in one module. Unlike a generator, it takes the load instantly (under 10 ms for LITHIUMVALLEY), runs without fuel or noise, stores solar energy and covers load during power limitation schedules. A generator still makes sense for very long outages — with a BESS it runs fewer hours.",
+    },
+    link: { href: blogArticlePath("shcho-take-bess"), label: { uk: "BESS: що таке промислова система накопичення", en: "What a BESS is" }, locales: ["uk"] },
+  },
   {
     id: "bess-gop",
     topic: "backup",
@@ -1062,9 +1077,29 @@ export const faqList: Faq[] = [
       uk: "Під час графіків обмеження потужності (ГОП) підприємство має брати з мережі не більше заданого рівня. LITHIUMVALLEY покриває решту навантаження з батареї, а якщо мережу вимкнуть повністю, перемикає обладнання на себе менш ніж за 10 мс — виробництво не зупиняється. Ємність 208–1 044 кВт·год підбирають під навантаження й тривалість обмежень.",
       en: "Under power limitation schedules a business may draw no more than a set level from the grid. LITHIUMVALLEY covers the rest of the load from the battery and, if the grid goes off completely, takes over the equipment in under 10 ms — production does not stop. Capacity from 208 to 1,044 kWh is chosen for the load and the length of the limits.",
     },
+    link: { href: blogArticlePath("grafik-obmezhennya-potuzhnosti"), label: { uk: "Графік обмеження потужності: що це для бізнесу", en: "Power limitation schedules" }, locales: ["uk"] },
   },
+  {
+    id: "bess-size",
+    topic: "products",
+    pages: ["bess"],
+    question: { uk: "Як підібрати ємність BESS для підприємства?", en: "How do I size a BESS for a business?" },
+    answer: {
+      uk: "Помножте критичне навантаження на кількість годин, які його треба тримати, і поділіть на 0,9 — корисну частку ємності. Наприклад, 50 кВт на 4 години — це близько 222 кВт·год: базовий модуль LITHIUMVALLEY на 261 кВт·год. Потужність інвертора (50–125 кВт) підбирають під пікове навантаження; конфігурацію під об'єкт інженер рахує безкоштовно.",
+      en: "Multiply the critical load by the hours it must run and divide by 0.9, the usable share of capacity. For example, 50 kW for 4 hours is about 222 kWh: a 261 kWh LITHIUMVALLEY base module. The inverter (50–125 kW) is sized for the peak load; an engineer calculates the configuration for your site free of charge.",
+    },
+  },
+  {
+    id: "bess-solar-generator",
+    topic: "solar",
+    pages: ["bess"],
+    question: { uk: "Чи працює BESS із СЕС і генератором?", en: "Does the BESS work with solar and a generator?" },
+    answer: { uk: "Так. Гібридний інвертор працює із сонячною станцією та дизельним або газовим генератором: батареї зберігають денну генерацію СЕС на вечір, а генератор вмикають лише на довгі відключення.", en: "Yes. The hybrid inverter works with solar and with a diesel or gas generator: the batteries store daytime solar for the evening, and the generator runs only for long outages." },
+    link: { href: blogArticlePath("generator-chy-nakopychuvach-dlya-biznesu"), label: { uk: "Генератор чи накопичувач для бізнесу", en: "Generator or battery for a business" }, locales: ["uk"] },
+  },
+  { id: "bess-outdoor", topic: "products", pages: ["bess"], question: { uk: "Чи можна встановити BESS просто неба?", en: "Can the BESS be installed outdoors?" }, answer: { uk: "Так. Заводський модуль розрахований на встановлення у приміщенні або просто неба.", en: "Yes. The factory module is designed for indoor or outdoor installation." } },
+  { id: "bess-scale", topic: "products", pages: ["bess"], question: { uk: "Чи можна збільшити ємність пізніше?", en: "Can capacity be increased later?" }, answer: { uk: "Так. Модулі нарощуються без зупинки системи: від 208 або 261 кВт·год до 1 044 кВт·год.", en: "Yes. Modules scale without stopping the system, from a 208 or 261 kWh base up to 1,044 kWh." } },
   { id: "bess-ups", topic: "backup", pages: ["bess"], question: { uk: "Чи працює система як промисловий UPS?", en: "Does the system work as an industrial UPS?" }, answer: { uk: "Так. Перемикання займає менш ніж 10 мс, тому підключене обладнання не помічає зникнення мережі.", en: "Yes. Transfer takes under 10 ms, so connected equipment does not notice the grid outage." } },
-  { id: "bess-solar-generator", topic: "solar", pages: ["bess"], question: { uk: "Чи працює BESS із СЕС і генератором?", en: "Does the BESS work with solar and a generator?" }, answer: { uk: "Так. Гібридний інвертор працює із сонячною станцією та дизельним або газовим генератором.", en: "Yes. The hybrid inverter works with solar and with a diesel or gas generator." } },
   { id: "bess-operator", topic: "products", pages: ["bess"], question: { uk: "Чи потрібен постійний оператор?", en: "Is a permanent operator required?" }, answer: { uk: "Ні. EMS автоматично розподіляє потоки між мережею, СЕС, батареєю і навантаженням; стан системи контролюється віддалено.", en: "No. EMS automatically distributes flows between the grid, solar, battery and load, while the system is monitored remotely." } },
   { id: "bess-service", topic: "warranty", pages: ["bess"], question: { uk: "Як часто потрібне обслуговування?", en: "How often is service required?" }, answer: { uk: "Плановий огляд проводять 1–2 рази на рік; також доступна дистанційна діагностика.", en: "A scheduled inspection is performed 1–2 times a year, with remote diagnostics also available." } },
   { id: "bess-installation", topic: "products", pages: ["bess"], question: { uk: "Скільки триває монтаж і запуск?", en: "How long do installation and commissioning take?" }, answer: { uk: "Від кількох днів до 1–2 тижнів залежно від об'єкта. Поставка базового модуля — до 2 тижнів.", en: "From a few days to 1–2 weeks depending on the site. Base-module delivery is within 2 weeks." } },

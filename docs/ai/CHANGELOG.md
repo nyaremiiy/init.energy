@@ -15,6 +15,16 @@
 
 ---
 
+## 2026-12-15 — FAQ сторінок SVIT HOME, SVIT PLUS 5000, SVIT PLUS 16000 і LITHIUMVALLEY та 5 нових статей
+- **Агент:** Claude Code
+- **Гілка:** content/product-faqs (статус: змерджено в develop)
+- **Що зроблено:**
+  - **Статті:** akumulyator-lifepo4, paralelne-pidkliuchennya-akumulyatoriv, akumulyator-vzymku (розділ `nakopychuvachi`), hibrydnyi-invertor (`rezervne-zhyvlennya`), shcho-take-bess (`biznes`). Автор `TODO`, години — `{hours.…}`. Усього статей — 34.
+  - **FAQ** — свій порядок для кожної сторінки в `pageOrder` (`svitHomeOrder`, `svitPlus5000Order`, `svitPlus16000Order`, `bessOrder`), питання ближчі до пошукових, посилання на статті (`locales: ["uk"]`): SVIT HOME — 10 питань, 7 посилань (нове: «Чи можна додати другу батарею»; обслуговування об'єднано з ресурсом); SVIT PLUS 5000 — 9 питань, 5 посилань (додано спільне «Чим SVIT HOME відрізняється від SVIT PLUS 5000», «Чи можна додати батареї пізніше» об'єднано з паралельним підключенням, 81 → 81,9 кВт·год); SVIT PLUS 16000 — 9 питань, 5 посилань; LITHIUMVALLEY — 11 питань, 3 посилання (нові «Що таке BESS і чим вона відрізняється від генератора», «Як підібрати ємність BESS»).
+- **Перевірено:** `npm test` (95), lint з `lint:tokens`, build; у HTML кожної сторінки — FAQPage з новою кількістю питань, на `/en/…` посилань на статті немає; у статтях немає незаповнених плейсхолдерів.
+- **TODO(content):** роки служби SVIT PLUS 5000 не публікуємо (лише цикли); у статті про BESS режим «зрізання піків» описано загально — які режими EMS доступні в LITHIUMVALLEY, підтвердити; чи запускає EMS генератор автоматично — не стверджуємо.
+- **Файли:** src/content/blog/{akumulyator-lifepo4,paralelne-pidkliuchennya-akumulyatoriv,akumulyator-vzymku,hibrydnyi-invertor,shcho-take-bess}.md, src/content/faq.ts, docs/ai/CHANGELOG.md
+
 ## 2026-12-15 — FAQ сторінки SVIT 600 за пошуковими запитами і 3 нові статті
 - **Агент:** Claude Code
 - **Гілка:** content/svit600-faq (статус: змерджено в develop)
