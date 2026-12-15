@@ -468,6 +468,7 @@ export const faqList: Faq[] = [
     pages: ["svit-600"],
     question: { uk: "Скільки часу заряджається SVIT 600?", en: "How long does SVIT 600 take to charge?" },
     answer: { uk: "Повне заряджання триває приблизно 4 години. Станцію можна заряджати від мережі 220 В, сонячної панелі або генератора — від генератора так само, як від розетки.", en: "A full charge takes about four hours. You can recharge it from the 220 V grid, a solar panel or a generator — from a generator just as from a wall socket." },
+    link: { href: blogArticlePath("yak-vybraty-zaryadnu-stanciyu"), anchor: { uk: "zariadzhannia-vid-rozetky-sontsia-y-heneratora", en: "charging-from-a-socket-the-sun-and-a-generator" }, label: { uk: "Заряджання станції: від розетки, сонця й генератора", en: "Charging a station: from a socket, the sun and a generator" } },
   },
   {
     id: "svit-600-total-load",
@@ -475,6 +476,7 @@ export const faqList: Faq[] = [
     pages: ["svit-600"],
     question: { uk: "Скільки приладів можна підключити до SVIT 600 одночасно?", en: "How many devices can run on SVIT 600 at once?" },
     answer: { uk: "До 9 одночасно: 2 розетки 220 В, 5 USB-A, USB-C і вихід 12 В — якщо сумарне постійне навантаження не перевищує 600 Вт, а короткочасний пік — 1 200 Вт. Електрочайник, бойлер чи мікрохвильовку на 1–2 кВт станція не потягне.", en: "Up to nine at once: two 220 V sockets, five USB-A, USB-C and a 12 V output — as long as the continuous total stays within 600 W and short peaks within 1,200 W. A 1–2 kW kettle, water heater or microwave is too much for the station." },
+    link: { href: blogArticlePath("yak-vybraty-zaryadnu-stanciyu"), anchor: { uk: "krok-2-potuzhnist-shcho-stantsiia-potiahne", en: "step-2-power-what-the-station-can-run" }, label: { uk: "Потужність станції: які прилади вона потягне", en: "Station power: which appliances it can run" } },
   },
   {
     id: "svit-600-generator",
@@ -490,6 +492,7 @@ export const faqList: Faq[] = [
     pages: ["svit-600"],
     question: { uk: "Скільки служить батарея SVIT 600?", en: "How long does the SVIT 600 battery last?" },
     answer: { uk: "Батарея розрахована більш ніж на 2 000 циклів заряджання й розряджання. Якщо станція повністю розряджається щодня, це понад п'ять років; за рідших відключень — довше.", en: "The battery is rated for more than 2,000 charge and discharge cycles. Discharged fully every day, that is over five years; with fewer outages it lasts longer." },
+    link: { href: blogArticlePath("yak-vybraty-zaryadnu-stanciyu"), anchor: { uk: "chysta-synusoida-i-typ-batarei", en: "pure-sine-wave-and-battery-type" }, label: { uk: "Тип батареї й ресурс зарядної станції", en: "Battery type and cycle life of a power station" } },
   },
   {
     id: "apartment-backup",
@@ -836,6 +839,7 @@ export const faqList: Faq[] = [
       uk: "SVIT PLUS 5000 — це лише батарея, до якої потрібен окремий інвертор. SVIT HOME — готовий комплект: та сама батарея SVIT PLUS 5000, гібридний інвертор VICTOR 6,2 кВт і стійка, зібрані й узгоджені на виробництві INIT ENERGY.",
       en: "SVIT PLUS 5000 is the battery alone and needs a separate inverter. SVIT HOME is a ready kit: the same SVIT PLUS 5000 battery, a 6.2 kW VICTOR hybrid inverter and a rack, assembled and matched at INIT ENERGY.",
     },
+    link: { href: blogArticlePath("hibrydnyi-invertor"), anchor: { uk: "mppt-zariad-vid-soniachnykh-panelei", en: "mppt-charging-from-solar-panels" }, label: { uk: "Гібридний інвертор: що додає комплект до батареї", en: "Hybrid inverter: what a kit adds to a battery" } },
   },
   {
     id: "svit-home-add-solar",
@@ -868,6 +872,7 @@ export const faqList: Faq[] = [
       uk: "Так. Це вертикальна стійка на ніжках — її ставлять у коморі, котельні чи підвалі поруч зі щитком, свердлити стіну не потрібно.",
       en: "Yes. It is a vertical rack on legs, placed in a storeroom, boiler room or basement next to the switchboard — no wall drilling needed.",
     },
+    link: { href: blogArticlePath("yak-vybraty-invertor"), anchor: { uk: "yak-invertor-pidkliuchaiut", en: "how-an-inverter-is-connected" }, label: { uk: "Як підключають інвертор з батареєю", en: "How an inverter with a battery is connected" } },
   },
   {
     id: "svit-home-winter",
@@ -900,6 +905,7 @@ export const faqList: Faq[] = [
       uk: "Комплект має гарантію від виробника, післяпродажний сервіс і послуги з монтажу. На батарею SVIT PLUS 5000 — 5 років офіційної гарантії з можливістю продовження.",
       en: "SVIT HOME comes with a manufacturer's warranty, after-sales service and installation services. The SVIT PLUS 5000 battery has a 5-year official warranty that can be extended.",
     },
+    link: { href: blogArticlePath("harantiya-akumulyatora"), anchor: { uk: "shcho-pokryvaie-harantiia", en: "what-the-warranty-covers" }, label: { uk: "Що покриває гарантія на накопичувач", en: "What a storage system warranty covers" } },
   },
 
   {
@@ -955,6 +961,7 @@ export const faqList: Faq[] = [
       uk: "Батарея витримує понад 10 000 циклів заряду й розряду. Скільки це років, залежить від того, як часто вона розряджається: за щоденних відключень кожна доба — приблизно один цикл.",
       en: "The battery withstands over 10,000 charge and discharge cycles. How many years that is depends on how often it discharges: with daily outages each day is about one cycle.",
     },
+    link: { href: blogArticlePath("akumulyator-lifepo4"), anchor: { uk: "skilky-sluzhyt-lifepo4", en: "how-long-lifepo4-lasts" }, label: { uk: "Скільки служить батарея LiFePO₄", en: "How long a LiFePO₄ battery lasts" } },
   },
   {
     id: "svit-plus-5000-cold",
@@ -973,6 +980,7 @@ export const faqList: Faq[] = [
     pages: ["svit-plus-5000"],
     question: { uk: "Яка гарантія на SVIT PLUS 5000?", en: "What is the SVIT PLUS 5000 warranty?" },
     answer: { uk: "5 років офіційної гарантії з можливістю продовження.", en: "A 5-year official warranty that can be extended." },
+    link: { href: blogArticlePath("harantiya-akumulyatora"), anchor: { uk: "harantiia-na-nakopychuvachi-init-energy", en: "warranty-on-init-energy-storage-systems" }, label: { uk: "Гарантія на накопичувачі й як її не втратити", en: "Storage warranty and how not to lose it" } },
   },
   {
     id: "svit-plus-5000-maintenance",
@@ -980,6 +988,7 @@ export const faqList: Faq[] = [
     pages: ["svit-plus-5000"],
     question: { uk: "Чи потрібне обслуговування?", en: "Does it need maintenance?" },
     answer: { uk: "Ні, спеціального обслуговування не потрібно — лише періодична діагностика.", en: "No special maintenance is needed — only periodic diagnostics." },
+    link: { href: blogArticlePath("harantiya-akumulyatora"), anchor: { uk: "chy-potribne-obsluhovuvannia", en: "is-maintenance-needed" }, label: { uk: "Чи потрібне обслуговування батареї LiFePO₄", en: "Does a LiFePO₄ battery need maintenance" } },
   },
 
   {
@@ -999,6 +1008,7 @@ export const faqList: Faq[] = [
     pages: ["svit-plus-16000"],
     question: { uk: "Скільки корисної енергії дає SVIT PLUS 16000?", en: "How much usable energy does SVIT PLUS 16000 give?" },
     answer: { uk: "Номінальна енергія — 16,07 кВт·год, з них 14,5–15,3 кВт·год доступні для використання при глибині розряду 90–95%.", en: "Nominal energy is 16.07 kWh, of which 14.5–15.3 kWh is usable at 90–95% depth of discharge." },
+    link: { href: blogArticlePath("yak-rozrakhuvaty-yemnist-akumulyatora"), anchor: { uk: "korysna-yemnist-lifepo4-i-agm", en: "usable-capacity-lifepo4-and-agm" }, label: { uk: "Корисна ємність батареї: чому 90 %", en: "Usable battery capacity: why 90 %" } },
   },
   {
     id: "svit-plus-16000-parallel",
@@ -1025,6 +1035,7 @@ export const faqList: Faq[] = [
     pages: ["svit-plus-16000"],
     question: { uk: "Чим SVIT PLUS 16000 відрізняється від SVIT PLUS 5000?", en: "How does SVIT PLUS 16000 differ from SVIT PLUS 5000?" },
     answer: { uk: "SVIT PLUS 16000 — це 16,07 кВт·год в одному корпусі. SVIT PLUS 5000 — модуль на 5,12 кВт·год, який нарощують паралельно до 16 модулів.", en: "SVIT PLUS 16000 provides 16.07 kWh in one enclosure. SVIT PLUS 5000 is a 5.12 kWh module that can scale in parallel to 16 modules." },
+    link: { href: blogArticlePath("paralelne-pidkliuchennya-akumulyatoriv"), anchor: { uk: "skilky-batarei-mozhna-ziednaty", en: "how-many-batteries-can-be-linked" }, label: { uk: "SVIT PLUS 5000 і 16000: модулі й паралельне підключення", en: "SVIT PLUS 5000 and 16000: modules and parallel connection" } },
   },
   {
     id: "svit-plus-16000-lifetime",
@@ -1048,6 +1059,7 @@ export const faqList: Faq[] = [
     pages: ["svit-plus-16000"],
     question: { uk: "Які захисти має BMS?", en: "Which protections does the BMS provide?" },
     answer: { uk: "BMS 16S захищає від перезаряду, глибокого розряду, перевантаження, короткого замикання й перегріву та активно балансує комірки струмом 1–3 А.", en: "The 16S BMS protects against overcharge, deep discharge, overload, short circuit and overheating, while actively balancing cells at 1–3 A." },
+    link: { href: blogArticlePath("akumulyator-lifepo4"), anchor: { uk: "chy-bezpechnyi-lifepo4", en: "is-lifepo4-safe" }, label: { uk: "Чи безпечний LiFePO₄ і що робить BMS", en: "Is LiFePO₄ safe and what the BMS does" } },
   },
   {
     id: "svit-plus-16000-size",
@@ -1055,6 +1067,7 @@ export const faqList: Faq[] = [
     pages: ["svit-plus-16000"],
     question: { uk: "Скільки важить і який розмір?", en: "What are its weight and dimensions?" },
     answer: { uk: "Вага — 135 кг (залежно від корпусу), габарити — 635 × 630 × 220 мм, виконання вертикальне; охолодження пасивне.", en: "It weighs 135 kg (depending on the enclosure) and measures 635 × 630 × 220 mm in a vertical design, with passive cooling." },
+    link: { href: blogArticlePath("akumulyator-lifepo4"), anchor: { uk: "de-stavyty-batareiu-lifepo4", en: "where-to-install-a-lifepo4-battery" }, label: { uk: "Де ставити батарею LiFePO₄", en: "Where to install a LiFePO₄ battery" } },
   },
 
   {
@@ -1088,6 +1101,7 @@ export const faqList: Faq[] = [
       uk: "Помножте критичне навантаження на кількість годин, які його треба тримати, і поділіть на 0,9 — корисну частку ємності. Наприклад, 50 кВт на 4 години — це близько 222 кВт·год: базовий модуль LITHIUMVALLEY на 261 кВт·год. Потужність інвертора (50–125 кВт) підбирають під пікове навантаження; конфігурацію під об'єкт інженер рахує безкоштовно.",
       en: "Multiply the critical load by the hours it must run and divide by 0.9, the usable share of capacity. For example, 50 kW for 4 hours is about 222 kWh: a 261 kWh LITHIUMVALLEY base module. The inverter (50–125 kW) is sized for the peak load; an engineer calculates the configuration for your site free of charge.",
     },
+    link: { href: blogArticlePath("shcho-take-bess"), anchor: { uk: "yak-pidibraty-bess", en: "how-to-choose-a-bess" }, label: { uk: "Як підібрати BESS: навантаження, години, місце", en: "How to choose a BESS: load, hours, location" } },
   },
   {
     id: "bess-solar-generator",
@@ -1097,13 +1111,13 @@ export const faqList: Faq[] = [
     answer: { uk: "Так. Гібридний інвертор працює із сонячною станцією та дизельним або газовим генератором: батареї зберігають денну генерацію СЕС на вечір, а генератор вмикають лише на довгі відключення.", en: "Yes. The hybrid inverter works with solar and with a diesel or gas generator: the batteries store daytime solar for the evening, and the generator runs only for long outages." },
     link: { href: blogArticlePath("generator-chy-nakopychuvach-dlya-biznesu"), label: { uk: "Генератор чи накопичувач для бізнесу", en: "Generator or battery for a business" } },
   },
-  { id: "bess-outdoor", topic: "products", pages: ["bess"], question: { uk: "Чи можна встановити BESS просто неба?", en: "Can the BESS be installed outdoors?" }, answer: { uk: "Так. Заводський модуль розрахований на встановлення у приміщенні або просто неба.", en: "Yes. The factory module is designed for indoor or outdoor installation." } },
-  { id: "bess-scale", topic: "products", pages: ["bess"], question: { uk: "Чи можна збільшити ємність пізніше?", en: "Can capacity be increased later?" }, answer: { uk: "Так. Модулі нарощуються без зупинки системи: від 208 або 261 кВт·год до 1 044 кВт·год.", en: "Yes. Modules scale without stopping the system, from a 208 or 261 kWh base up to 1,044 kWh." } },
-  { id: "bess-ups", topic: "backup", pages: ["bess"], question: { uk: "Чи працює система як промисловий UPS?", en: "Does the system work as an industrial UPS?" }, answer: { uk: "Так. Перемикання займає менш ніж 10 мс, тому підключене обладнання не помічає зникнення мережі.", en: "Yes. Transfer takes under 10 ms, so connected equipment does not notice the grid outage." } },
-  { id: "bess-operator", topic: "products", pages: ["bess"], question: { uk: "Чи потрібен постійний оператор?", en: "Is a permanent operator required?" }, answer: { uk: "Ні. EMS автоматично розподіляє потоки між мережею, СЕС, батареєю і навантаженням; стан системи контролюється віддалено.", en: "No. EMS automatically distributes flows between the grid, solar, battery and load, while the system is monitored remotely." } },
-  { id: "bess-service", topic: "warranty", pages: ["bess"], question: { uk: "Як часто потрібне обслуговування?", en: "How often is service required?" }, answer: { uk: "Плановий огляд проводять 1–2 рази на рік; також доступна дистанційна діагностика.", en: "A scheduled inspection is performed 1–2 times a year, with remote diagnostics also available." } },
-  { id: "bess-installation", topic: "products", pages: ["bess"], question: { uk: "Скільки триває монтаж і запуск?", en: "How long do installation and commissioning take?" }, answer: { uk: "Від кількох днів до 1–2 тижнів залежно від об'єкта. Поставка базового модуля — до 2 тижнів.", en: "From a few days to 1–2 weeks depending on the site. Base-module delivery is within 2 weeks." } },
-  { id: "bess-warranty", topic: "warranty", pages: ["bess"], question: { uk: "Яка гарантія на LITHIUMVALLEY?", en: "What is the LITHIUMVALLEY warranty?" }, answer: { uk: "Гарантія на батарейну систему — 10 років, а ресурс конструкції — до 15 років.", en: "The battery system warranty is 10 years, while the structure service life is up to 15 years." } },
+  { id: "bess-outdoor", topic: "products", pages: ["bess"], question: { uk: "Чи можна встановити BESS просто неба?", en: "Can the BESS be installed outdoors?" }, answer: { uk: "Так. Заводський модуль розрахований на встановлення у приміщенні або просто неба.", en: "Yes. The factory module is designed for indoor or outdoor installation." }, link: { href: blogArticlePath("akumulyator-vzymku"), anchor: { uk: "de-stavyty-batareiu-vdoma", en: "where-to-install-a-battery-at-home" }, label: { uk: "Де ставити батарею: приміщення чи вулиця", en: "Where to install a battery: indoors or outdoors" } } },
+  { id: "bess-scale", topic: "products", pages: ["bess"], question: { uk: "Чи можна збільшити ємність пізніше?", en: "Can capacity be increased later?" }, answer: { uk: "Так. Модулі нарощуються без зупинки системи: від 208 або 261 кВт·год до 1 044 кВт·год.", en: "Yes. Modules scale without stopping the system, from a 208 or 261 kWh base up to 1,044 kWh." }, link: { href: blogArticlePath("paralelne-pidkliuchennya-akumulyatoriv"), anchor: { uk: "chy-mozhna-dodaty-batareiu-piznishe", en: "can-a-battery-be-added-later" }, label: { uk: "Як нарощують ємність накопичувача", en: "How storage capacity is expanded" } } },
+  { id: "bess-ups", topic: "backup", pages: ["bess"], question: { uk: "Чи працює система як промисловий UPS?", en: "Does the system work as an industrial UPS?" }, answer: { uk: "Так. Перемикання займає менш ніж 10 мс, тому підключене обладнання не помічає зникнення мережі.", en: "Yes. Transfer takes under 10 ms, so connected equipment does not notice the grid outage." }, link: { href: blogArticlePath("shcho-take-bess"), anchor: { uk: "shcho-bess-robyt-dlia-pidpryiemstva", en: "what-a-bess-does-for-a-business" }, label: { uk: "Що BESS робить для підприємства", en: "What a BESS does for a business" } } },
+  { id: "bess-operator", topic: "products", pages: ["bess"], question: { uk: "Чи потрібен постійний оператор?", en: "Is a permanent operator required?" }, answer: { uk: "Ні. EMS автоматично розподіляє потоки між мережею, СЕС, батареєю і навантаженням; стан системи контролюється віддалено.", en: "No. EMS automatically distributes flows between the grid, solar, battery and load, while the system is monitored remotely." }, link: { href: blogArticlePath("shcho-take-bess"), anchor: { uk: "z-choho-skladaietsia-bess", en: "what-a-bess-consists-of" }, label: { uk: "З чого складається BESS: PCS, EMS, BMS", en: "What a BESS consists of: PCS, EMS, BMS" } } },
+  { id: "bess-service", topic: "warranty", pages: ["bess"], question: { uk: "Як часто потрібне обслуговування?", en: "How often is service required?" }, answer: { uk: "Плановий огляд проводять 1–2 рази на рік; також доступна дистанційна діагностика.", en: "A scheduled inspection is performed 1–2 times a year, with remote diagnostics also available." }, link: { href: blogArticlePath("harantiya-akumulyatora"), anchor: { uk: "chy-potribne-obsluhovuvannia", en: "is-maintenance-needed" }, label: { uk: "Обслуговування системи накопичення енергії", en: "Maintenance of an energy storage system" } } },
+  { id: "bess-installation", topic: "products", pages: ["bess"], question: { uk: "Скільки триває монтаж і запуск?", en: "How long do installation and commissioning take?" }, answer: { uk: "Від кількох днів до 1–2 тижнів залежно від об'єкта. Поставка базового модуля — до 2 тижнів.", en: "From a few days to 1–2 weeks depending on the site. Base-module delivery is within 2 weeks." }, link: { href: blogArticlePath("shcho-take-bess"), anchor: { uk: "yak-pidibraty-bess", en: "how-to-choose-a-bess" }, label: { uk: "Що врахувати перед встановленням BESS", en: "What to consider before installing a BESS" } } },
+  { id: "bess-warranty", topic: "warranty", pages: ["bess"], question: { uk: "Яка гарантія на LITHIUMVALLEY?", en: "What is the LITHIUMVALLEY warranty?" }, answer: { uk: "Гарантія на батарейну систему — 10 років, а ресурс конструкції — до 15 років.", en: "The battery system warranty is 10 years, while the structure service life is up to 15 years." }, link: { href: blogArticlePath("harantiya-akumulyatora"), anchor: { uk: "harantiia-na-nakopychuvachi-init-energy", en: "warranty-on-init-energy-storage-systems" }, label: { uk: "Гарантія на накопичувачі INIT ENERGY", en: "Warranty on INIT ENERGY storage systems" } } },
   // Hotel page (/rishennya/ses-dlya-gotelyu/): search-style questions, each with an article or a page (2026-12-10).
   {
     id: "hotel-gop",
