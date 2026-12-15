@@ -5,6 +5,7 @@ import { formatNumber, formatQuantity } from "@/lib/format";
 
 import { products, type ProductId } from "./products";
 import { routes, slugs, toPath } from "./routes";
+import { smallPlantHero } from "./ses-power";
 import { householdTariff } from "./tariffs";
 import type { LoadIconId, ObjectTypeId, SegmentIconId } from "./segments";
 
@@ -252,7 +253,18 @@ export type SolutionPage = {
     primaryCta: Localized;
     secondaryCta: Localized;
     /** Responsive hero photo (AVIF 750 / 1280 / 1440 / 1920 / 2560); without it a placeholder is shown. */
-    image?: { mobile: string; mobilePortrait?: string; tablet: string; laptop: string; wide: string; desktop: string; alt: Localized };
+    image?: {
+      mobile?: string;
+      mobilePortrait?: string;
+      tablet?: string;
+      laptop?: string;
+      wide?: string;
+      desktop: string;
+      /** Defaults to `desktop`. */
+      fallback?: string;
+      position?: "center" | "top" | "right";
+      alt: Localized;
+    };
     mediaLabel: Localized;
   };
   facts: {
@@ -546,19 +558,9 @@ export const solutionPages: SolutionPage[] = [
       },
       primaryCta: { uk: "Розрахувати СЕС для дачі", en: "Size a plant for your house" },
       secondaryCta: { uk: "Залишити заявку", en: "Send a request" },
-      // TODO(content): owner to confirm the photo is the company's own (not stock); the source is 1010 px wide.
-      image: {
-        mobile: "/images/cec/rishennya/dacha/hero-mobile.avif",
-        mobilePortrait: "/images/cec/rishennya/dacha/hero-portrait.avif",
-        tablet: "/images/cec/rishennya/dacha/hero-1010.avif",
-        laptop: "/images/cec/rishennya/dacha/hero-1010.avif",
-        wide: "/images/cec/rishennya/dacha/hero-1010.avif",
-        desktop: "/images/cec/rishennya/dacha/hero-1010.avif",
-        alt: {
-          uk: "Монтажники встановлюють сонячні панелі на даху заміського будинку",
-          en: "Installers mounting solar panels on the roof of a country house",
-        },
-      },
+      // The owner's own photos (dacha-1…4) are 740–1280 px: too soft for a full-width hero, so the sharp house photo of
+      // the /cec/{N}-kvt/ pages (4608 px original) is used here; dacha-1 stays in the roof gallery.
+      image: { ...smallPlantHero.image, alt: smallPlantHero.alt },
       mediaLabel: { uk: "Фото СЕС на даху дачі", en: "Photo of a solar plant on a country house" },
     },
     facts: {
@@ -642,9 +644,9 @@ export const solutionPages: SolutionPage[] = [
         { icon: "watering", name: { uk: "Полив", en: "Watering" }, text: { uk: "Насос і автополив працюють у найсонячніші години.", en: "The pump and the sprinklers run in the sunniest hours." }, tone: "sky" },
         { icon: "boiler", name: { uk: "Бойлер", en: "Water heater" }, text: { uk: "Гаряча вода вдень — від сонця, а не з мережі.", en: "Hot water in the daytime from the sun, not the grid." }, tone: "navy" },
         { icon: "climate", name: { uk: "Кондиціонер", en: "Air conditioner" }, text: { uk: "Пік спеки збігається з піком генерації.", en: "The hottest hours match the peak output." }, tone: "white" },
-        { icon: "fridge", name: { uk: "Холодильник і морозильна камера", en: "Fridge and freezer" }, text: { uk: "Працюють цілодобово, тож урожай і запаси не зіпсуються.", en: "They run day and night, so the harvest and supplies keep." }, tone: "ink" },
-        { icon: "cctv", name: { uk: "Відеонагляд і сигналізація", en: "Cameras and alarm" }, text: { uk: "Дача під охороною й тоді, коли ви в місті.", en: "The house is watched even when you are in town." }, tone: "white" },
-        { icon: "lighting", name: { uk: "Освітлення", en: "Lighting" }, text: { uk: "Будинок, двір, альтанка й доріжки.", en: "The house, the yard, the gazebo and the paths." }, tone: "surface" },
+        { icon: "fridge", name: { uk: "Холодильник і морозильна камера", en: "Fridge and freezer" }, text: { uk: "Працюють цілодобово, тож урожай і запаси не зіпсуються.", en: "They run day and night, so the harvest and supplies keep." }, tone: "sky" },
+        { icon: "cctv", name: { uk: "Відеонагляд і сигналізація", en: "Cameras and alarm" }, text: { uk: "Дача під охороною й тоді, коли ви в місті.", en: "The house is watched even when you are in town." }, tone: "ink" },
+        { icon: "lighting", name: { uk: "Освітлення", en: "Lighting" }, text: { uk: "Будинок, двір, альтанка й доріжки.", en: "The house, the yard, the gazebo and the paths." }, tone: "white" },
         { icon: "heating", name: { uk: "Котел і циркуляційний насос", en: "Boiler and circulation pump" }, text: { uk: "Узимку без них опалення зупиняється разом зі світлом.", en: "In winter heating stops with the power without them." }, tone: "sky" },
       ],
     },

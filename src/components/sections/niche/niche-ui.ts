@@ -59,7 +59,7 @@ export const nicheIcons: Record<NicheIcon, LucideIcon> = {
   router: Router,
 };
 
-/** Card colours: light tones use ink text, navy and ink use white text. */
+/** Card colours: light tones use ink text, navy and ink use white text. `surface` only on white sections (it vanishes on a light Panel). */
 export const nicheTones: Record<NicheTone, { card: string; muted: string; dark: boolean }> = {
   white: { card: "bg-white text-ink", muted: "text-muted", dark: false },
   sky: { card: "bg-sky text-ink", muted: "text-muted", dark: false },

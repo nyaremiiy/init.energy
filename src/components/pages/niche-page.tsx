@@ -68,7 +68,7 @@ export function NichePage({ page: record, locale }: { page: SolutionPage; locale
             page.hero.image
               ? {
                   type: "picture",
-                  image: { ...page.hero.image, fallback: page.hero.image.desktop, type: "image/avif" },
+                  image: { ...page.hero.image, fallback: page.hero.image.fallback ?? page.hero.image.desktop, type: "image/avif" },
                   alt: page.hero.image.alt[locale],
                 }
               : { type: "placeholder", label: page.hero.mediaLabel[locale] }
