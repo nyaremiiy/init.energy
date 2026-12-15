@@ -233,7 +233,7 @@ export type FaqTopic = "backup" | "solar" | "products" | "warranty";
 /** Pages where an entry is shown; the home page has a curated question order. */
 /** Product pages use their slug. */
 export type FaqPage =
-  "home" | "solar" | "backup" | "products" | "calculator" | "ses-hotel" | ProductPageSlug;
+  "home" | "solar" | "backup" | "products" | "calculator" | "ses-hotel" | "ses-dacha" | ProductPageSlug;
 
 export type Faq = {
   id: string;
@@ -1206,6 +1206,95 @@ export const faqList: Faq[] = [
       en: "Yes. Installation takes 2–4 weeks and the hotel keeps operating.",
     },
     link: { href: "/blog/montazh-soniachnykh-paneley/", label: { uk: "Монтаж сонячних панелей", en: "Solar panel installation" } },
+  },
+  // Dacha page (/rishennya/ses-dlya-dachi/), owner's design 2026-12-15. Figures — `{ses.<kW>.<field>}`, filled on the page.
+  {
+    id: "dacha-summer",
+    topic: "solar",
+    pages: ["ses-dacha"],
+    question: { uk: "Чи має сенс СЕС на дачі, де живуть лише влітку?", en: "Is solar worth it at a house you only use in summer?" },
+    answer: {
+      uk: "Так: з травня по серпень станція генерує найбільше, саме коли на дачі працюють насос, полив і кондиціонер. Решту року надлишок можна продавати за «зеленим тарифом» — для домашніх станцій до 30 кВт. Скільки це дасть саме вам, покаже калькулятор окупності з вашим тарифом.",
+      en: "Yes: from May to August the plant makes the most, exactly when the pump, the watering and the air conditioner run. The rest of the year the surplus can be sold at the green tariff, for home plants up to 30 kW. The payback calculator with your tariff shows what it means for you.",
+    },
+    link: { href: blogArticlePath("za-skilky-okupayetsya-ses"), label: { uk: "За скільки окупається сонячна станція", en: "How long a solar plant takes to pay back" } },
+  },
+  {
+    id: "dacha-winter",
+    topic: "solar",
+    pages: ["ses-dacha"],
+    question: { uk: "Що буде зі станцією взимку, коли на дачі нікого немає?", en: "What happens to the plant in winter when nobody is there?" },
+    answer: {
+      uk: "Вона працює сама, лише виробляє менше: станція 5 кВт у грудні дає ≈ {ses.5.december} кВт·год проти ≈ {ses.5.june} у червні, а надлишок іде в мережу. Гібридна СЕС з накопичувачем під час відключень тримає котел, відеонагляд і роутер, а стан системи видно в застосунку на телефоні.",
+      en: "It runs on its own, just makes less: a 5 kW plant gives ≈ {ses.5.december} kWh in December against ≈ {ses.5.june} in June, and the surplus goes to the grid. A hybrid plant with a battery keeps the boiler, cameras and router running through outages, and the app on your phone shows how the system is doing.",
+    },
+    link: { href: blogArticlePath("soniachni-paneli-vzymku"), label: { uk: "Чи працюють сонячні панелі взимку", en: "Do solar panels work in winter" } },
+  },
+  {
+    id: "dacha-panels",
+    topic: "solar",
+    pages: ["ses-dacha"],
+    question: { uk: "Скільки панелей потрібно для дачі?", en: "How many panels does a country house need?" },
+    answer: {
+      uk: "Дачі зазвичай вистачає {ses.5.panels}–{ses.10.panels} панелей по 550–570 Вт: це станція 5–10 кВт і ≈ {ses.5.area}–{ses.10.area} м² на даху. Потужність підбираємо за споживанням: станція 5 кВт підходить дачі на {ses.5.fitsLow}–{ses.5.fitsHigh} кВт·год на місяць, 10 кВт — на {ses.10.fitsLow}–{ses.10.fitsHigh} кВт·год.",
+      en: "A country house usually needs {ses.5.panels}–{ses.10.panels} panels of 550–570 W: a 5–10 kW plant and ≈ {ses.5.area}–{ses.10.area} m² of roof. We size it from your use: a 5 kW plant suits a house using {ses.5.fitsLow}–{ses.5.fitsHigh} kWh a month, 10 kW one using {ses.10.fitsLow}–{ses.10.fitsHigh} kWh.",
+    },
+    link: { href: blogArticlePath("skilky-paneley-dlya-budynku"), label: { uk: "Скільки сонячних панелей потрібно для будинку", en: "How many solar panels a house needs" } },
+  },
+  {
+    id: "dacha-outages",
+    topic: "backup",
+    pages: ["ses-dacha"],
+    question: { uk: "Чи працюватиме дача під час відключень?", en: "Will the house have power during outages?" },
+    answer: {
+      uk: "Так, якщо станція гібридна з накопичувачем: під час відключення вона автоматично перемикає дачу на батарею, і насос свердловини, холодильник та котел працюють далі. Мережева станція вимикається разом з мережею. Скільки годин протримає дача, залежить від ємності накопичувача й навантаження.",
+      en: "Yes, if the plant is hybrid with a battery: during an outage it switches the house to the battery automatically, and the well pump, the fridge and the boiler keep working. A grid-tied plant switches off with the grid. How many hours the house lasts depends on the battery size and the load.",
+    },
+    link: { href: blogArticlePath("ses-pid-chas-vidkliuchennia"), label: { uk: "Чи працює сонячна станція під час відключення", en: "Does a solar plant work during an outage" } },
+  },
+  {
+    id: "dacha-roof",
+    topic: "solar",
+    pages: ["ses-dacha"],
+    question: { uk: "Чи витримає дах дачі сонячні панелі?", en: "Can the roof of a country house take solar panels?" },
+    answer: {
+      uk: "Здебільшого так: кріплення підбираємо під покрівлю — металочерепицю, керамічну черепицю, профнастил чи плоский дах. Несучу здатність, стан покрівлі й тінь інженер перевіряє на огляді; якщо дах не підходить, панелі ставимо на землі.",
+      en: "In most cases yes: we pick the mounting for the roof, whether metal tiles, clay tiles, metal sheet or a flat roof. An engineer checks the load capacity, the condition of the roof and the shade on site; if the roof does not suit, the panels go on the ground.",
+    },
+    link: { href: blogArticlePath("montazh-soniachnykh-paneley"), anchor: { uk: "montazh-na-dakhu", en: "roof-installation" }, label: { uk: "Монтаж сонячних панелей на даху", en: "Installing solar panels on a roof" } },
+  },
+  {
+    id: "dacha-ground",
+    topic: "solar",
+    pages: ["ses-dacha"],
+    question: { uk: "Чи можна поставити панелі на землі, а не на даху?", en: "Can the panels go on the ground instead of the roof?" },
+    answer: {
+      uk: "Так. Наземні конструкції ставлять, коли дах у тіні, замалий або не витримає панелі; на землі можна вибрати оптимальний кут і орієнтацію. Домашню станцію до 30 кВт на ділянці домогосподарства можна підключити й до «зеленого тарифу».",
+      en: "Yes. Ground mounts are used when the roof is shaded, too small or cannot take the panels; on the ground you can choose the best tilt and orientation. A home plant up to 30 kW on the household's plot can also be connected to the green tariff.",
+    },
+    link: { href: blogArticlePath("montazh-soniachnykh-paneley"), anchor: { uk: "montazh-na-zemli", en: "ground-installation" }, label: { uk: "Монтаж сонячних панелей на землі", en: "Installing solar panels on the ground" } },
+  },
+  {
+    id: "dacha-green-tariff",
+    topic: "warranty",
+    pages: ["ses-dacha"],
+    question: { uk: "Чи можна продавати надлишок з дачі за «зеленим тарифом»?", en: "Can I sell the surplus from the house at the green tariff?" },
+    answer: {
+      uk: "Так, якщо станція підключена до мережі: приватні домогосподарства продають надлишок за «зеленим тарифом» зі станцій до 30 кВт. Ставку встановлює НКРЕКП залежно від дати введення станції; умови перевіряємо перед оформленням і допомагаємо з документами.",
+      en: "Yes, if the plant is connected to the grid: private households sell the surplus at the green tariff from plants up to 30 kW. NEURC sets the rate according to the commissioning date; we check the terms before you apply and help with the paperwork.",
+    },
+    link: { href: blogArticlePath("zelenyi-taryf-2026"), label: { uk: "Зелений тариф 2026: ставки й як підключити", en: "Green tariff 2026: rates and how to connect" } },
+  },
+  {
+    id: "dacha-expand",
+    topic: "solar",
+    pages: ["ses-dacha"],
+    question: { uk: "Чи можна почати з 5 кВт і додати панелі пізніше?", en: "Can I start with 5 kW and add panels later?" },
+    answer: {
+      uk: "Так, якщо інвертор і дах мають запас. Скажіть про це на огляді — інженер підбере інвертор із запасом і залишить місце під додаткові панелі. Накопичувач теж можна додати пізніше, якщо інвертор гібридний.",
+      en: "Yes, if the inverter and the roof have room for it. Say so at the survey: the engineer will pick an inverter with headroom and leave space for more panels. A battery can also be added later if the inverter is hybrid.",
+    },
+    link: { href: blogArticlePath("yak-rozrakhuvaty-soniachnu-stanciyu"), anchor: { uk: "krok-4-invertor-i-batareia", en: "step-4-inverter-and-battery" }, label: { uk: "Інвертор і батарея: як підібрати із запасом", en: "Inverter and battery: sizing with headroom" } },
   },
 ];
 

@@ -23,7 +23,7 @@ export function NicheFacts({ page, locale }: { page: SolutionPage; locale: Local
       aria-labelledby={titleId}
       className="relative scroll-mt-28 overflow-hidden pt-section-sm lg:pt-section"
     >
-      <SectionWatermark text="HOTEL" />
+      <SectionWatermark text={page.watermark} />
       <Container className="relative flex flex-col gap-section-head-sm lg:gap-section-head">
         <Reveal>
           <SectionHeader eyebrow={t.eyebrows.facts} title={page.facts.title[locale]} titleId={titleId} />
@@ -40,6 +40,7 @@ export function NicheFacts({ page, locale }: { page: SolutionPage; locale: Local
               ))}
             </dl>
             <p className="text-small text-muted">
+              {page.facts.note ? `${page.facts.note[locale]} ` : null}
               <time dateTime={page.updatedAt}>{format(t.updated, { date: updated })}</time>
             </p>
           </Reveal>

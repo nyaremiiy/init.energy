@@ -32,7 +32,7 @@ export function SesSegments() {
       .toSorted((a, b) => a.kw - b.kw)
       .map((page) => ({ label: formatPower(page.kw, locale), href: sesPowerPath(page) }));
   const cards = [
-    { solution: solutions.find((item) => item.id === "house"), href: plannedRoutes.sesHouse, niches: [], powers: powerLinks("home") },
+    { solution: solutions.find((item) => item.id === "house"), href: plannedRoutes.sesHouse, niches: [{ label: t.segments.dacha, href: routes.solutions.dacha }], powers: powerLinks("home") },
     // Industry and size pages under the business segment (SILO: hub → niche).
     {
       solution: solutions.find((item) => item.id === "business"),

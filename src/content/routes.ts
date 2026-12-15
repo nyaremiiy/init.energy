@@ -39,6 +39,7 @@ export const slugs = {
   solutions: {
     hub: "rishennya",
     hotel: "ses-dlya-gotelyu",
+    dacha: "ses-dlya-dachi",
   },
   calculators: { hub: "kalkulyator", sesPayback: "okupnist-ses" },
 } as const;
@@ -75,6 +76,10 @@ export const anchors = {
   nicheSizing: "sizing",
   nicheBackup: "backup",
   nicheBuild: "build",
+  nicheScenarios: "scenarios",
+  nicheSeason: "season",
+  nicheTypes: "plant-types",
+  nicheRoofs: "roofs",
   sesYield: "ses-yield",
   sesMethod: "ses-method",
   // Solar by region: the section on /cec/ and the region pages (/cec/{region}/).
@@ -149,6 +154,7 @@ export const routes = {
   },
   solutions: {
     hotel: toPath(slugs.solutions.hub, slugs.solutions.hotel),
+    dacha: toPath(slugs.solutions.hub, slugs.solutions.dacha),
   },
   calculators: {
     sesPayback: toPath(slugs.calculators.hub, slugs.calculators.sesPayback),

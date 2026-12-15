@@ -12,9 +12,10 @@ import { nicheIcons, nicheTones } from "./niche-ui";
 
 const titleId = "niche-consumers-title";
 
-/** «Where the energy goes»: six consumers on a surface panel, tag on top, text at the bottom. */
+/** «Where the energy goes»: consumers on a surface panel (3 a row; 4 a row and 2 on phones when there are 8), tag on top, text at the bottom. */
 export function NicheConsumers({ page, locale }: { page: SolutionPage; locale: Locale }) {
   const t = getMessages().nichePage;
+  const four = page.consumers.items.length % 4 === 0;
 
   return (
     <Panel
@@ -28,19 +29,19 @@ export function NicheConsumers({ page, locale }: { page: SolutionPage; locale: L
         <Reveal>
           <SectionHeader eyebrow={t.eyebrows.consumers} title={page.consumers.title[locale]} titleId={titleId} lead={page.consumers.lead[locale]} />
         </Reveal>
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className={`grid gap-3 sm:gap-4 ${four ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"}`}>
           {page.consumers.items.map((item, index) => {
             const tone = nicheTones[item.tone];
             return (
               <li key={item.name.en}>
-                <Reveal delay={(index % 3) * 0.08} className="h-full">
-                  <article className={`flex h-full min-h-56 flex-col justify-between gap-8 rounded-card p-card-sm lg:p-card ${tone.card}`}>
+                <Reveal delay={(index % (four ? 4 : 3)) * 0.08} className="h-full">
+                  <article className={`flex h-full flex-col justify-between rounded-card ${four ? "min-h-44 gap-6 p-4 sm:min-h-56 sm:gap-8 sm:p-card-sm lg:p-card" : "min-h-56 gap-8 p-card-sm lg:p-card"} ${tone.card}`}>
                     <h3>
-                      <CardLabel tone={tone.dark ? "dark" : "light"} icon={nicheIcons[item.icon]}>
+                      <CardLabel tone={tone.dark ? "dark" : "light"} icon={nicheIcons[item.icon]} wrap={four}>
                         {item.name[locale]}
                       </CardLabel>
                     </h3>
-                    <p className={`text-body leading-relaxed ${tone.dark ? "text-white" : "text-ink"}`}>{item.text[locale]}</p>
+                    <p className={`leading-relaxed ${four ? "text-small sm:text-body" : "text-body"} ${tone.dark ? "text-white" : "text-ink"}`}>{item.text[locale]}</p>
                   </article>
                 </Reveal>
               </li>

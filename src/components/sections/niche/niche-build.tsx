@@ -55,13 +55,12 @@ export function NicheBuild({ page, locale }: { page: SolutionPage; locale: Local
           <Reveal delay={0.08}>
             {page.build.image ? (
               <div className="relative aspect-4/3 w-full overflow-hidden rounded-card md:aspect-3/4">
-                {/* Nearly square source: the 3:4 crop keeps the solar array on the right. */}
                 <Image
                   src={page.build.image.src}
                   alt={page.build.image.alt[locale]}
                   fill
                   sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                  className="object-cover object-right"
+                  className={`object-cover ${page.build.image.position === "right" ? "object-right" : "object-center"}`}
                 />
               </div>
             ) : (
