@@ -15,6 +15,16 @@
 
 ---
 
+## 2026-12-15 — Англійські версії всіх 34 статей блогу
+- **Агент:** Claude Code
+- **Гілка:** feature/blog-english (статус: змерджено в develop)
+- **Що зроблено** (власник: «SVIT PLUS 5000 там гарантія 60 міс і все має бути англ»; гарантію за відповіддю власника лишено «5 років», без змін):
+  - `{slug}.en.md` для всіх 34 статей: ті самі розділи, таблиці, числа й плейсхолдери `{hours.…}` / `{ses.…}`, «In short» / «Questions and answers», ті самі дати й `related`, без `queries`. Внутрішні посилання сайт сам веде на `/en/…`. Title ≤ 60, description 140–160.
+  - FAQ (`faq.ts`): прибрано `locales: ["uk"]` з усіх 59 посилань — на англійських сторінках посилання ведуть на `/en/blog/…`. Якорі розділів — нове поле `anchor: { uk, en }` (4 посилання) і `faqLinkPath(link, locale)`; його використовують `faq-section.tsx` і `llms.txt`.
+- **Перевірено:** `npm test` (95), lint з `lint:tokens`, build (254 сторінки). У HTML: 34 сторінки `/en/blog/…`, без незаповнених плейсхолдерів, усі посилання в тексті — `/en/…`, 4 англійські якорі існують; hreflang `en` на українських статтях. Посилання на статті під FAQ: `/en/` — 12, `/en/cec/` — 9, калькулятор — 8, готель — 7, SVIT 600 — 6, SVIT HOME — 7, SVIT PLUS 5000 / 16000 — 5, BESS — 3.
+- **TODO(content):** англійський текст статей — переклад агента; варто, щоб його переглянув носій мови. Назви джерел (ТСН, Finance.ua, ЛІГА:ЗАКОН) — українськомовні сторінки.
+- **Файли:** src/content/blog/*.en.md (34), src/content/faq.ts, src/components/sections/home/faq-section.tsx, src/app/llms.txt/route.ts, docs/ai/{CONTEXT,CHANGELOG}.md
+
 ## 2026-12-15 — FAQ сторінок SVIT HOME, SVIT PLUS 5000, SVIT PLUS 16000 і LITHIUMVALLEY та 5 нових статей
 - **Агент:** Claude Code
 - **Гілка:** content/product-faqs (статус: змерджено в develop)
