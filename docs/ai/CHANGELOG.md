@@ -15,6 +15,36 @@
 
 ---
 
+## 2026-12-15 — Англійські версії всіх 34 статей блогу
+- **Агент:** Claude Code
+- **Гілка:** feature/blog-english (статус: змерджено в develop)
+- **Що зроблено** (власник: «SVIT PLUS 5000 там гарантія 60 міс і все має бути англ»; гарантію за відповіддю власника лишено «5 років», без змін):
+  - `{slug}.en.md` для всіх 34 статей: ті самі розділи, таблиці, числа й плейсхолдери `{hours.…}` / `{ses.…}`, «In short» / «Questions and answers», ті самі дати й `related`, без `queries`. Внутрішні посилання сайт сам веде на `/en/…`. Title ≤ 60, description 140–160.
+  - FAQ (`faq.ts`): прибрано `locales: ["uk"]` з усіх 59 посилань — на англійських сторінках посилання ведуть на `/en/blog/…`. Якорі розділів — нове поле `anchor: { uk, en }` (4 посилання) і `faqLinkPath(link, locale)`; його використовують `faq-section.tsx` і `llms.txt`.
+- **Перевірено:** `npm test` (95), lint з `lint:tokens`, build (254 сторінки). У HTML: 34 сторінки `/en/blog/…`, без незаповнених плейсхолдерів, усі посилання в тексті — `/en/…`, 4 англійські якорі існують; hreflang `en` на українських статтях. Посилання на статті під FAQ: `/en/` — 12, `/en/cec/` — 9, калькулятор — 8, готель — 7, SVIT 600 — 6, SVIT HOME — 7, SVIT PLUS 5000 / 16000 — 5, BESS — 3.
+- **TODO(content):** англійський текст статей — переклад агента; варто, щоб його переглянув носій мови. Назви джерел (ТСН, Finance.ua, ЛІГА:ЗАКОН) — українськомовні сторінки.
+- **Файли:** src/content/blog/*.en.md (34), src/content/faq.ts, src/components/sections/home/faq-section.tsx, src/app/llms.txt/route.ts, docs/ai/{CONTEXT,CHANGELOG}.md
+
+## 2026-12-15 — FAQ сторінок SVIT HOME, SVIT PLUS 5000, SVIT PLUS 16000 і LITHIUMVALLEY та 5 нових статей
+- **Агент:** Claude Code
+- **Гілка:** content/product-faqs (статус: змерджено в develop)
+- **Що зроблено:**
+  - **Статті:** akumulyator-lifepo4, paralelne-pidkliuchennya-akumulyatoriv, akumulyator-vzymku (розділ `nakopychuvachi`), hibrydnyi-invertor (`rezervne-zhyvlennya`), shcho-take-bess (`biznes`). Автор `TODO`, години — `{hours.…}`. Усього статей — 34.
+  - **FAQ** — свій порядок для кожної сторінки в `pageOrder` (`svitHomeOrder`, `svitPlus5000Order`, `svitPlus16000Order`, `bessOrder`), питання ближчі до пошукових, посилання на статті (`locales: ["uk"]`): SVIT HOME — 10 питань, 7 посилань (нове: «Чи можна додати другу батарею»; обслуговування об'єднано з ресурсом); SVIT PLUS 5000 — 9 питань, 5 посилань (додано спільне «Чим SVIT HOME відрізняється від SVIT PLUS 5000», «Чи можна додати батареї пізніше» об'єднано з паралельним підключенням, 81 → 81,9 кВт·год); SVIT PLUS 16000 — 9 питань, 5 посилань; LITHIUMVALLEY — 11 питань, 3 посилання (нові «Що таке BESS і чим вона відрізняється від генератора», «Як підібрати ємність BESS»).
+- **Перевірено:** `npm test` (95), lint з `lint:tokens`, build; у HTML кожної сторінки — FAQPage з новою кількістю питань, на `/en/…` посилань на статті немає; у статтях немає незаповнених плейсхолдерів.
+- **TODO(content):** роки служби SVIT PLUS 5000 не публікуємо (лише цикли); у статті про BESS режим «зрізання піків» описано загально — які режими EMS доступні в LITHIUMVALLEY, підтвердити; чи запускає EMS генератор автоматично — не стверджуємо.
+- **Файли:** src/content/blog/{akumulyator-lifepo4,paralelne-pidkliuchennya-akumulyatoriv,akumulyator-vzymku,hibrydnyi-invertor,shcho-take-bess}.md, src/content/faq.ts, docs/ai/CHANGELOG.md
+
+## 2026-12-15 — FAQ сторінки SVIT 600 за пошуковими запитами і 3 нові статті
+- **Агент:** Claude Code
+- **Гілка:** content/svit600-faq (статус: змерджено в develop)
+- **Що зроблено:**
+  - **Статті** (розділ `nakopychuvachi`, автор `TODO`): yak-vybraty-zaryadnu-stanciyu (список приладів, потужність і пускові струми, ємність, синусоїда, тип батареї, заряд), chysta-synusoyida (чиста й модифікована синусоїда, яким приладам потрібна, як перевірити), soniachna-panel-dlya-zaryadnoyi-stanciyi (вхід станції, Voc / Vmp, час заряду від панелей 100–300 Вт). Години — через `{hours.…}`. Усього статей — 29.
+  - **FAQ `/svit-600/`** — 9 питань у порядку `svit600Order` (`pageOrder`): години роботи, яку станцію обрати, газовий котел (≈ 13 год — рахується з `appliances.ts`), чиста синусоїда, заряд від сонця, час заряду, скільки приладів одночасно, генератор чи станція, ресурс батареї. Під 7 відповідями — посилання на статті (`locales: ["uk"]`). Прибрано питання про шум (є в hero й перевагах).
+- **Перевірено:** `npm test` (95), lint з `lint:tokens`, build; у HTML `/svit-600/` — 9 питань у FAQPage, 7 посилань на статті; `/en/svit-600/` — англійські питання без посилань на статті; статті без незаповнених плейсхолдерів, у sitemap.
+- **TODO(content):** діапазон напруги сонячного входу SVIT 600 і сумісні панелі (у статті й FAQ — «підкаже менеджер»); чи вміє SVIT 600 заряджатися й живити прилади одночасно (pass-through); чиста синусоїда в інверторі VICTOR (SVIT HOME) — у статті не згадано, бо не підтверджено.
+- **Файли:** src/content/blog/{yak-vybraty-zaryadnu-stanciyu,chysta-synusoyida,soniachna-panel-dlya-zaryadnoyi-stanciyi}.md, src/content/faq.ts, docs/ai/CHANGELOG.md
+
 ## 2026-12-14 — Захист форми заявки від спаму на сервері
 - **Агент:** Claude Code
 - **Гілка:** fix/spam-guard (статус: змерджено в develop)

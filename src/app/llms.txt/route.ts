@@ -1,5 +1,5 @@
 import { companyContacts, mainPhone, offices, serviceArea } from "@/content/company";
-import { faqForPage } from "@/content/faq";
+import { faqForPage, faqLinkPath } from "@/content/faq";
 import { backupRegionPath, regionPath, regionsByLocale } from "@/content/insolation";
 import { productList, productSummary } from "@/content/products";
 import { routes, slugs, toPath } from "@/content/routes";
@@ -111,7 +111,7 @@ export function GET() {
     "",
     "## Часті питання",
     "",
-    ...faqForPage("home").flatMap((faq) => [`### ${faq.question.uk}`, "", faq.answer.uk, ...(faq.link ? ["", `Детальніше: ${absoluteUrl(faq.link.href)}`] : []), ""]),
+    ...faqForPage("home").flatMap((faq) => [`### ${faq.question.uk}`, "", faq.answer.uk, ...(faq.link ? ["", `Детальніше: ${absoluteUrl(faqLinkPath(faq.link, "uk"))}`] : []), ""]),
     "## English",
     "",
     link(en.meta.homeTitle, localizePath(routes.home, "en"), en.meta.homeDescription),
